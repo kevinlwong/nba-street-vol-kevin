@@ -157,6 +157,15 @@
     border:2px solid #6d5bd0;font-weight:900;font-size:12px}
   #practice button.on{background:#22d3ee;color:#17102b}
   #practice select{min-height:38px;flex:1;background:#241547;color:#fff;border:2px solid #6d5bd0;font-weight:700}
+  #practice .p-switch{border:2px solid #ffd23f;background:rgba(255,210,63,.12);padding:8px;margin:8px 0}
+  #practice .p-switch-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  #practice .p-switch-head span{font-weight:900;letter-spacing:.14em;color:#ffd23f}
+  #practice .p-switch-head b{font-size:17px;color:#fff}
+  #practice .p-switch select{min-width:0}
+  #practice #p-prev,#practice #p-next{background:#ffd23f;color:#17102b;border-color:#fff}
+  #practice .p-switch-hint{color:#cfc7ff;font-weight:700;line-height:1.35}
+  #practice .p-disk{margin-top:7px;line-height:1.45;color:#e8e2ff}
+  #practice .p-disk .g{color:#2ee66b}#practice .p-disk .y{color:#ffd23f}#practice .p-disk .r{color:#ff7b7b}
   #debugread{font-family:monospace;font-size:11.5px;color:#aee6ff;white-space:pre-wrap;line-height:1.45}
   #movelist{position:fixed;inset:0;z-index:12;background:rgba(10,6,26,.94);overflow-y:auto;padding:18px}
   #movelist[hidden]{display:none}
@@ -446,6 +455,17 @@
     font-size:29px;min-height:66px}
   #menu .menu-choices .choice.primary .star{color:var(--gold)}
   #menu .menu-choices .choice.primary small{color:var(--cream)}
+  #menu .menu-choices #teamsbtn{background:var(--teal)!important;color:var(--paper)!important;
+    font-size:25px;min-height:60px}
+  #menu .menu-choices #teamsbtn .star{color:var(--gold)}
+  #menu .menu-choices #teamsbtn small{color:var(--cream)}
+  .practice-row{display:flex;gap:8px;align-items:stretch}
+  .practice-row #practicebtn{flex:1.15;width:auto;min-width:0}
+  .practice-player-pick{flex:1;min-width:170px;display:flex;flex-direction:column;gap:2px;
+    font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.14em;font-size:11px;color:var(--brick)}
+  .practice-player-pick select{flex:1;min-height:38px;width:100%;background:var(--gold);color:var(--ink);
+    border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:Oswald,sans-serif;
+    font-weight:700;font-size:15px;padding:4px 8px}
   #menu .menu-choices .choice:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
   #myballer{margin-top:12px;font-size:14px}
   .padstrip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;
@@ -496,6 +516,12 @@
   .playercard[data-player]{cursor:pointer}
   @media(max-width:760px){
     .front{grid-template-columns:1fr}
+    .front>section:last-child{order:-1} /* choices first on phones: PLAY IT / CHOOSE TEAMS visible */
+    .front>.poster{order:2}
+    .practice-row{flex-wrap:wrap}
+    .practice-row #practicebtn{flex:1 1 44%}
+    .practice-player-pick{flex:1 1 52%;min-width:150px}
+    #practice-player-name{display:none} /* select already shows the name */
     .poster-art{height:252px}
     .fp-name{font-size:32px}
     #menu .menu-choices .choice{font-size:18px;min-height:50px}
@@ -616,6 +642,14 @@
 <div id="rotatehint">ROTATE FOR BEST VIEW</div>
 <div id="practice" hidden>
   <h2>FREE PRACTICE — JUST YOU + BALL</h2>
+  <div class="p-switch" aria-label="Switch practice player">
+    <div class="p-switch-head"><span>SWITCH PLAYER</span><b id="p-current">RAIN #30</b></div>
+    <div class="prow"><button id="p-prev" aria-label="Previous practice player">◀ PREV</button>
+    <select id="p-player" aria-label="Choose practice player"></select>
+    <button id="p-next" aria-label="Next practice player">NEXT ▶</button></div>
+    <div class="p-switch-hint">Keyboard <b>T</b> / <b>[ ]</b> · Controller <b>D-pad ◀ ▶</b> · Touch tap PREV / NEXT or pick a name.</div>
+    <div class="p-disk"><b>SHOT DISK:</b> <b class="g">GREEN ≈75–90%</b> — very likely, <b>not 100%</b>. <b class="y">YELLOW ≈35–65% (high yellow to low-70s)</b>. <b class="r">RED = low</b>. Wide open + set feet helps; moving, a closeout in your face, deeper range, and low turbo hurt. Release timing only nudges it.</div>
+  </div>
   <div class="prow"><button id="p-reset2">↺ RESET BALL</button>
   <button id="p-moves2">📋 MOVES</button><button id="p-tools-btn">DEBUG TOOLS ▸</button>
   <button id="p-court">🏟 COURT/MUSIC</button><button id="p-exit2">EXIT</button></div>
@@ -713,11 +747,16 @@
         <h1>STREETBALL <span class="alt">MVP</span></h1>
         <div class="rulechips"><span>21 · WIN BY 2</span><span>1s &amp; 2s</span><span>LOSER'S BALL</span><span>NO FOULS</span></div>
         <nav class="menu-choices" aria-label="Main menu">
-          <button class="choice primary" id="startbtn"><span class="star">★</span> PLAY IT <small>CHOOSE TEAMS ▸</small></button>
+          <button class="choice primary" id="startbtn"><span class="star">★</span> PLAY IT <small>3V3 ▸</small></button>
+          <button class="choice" id="teamsbtn"><span class="star">★</span> CHOOSE TEAMS <small>HOME + AWAY ▸</small></button>
           <button class="choice" id="modebtn"><span class="star">★</span> GAME MODES <small>▸</small></button>
           <button class="choice" id="creatorbtn"><span class="star">★</span> MY BALLER <small>CREATE ▸</small></button>
           <button class="choice" id="courtbtn"><span class="star">★</span> COURT &amp; MUSIC <small>▸</small></button>
-          <button class="choice" id="practicebtn"><span class="star">★</span> PRACTICE <small>SOLO ▸</small></button>
+          <div class="practice-row">
+            <button class="choice" id="practicebtn"><span class="star">★</span> PRACTICE <small id="practice-player-name">RAIN #30 ▸</small></button>
+            <label class="practice-player-pick"><span>PRACTICE PLAYER</span>
+              <select id="menupracticeplayer" aria-label="Choose practice player before starting"></select></label>
+          </div>
           <button class="choice" id="soundbtn">🔊 TAP TO ENABLE SOUND</button>
         </nav>
         <div id="myballer"></div>
@@ -762,7 +801,8 @@
         <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker</span></div>
         <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
         <div class="ctlrow"><b>MENUS (PAD)</b><span>D-pad / left stick move · BOTTOM (B) or RIGHT (A) confirm · LEFT (Y) or − back</span></div>
-        <div class="ctlrow"><b>DISK</b><span>Under handler: green likely · yellow maybe · red tough</span></div>
+        <div class="ctlrow"><b>SHOT DISK</b><span>Green ≈75–90% (not automatic) · yellow ≈35–65% (high yellow to low-70s) · red low. Open/set helps; moving, closeouts, deep range, low turbo hurt; release timing nudges.</span></div>
+        <div class="ctlrow"><b>PRACTICE PLAYER</b><span>Pick before PRACTICE, or switch in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT</span></div>
       </div>
     </div>
     <div class="poster-strip">STYLE PAYS · <b>GAMEBREAKER</b> READY</div>
@@ -2775,6 +2815,7 @@ function openCreator(){
 }
 function closeCreator(toPractice){
   creatorOpen=false;$("creator").hidden=true;
+  practicePick={tab:"mine"};savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
   players.forEach(q=>q.mesh.root.visible=true);
   applyBaller();buildSetup();
   if(toPractice){startPractice();return;}
@@ -3080,7 +3121,7 @@ function buildSetup(){
   renderKitRows();
   const pr2=$("pauseroster");
   if(pr2)pr2.innerHTML=ROSTER.map((d,i)=>playerCardHTML(d,i)).join("");
-  applyBaller();renderFrontPlayer();
+  applyBaller();renderFrontPlayer();syncPracticePlayerUI();
 }
 function playerCardHTML(d,i){
   const a=ARCH_BY_ID[d.arch]||ARCH_BY_ID.creator;
@@ -3107,6 +3148,7 @@ let teamTab="current",teamSlot=0,teamFocusKey=null;
 const teamPicks=[{tab:"current",idx:0},{tab:"current",idx:2},{tab:"current",idx:1},
   {tab:"current",idx:3},{tab:"current",idx:5},{tab:"current",idx:6}];
 const slotPicked=[false,false,false,false,false,false];
+let practicePick={tab:"current",idx:0},savedCustomBaller=null;
 const pickEq=(a,b)=>!!a&&!!b&&a.tab===b.tab&&(a.tab==="mine"||a.idx===b.idx);
 const slotLabel=i=>(i<3?"HOME ":"AWAY ")+((i%3)+1);
 function pickPreset(pick){
@@ -3169,7 +3211,10 @@ function defaultTierFor(pick){
 function pickTeamPlayer(pick){
   AudioSys.init();AudioSys.ui();
   const i=teamSlot,wasFull=teamPicks.every(Boolean);
+  if(i===0&&pick.tab!=="mine"&&practicePick.tab==="mine")
+    savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
   teamPicks[i]=pick;materializeSlot(i);
+  if(i===0){practicePick=Object.assign({},pick);syncPracticePlayerUI();}
   if(i>0){const t=defaultTierFor(pick);if(t!=null)slotTiers[i-1]=t;}
   refreshPreview(); /* 3D lineup + poster + setup follow the pick */
   let next=-1;
@@ -3286,6 +3331,7 @@ function clearTeams(){
   for(let i=0;i<6;i++){teamPicks[i]=null;slotPicked[i]=false;}
   teamSlot=0;teamFocusKey="slot0";renderTeamSelect();}
 function buildTeamSelect(){
+  $("teamsbtn").onclick=openTeamSelect;
   $("teamback").onclick=closeTeamSelect;
   $("teamrandom").onclick=randomizeTeams;
   $("teamclear").onclick=clearTeams;
@@ -3525,7 +3571,7 @@ const KEYMAP={KeyJ:"pass",KeyK:"shoot",KeyL:"trick",Space:"context",KeyI:"block"
   KeyG:"gb",ShiftLeft:"turbo",ShiftRight:"turbo",KeyF:"modifier"};
 const GAME_KEYS=new Set([...Object.keys(KEYMAP),
   "KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
-  "KeyP","KeyR","Escape","Enter"]);
+  "KeyP","KeyR","Escape","Enter","KeyT","BracketLeft","BracketRight"]);
 function typingTarget(e){
   return e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"");
 }
@@ -3553,6 +3599,9 @@ addEventListener("keydown",e=>{
   }
   AudioSys.init();
   if(e.repeat)return;keys[e.code]=true;
+  if(G.mode==="practice"&&G.state==="play"&&!$("practice").hidden&&
+     (e.code==="KeyT"||e.code==="BracketLeft"||e.code==="BracketRight")){
+    cyclePracticePlayer(e.code==="BracketLeft"||(e.code==="KeyT"&&e.shiftKey)?-1:1);return;}
   if(KEYMAP[e.code]){
     const unifiedOnly=["switch","steal","block"].includes(KEYMAP[e.code]);
     if(unifiedOnly){
@@ -3791,8 +3840,18 @@ function pollInput(){
       return[vx/m*mag,vy/m*mag];
     };
     const[lsx,lsz]=stick(0,1);x+=lsx;z+=lsz;
-    if(pad.buttons[14]&&pad.buttons[14].pressed)x-=1;
-    if(pad.buttons[15]&&pad.buttons[15].pressed)x+=1;
+    const practicePadSwitch=G.mode==="practice"&&G.state==="play"&&
+      !$("practice").hidden&&!padOverlay();
+    const dLeft=!!(pad.buttons[14]&&pad.buttons[14].pressed),
+      dRight=!!(pad.buttons[15]&&pad.buttons[15].pressed);
+    if(practicePadSwitch){
+      if(dLeft&&!padPrev.practiceLeft)cyclePracticePlayer(-1);
+      if(dRight&&!padPrev.practiceRight)cyclePracticePlayer(1);
+    }else{
+      if(dLeft)x-=1;
+      if(dRight)x+=1;
+    }
+    padPrev.practiceLeft=dLeft;padPrev.practiceRight=dRight;
     if(pad.buttons[12]&&pad.buttons[12].pressed)z-=1;
     if(pad.buttons[13]&&pad.buttons[13].pressed)z+=1;
     const btnDown=i=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
@@ -4204,13 +4263,29 @@ function shotLikelihood(p,opts){
      low-percentage, half-court heaves are near-zero for everyone
      except a Rain/creator sniper wide open and set — and even
      then rare, never automatic. The disk shows this same number. */
-  let prob=d<2.2?.80:d<3.5?.70:d<5?.60:d<6.1?.52:
+  let prob=d<2.2?.80:d<3.5?.74:d<5?.60:d<6.1?.52:
     d<7?.36:d<8?.26:d<9.5?.16:d<11?.07:.025;
   const ratingReach=two?clamp(1-(d-6.1)*.16,.25,1):1;
   prob+=(p.def.r.shots-74)*.006*ratingReach;    /* Shots, fading with range */
-  prob-=contest*(two?.44:.38);                  /* defender pressure */
+  const setFeet=!fade&&speed<1.2;               /* feet set, not drifting */
+  const wideOpen=rawContest<.12;                /* no closeout in his face */
+  if(setFeet&&wideOpen&&!two)prob+=.03;         /* clean look inside */
+  if(two&&setFeet&&wideOpen){
+    /* By Shots rating for everyone, no name special-cases: a good
+       shooter wide open + set on a normal three is green/borderline
+       (94 Shots ≈77%, 92 ≈73%), an average shooter is high yellow
+       (84–88 ≈59–66%), a poor shooter is yellow/red (68 ≈32%).
+       Deep range decays the bonus away. */
+    const rangeFade=clamp(1-Math.max(0,d-7)/1.6,0,1);
+    prob+=clamp(p.def.r.shots-70,0,27)*.012*rangeFade;
+  }
+  prob-=contest*(two?.44:.38);                  /* defender pressure / closeout */
   if(fade)prob-=.09;                            /* harder than a set jumper */
-  else if(speed>3.2)prob-=Math.min(.15,(speed-3.2)*.045); /* on the move */
+  else if(speed>1.2)prob-=Math.min(.18,.025+(speed-1.2)*.035); /* moving */
+  if(p===me()){
+    if(G.turbo<25)prob-=.045*(1-G.turbo/25);    /* low turbo = heavy legs */
+    if(input.sprintTurbo&&speed>3.2)prob-=.04;  /* sprinting into the shot */
+  }
   if(p.openTimer>0)prob+=.07;                   /* caught in stride / fake bit */
   if(arch.id==="creator"&&(fade||p.openTimer>0)&&d<9.5)prob+=.04;
   if(arch.id==="stretch"&&two&&d<8.5)prob+=.04; /* Floor Spacer, not a heaver */
@@ -4222,13 +4297,13 @@ function shotLikelihood(p,opts){
   }
   const gbLevel=opts.gbLevel!=null?opts.gbLevel:
     (p.team===0?G.gbLevel:(G.cpuGbLevel||0));
-  if(gbLevel===2)prob=Math.max(prob,.96);       /* Lv2: unblockable */
+  if(gbLevel===2)prob=Math.max(prob,.90);       /* Lv2: unblockable, not automatic */
   else if(gbLevel===1)prob=two?                 /* Lv1 beyond arc: GB jumper */
     Math.max(prob,.58+(p.def.r.shots-74)*.005-contest*.18):
     Math.max(prob,.90);                         /* Lv1 inside: GB dunk */
-  prob=clamp(prob,.01,.96);
-  const color=prob>=.58?"green":prob>=.34?"yellow":"red";
-  return {prob,color,d,two,fade,contest:rawContest,gbLevel,
+  prob=clamp(prob,.01,.90);                     /* green is never 100% */
+  const color=prob>=.75?"green":prob>=.35?"yellow":"red";
+  return {prob,color,d,two,fade,contest:rawContest,gbLevel,speed,setFeet,wideOpen,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
 }
 function releaseShot(p,quality,earlyLate){
@@ -4237,7 +4312,7 @@ function releaseShot(p,quality,earlyLate){
   const rawContest=contestAt(p);
   const look=shotLikelihood(p);
   /* disk is primary; release feel is only a small secondary nudge */
-  let prob=clamp(look.prob+(quality-.62)*.10,.01,.96);
+  let prob=clamp(look.prob+(quality-.62)*.14,.01,.90); /* release timing nudge */
   if(look.d>=10.5&&archOf(p).id==="creator"&&p.def.r.shots>=92&&
      quality>.95&&look.contest<.15)
     prob=Math.min(.14,prob+.05); /* perfect-context Rain heave: rare */
@@ -6370,7 +6445,8 @@ const MOVES=[
  ["Turbo combo tricks","Shift/F/both + L","Advanced tier/family, signature trick at tier 2+, more points, more turbo cost, longer commitment","LIVE"],
  ["Combo variety bonus","Chain different tricks","Different trick in a combo = +30% style; repeating the same trick decays hard","LIVE"],
  ["Pump fake","Tap K · RIGHT (A)","Defender close: if he bites or spam-jumps, drive/pass/fade while he is airborne and landing","LIVE"],
- ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter","LIVE"],
+ ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green ≈75–90% (not automatic), yellow ≈35–65% (high yellow to low-70s), red low","LIVE"],
+ ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
  ["Fadeaway","K then pull stick away from basket","Close defense; +style over contest","LIVE"],
  ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
  ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest","LIVE"],
@@ -6403,7 +6479,7 @@ const MOVES=[
  ["Gamebreaker (Vol. 2 input)","Shift+F+K · ZL+ZR+Shoot · G / R / Minus / GB tap","Both turbos + Shoot with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","Arrow/plate over receiver: green SAFE · yellow RISKY · red SEALED","Stick only picks the teammate. Lane defender can intercept/deflect chest/bounce; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk)","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Miss = hanging reach","LIVE"],
- ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","Green = very likely, yellow = somewhat likely, red = not likely. Reads range, Shots rating, defender pressure, movement/fadeaway and Gamebreaker state — and the make chance follows the disk. Toggle: pause settings → Shot Indicator On/Off (default On)","LIVE"],
+ ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","Green ≈75–90% — very likely, NOT 100%. Yellow ≈35–65%. Red = low. Reads distance, Shots rating, defender distance/closeout, moving vs set feet, fadeaway, low turbo/sprinting, and Gamebreaker state; release timing nudges the final roll. By Shots rating: good shooters wide open + set on a normal three are green/borderline green, average shooters high yellow, poor shooters yellow/red; contested, moving, or deep drops everyone; half-court stays rare. Toggle: pause settings → Shot Indicator On/Off (default On)","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets","LIVE"],
  ["Player signature trick/dunk assignments","—","Signature pass","NEXT"]];
 const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false};
@@ -6419,6 +6495,60 @@ function buildMoveList(){
 }
 function showMoveInfo(){const m=MOVES.find(x=>x[0]===$("moveview").value);
   if(m)$("moveinfo").innerHTML="<b>"+m[0]+"</b> — "+m[1]+"<br>"+m[2];}
+function practicePool(){
+  const pool=[{tab:"mine"}];
+  ROSTER_TABS.forEach(t=>{if(t[0]!=="mine")
+    t[2]().forEach((_,idx)=>pool.push({tab:t[0],idx}));});
+  return pool;
+}
+const practicePickKey=pick=>pick.tab==="mine"?"mine":pick.tab+":"+pick.idx;
+function practicePickFromKey(key){
+  if(key==="mine")return{tab:"mine"};
+  const parts=String(key).split(":");return{tab:parts[0],idx:+parts[1]};
+}
+function syncPracticePlayerUI(){
+  const info=pickInfo(practicePick),label=info.nick+" #"+info.number;
+  const cur=$("p-current");if(cur)cur.textContent=label;
+  const small=$("practice-player-name");if(small)small.textContent=label+" ▸";
+  const mineName=savedCustomBaller?
+    (savedCustomBaller.nick||savedCustomBaller.name||"MY BALLER").toUpperCase():
+    pickInfo({tab:"mine"}).nick;
+  const options='<option value="mine">MY BALLER — '+escHtml(mineName)+"</option>"+
+    ROSTER_TABS.filter(t=>t[0]!=="mine").map(t=>
+      '<optgroup label="'+escHtml(t[1])+'">'+
+      t[2]().map((_,idx)=>{const pick={tab:t[0],idx},pi=pickInfo(pick);
+        return '<option value="'+practicePickKey(pick)+'">'+
+          escHtml(pi.nick+" — "+pi.label)+"</option>";}).join("")+
+      "</optgroup>").join("");
+  [$("menupracticeplayer"),$("p-player")].forEach(sel=>{
+    if(!sel)return;sel.innerHTML=options;sel.value=practicePickKey(practicePick);});
+}
+function setPracticePlayer(pick,opts){
+  opts=opts||{};if(!pick)return;
+  if(pickEq(practicePick,pick)&&!opts.force){syncPracticePlayerUI();return;}
+  AudioSys.init();AudioSys.ui();
+  if(practicePick.tab==="mine"&&pick.tab!=="mine")
+    savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
+  practicePick=pick.tab==="mine"?{tab:"mine"}:{tab:pick.tab,idx:pick.idx};
+  teamPicks[0]=Object.assign({},practicePick);slotPicked[0]=true;
+  if(practicePick.tab==="mine"){
+    if(savedCustomBaller)
+      Object.assign(BALLER,JSON.parse(JSON.stringify(savedCustomBaller)));
+    applyBaller();
+  }else materializeSlot(0);
+  frontIdx=0;
+  refreshPreview();syncPracticePlayerUI();
+  if(G.mode==="practice"&&!$("practice").hidden){
+    practiceSetup("free");
+    showPrompt("YOU: "+ROSTER[0].name+" #"+ROSTER[0].number+
+      " — SWITCH PLAYER anytime: T / D-pad ◀ ▶ / tap PREV-NEXT",3.4);
+  }
+}
+function cyclePracticePlayer(dir){
+  const pool=practicePool();
+  const at=pool.findIndex(pick=>pickEq(pick,practicePick));
+  setPracticePlayer(pool[(at+dir+pool.length)%pool.length]);
+}
 function practiceSetup(kind){
   G.mode="practice";document.body.classList.add("practice");
   if(["steal","block","pass","catch"].includes(kind)){
@@ -6464,7 +6594,9 @@ function exitPractice(){$("practice").hidden=true;PR.slow=1;
 function startPractice(){
   G.introMode="none";
   startMatch();G.mode="practice";G.score=[0,0];updateScorebug();
-  $("practice").hidden=false;buildMoveList();practiceSetup("free");
+  $("practice").hidden=false;buildMoveList();syncPracticePlayerUI();practiceSetup("free");
+  showPrompt("YOU: "+ROSTER[0].name+" #"+ROSTER[0].number+
+    " — SWITCH PLAYER: T / D-pad ◀ ▶ / tap PREV-NEXT. Green disk ≈75–90%, not automatic.",4.2);
   banner("PRACTICE","#22d3ee");
   feed("TRAINING MODE","NO SCORE · NO CLOCK · DEBUG ON");
 }
@@ -6537,6 +6669,11 @@ function buildPractice(){
   $("movesclose").onclick=()=>$("movelist").hidden=true;$("movesclose2").onclick=()=>$("movelist").hidden=true;
   $("movefilter").oninput=buildMoveList;
   $("practicebtn").onclick=startPractice;
+  $("p-prev").onclick=()=>cyclePracticePlayer(-1);
+  $("p-next").onclick=()=>cyclePracticePlayer(1);
+  $("p-player").onchange=e=>setPracticePlayer(practicePickFromKey(e.target.value));
+  $("menupracticeplayer").onchange=e=>setPracticePlayer(practicePickFromKey(e.target.value));
+  syncPracticePlayerUI();
   $("pausemoves").onclick=()=>{buildMoveList();$("movelist").hidden=false;};
 }
 
@@ -7141,6 +7278,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get frontIdx(){return frontIdx;},
   get teamPicks(){return teamPicks;},get slotTiers(){return slotTiers;},
   openTeamSelect,closeTeamSelect,renderTeamSelect,pickTeamPlayer,ROSTER,
+  get practicePick(){return practicePick;},setPracticePlayer,cyclePracticePlayer,startPractice,
   setFront(i){frontIdx=i;renderFrontPlayer();},
   get lastInput(){return lastInput;},
   get kbFocus(){return kbFocus;},
