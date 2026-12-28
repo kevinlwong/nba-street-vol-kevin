@@ -16,7 +16,20 @@
   canvas{display:block;touch-action:none}
   button{font-family:inherit;cursor:pointer}
   button:focus-visible,input:focus-visible{outline:3px solid #2ee66b;outline-offset:2px}
-  .padfocus{outline:4px solid #f2c14e!important;outline-offset:2px;box-shadow:0 0 0 2px #17130e,6px 6px 0 rgba(0,0,0,.55)!important}
+  /* Controller menu hover: unmissable dark + orange double ring,
+     slight lift, works on buttons, cards, sliders and selects. */
+  .padfocus{outline:4px solid #e8762e!important;outline-offset:2px;position:relative;z-index:2;
+    box-shadow:0 0 0 2px #05070d,0 0 0 7px rgba(242,193,78,.9),7px 7px 0 rgba(0,0,0,.6)!important;
+    filter:brightness(1.16) saturate(1.12);transform:translate(-2px,-2px)}
+  input.padfocus,select.padfocus,textarea.padfocus{transform:none}
+  @media(prefers-reduced-motion:reduce){.padfocus{transform:none}}
+  #padnavhint{position:fixed;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(5,7,13,.92);color:#f3e9d2;border:2.5px solid #e8762e;
+    box-shadow:4px 4px 0 rgba(0,0,0,.6);padding:7px 14px;font-weight:900;letter-spacing:.06em;
+    font-size:13px;text-align:center;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #padnavhint[hidden]{display:none}
+  #padnavhint b{color:#f2c14e}
   .sb-team.pop{animation:scorepop .55s ease-out}
   @keyframes scorepop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
   #swing{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:7;
@@ -767,6 +780,7 @@
 <div id="game" tabindex="0" aria-label="Streetball game court"></div>
 <div id="grade" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
 <div id="focushint" hidden style="position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;background:#ffd23f;color:#17102b;font-weight:900;padding:8px 16px;letter-spacing:.05em;pointer-events:none">CLICK THE GAME TO ENABLE KEYBOARD</div>
+<div id="padnavhint" hidden aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <!-- Vol. 2 HUD: team GB + turbo bars top corners, yellow score under
@@ -808,7 +822,7 @@
     <div class="prow"><button id="p-prev" aria-label="Previous practice player">◀ PREV</button>
     <select id="p-player" aria-label="Choose practice player"></select>
     <button id="p-next" aria-label="Next practice player">NEXT ▶</button></div>
-    <div class="p-switch-hint">Keyboard <b>T</b> / <b>[ ]</b> · Controller <b>D-pad ◀ ▶</b> · Touch tap PREV / NEXT or pick a name.</div>
+    <div class="p-switch-hint">Keyboard <b>T</b> / <b>[ ]</b> · Controller <b>D-pad ◀ ▶</b> switch · <b>click LEFT STICK</b> for panel menu (stick hover + select) · Touch tap PREV / NEXT or pick a name.</div>
     <div class="p-disk"><b>SHOT DISK:</b> <b class="g">GREEN ≈75–90%</b> — very likely, <b>not 100%</b>. <b class="y">YELLOW ≈35–65% (high yellow to low-70s)</b>. <b class="r">RED = low</b>. Wide open + set feet helps; moving, a closeout in your face, deeper range, and low turbo hurt. Release timing only nudges it. A pocketed Gamebreaker doesn't tint it.</div>
   </div>
   <div class="prow"><button id="p-reset2">↺ RESET BALL</button>
@@ -962,7 +976,7 @@
         <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
         <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker</span></div>
         <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
-        <div class="ctlrow"><b>MENUS (PAD)</b><span>D-pad / left stick move · BOTTOM (B) or RIGHT (A) confirm · LEFT (Y) or − back</span></div>
+        <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick scroll / adjust sliders</span></div>
         <div class="ctlrow"><b>SHOT DISK</b><span>Green ≈75–90% (not automatic) · yellow ≈35–65% (high yellow to low-70s) · red low. Open/set helps; moving, closeouts, deep range, low turbo hurt; release timing nudges.</span></div>
         <div class="ctlrow"><b>PRACTICE PLAYER</b><span>Pick before PRACTICE, or switch in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT</span></div>
       </div>
@@ -1033,7 +1047,7 @@
       <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
       <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker</span></div>
       <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
-      <div class="ctlrow"><b>MENUS (PAD)</b><span>D-pad / left stick move · BOTTOM (B) or RIGHT (A) confirm · LEFT (Y) or − back</span></div>
+      <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick scroll / adjust sliders</span></div>
       <div id="pausepad" style="font-weight:900;margin-top:8px">Click the game to enable keyboard</div>
     </div>
     <div class="box controls" style="margin-top:12px">
@@ -1041,7 +1055,7 @@
       <div id="inputtest" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">input: —</div>
       <h2 style="margin-top:12px">CONTROLLER MAPPING</h2>
       <div id="padlive" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">controller: —</div>
-      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: D-pad/left stick + BOTTOM/RIGHT confirm, LEFT/Minus back. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
+      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: left stick/D-pad moves the orange hover, BOTTOM/RIGHT selects, LEFT/Minus goes back, right stick scrolls and adjusts sliders. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
       <div style="color:#f2c14e;font-size:12px;font-weight:700;margin:6px 0">DEV FLOW — controller needs standalone HTML or localhost (iframe permissions block it in embedded frames). Keep one streetball-mvp.html in your VS Code folder, overwrite that same file each export, Live Server auto-refreshes.</div>
       <div id="padmaprows"></div>
       <div class="rowbtns" style="margin-top:8px"><button id="padmapreset">RESET CONTROLLER MAP</button></div>
@@ -3969,7 +3983,7 @@ function typingTarget(e){
    START/RESUME button mid-match. Typing fields are left alone. */
 addEventListener("keydown",e=>{
   if(padDisabled)retryGamepad();
-  setLastInput("keyboard");setKbFocus(true);
+  setLastInput("keyboard");setKbFocus(true);padNavHint(null);
   if(typingTarget(e))return;
   const tsEl=$("teamselect");
   if(tsEl&&!tsEl.hidden){
@@ -4018,6 +4032,7 @@ addEventListener("blur",()=>{const h=$("focushint");if(h&&G.state!=="menu")h.hid
 document.addEventListener("visibilitychange",()=>{if(document.hidden)
   dispatchEvent(new Event("blur"));});
 addEventListener("pointerdown",e=>{AudioSys.init();
+  clearPadFocus(); /* mouse/touch take over: pad hover steps aside */
   retryGamepad(); /* click = fresh chance if this context allows pads */
   if(e.pointerType==="touch")setLastInput("touch");
   const h=$("focushint");if(h)h.hidden=true;
@@ -4076,58 +4091,107 @@ const stickVec={x:0,z:0};
   b.addEventListener("pointerup",()=>release("special"));
   b.addEventListener("pointercancel",()=>release("special"));})();
 
-/* ---- controller menu navigation ----
-   D-pad / left stick move focus, BOTTOM (B) or RIGHT (A) confirm,
-   LEFT (Y) or Minus go back, Plus pauses/resumes. Defaults:
-   menu=PLAY IT, pause=RESUME, win=REMATCH, so a confirm press
-   does the obvious thing; navigate first to Restart/Menu/etc.
-   Suppressed while remapping, on the wake press, and while the
-   Controller Test panel is held open for pure button testing. */
-const padNavPrev={confirm:false,back:false,dir:"",dirAt:0,repeatAt:0};
+/* ---- controller menu navigation (joystick hover) ----
+   Left stick / D-pad move a visible orange hover through every
+   menu button, card, slider and select; BOTTOM (B) or RIGHT (A)
+   select, LEFT (Y) or Minus go back, Plus pauses/resumes.
+   Right stick scrolls the menu, or adjusts the hovered
+   slider/select. Defaults: menu=PLAY IT, pause=RESUME,
+   win=REMATCH, teams=START MATCH, practice=player picker.
+   Drift-proof: 0.55 stick threshold with diagonal hysteresis,
+   420ms before auto-repeat then 165ms steps, a held stick from
+   gameplay never moves the hover the instant a menu opens, and
+   confirm/back are edge-triggered so nothing activates by
+   accident. Suppressed while remapping, on the wake press, and
+   while the Controller Test panel is held open for pure button
+   testing. In Free Practice, clicking the left stick toggles a
+   panel-menu mode over the practice panel (switch player etc.);
+   back or another stick click returns control to the court.
+   Keyboard/mouse/touch are untouched: a pointer press clears
+   the pad hover. */
+const padNavPrev={confirm:false,back:false,dir:"",dirAt:0,repeatAt:0,
+  lastFire:0,ovId:"",lastFocus:{},rsAt:0,rsDir:"",rsRepeatAt:0,rsAcc:0};
+let practiceNavMode=false;
 function padOverlay(){
   const vis=id=>{const e=$(id);return e&&!e.hidden?e:null;};
   return vis("movelist")||vis("creator")||vis("courtmenu")||vis("modemenu")||
-    vis("teamselect")||vis("pause")||vis("win")||(G.state==="menu"?vis("menu"):null);
+    vis("teamselect")||vis("pause")||vis("win")||
+    (practiceNavMode?vis("practice"):null)||(G.state==="menu"?vis("menu"):null);
 }
 function padNavCandidates(ov){
-  return Array.from(ov.querySelectorAll("button,input,select,textarea"))
-    .filter(e=>!e.disabled&&e.getClientRects().length&&
+  const list=Array.from(ov.querySelectorAll("button,input,select,textarea"))
+    .filter(e=>!e.disabled&&e.type!=="hidden"&&e.getClientRects().length&&
       getComputedStyle(e).visibility!=="hidden");
+  /* the fixed ROTATE button floats over every menu: hoverable too */
+  const rot=$("rotatebtn");
+  if(rot&&!rot.disabled&&rot.getClientRects().length)list.unshift(rot);
+  return list;
+}
+function padNavHint(el){
+  const h=$("padnavhint");if(!h)return;
+  if(!el||lastInput!=="controller"){h.hidden=true;return;}
+  h.innerHTML=(el.closest&&el.closest("#practice"))
+    ?"🎮 <b>PANEL MENU</b> · LEFT STICK / D-PAD move · <b>BOTTOM / RIGHT</b> select · <b>LEFT / −</b> or L-STICK CLICK back to court"
+    :"🎮 <b>LEFT STICK / D-PAD</b> move · <b>BOTTOM / RIGHT</b> select · <b>LEFT / −</b> back · <b>RIGHT STICK</b> scroll / adjust";
+  h.hidden=false;
+}
+function clearPadFocus(){
+  document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));
+  padNavHint(null);
 }
 function padFocusEl(el){
   if(!el)return;
   document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));
   el.classList.add("padfocus");
+  const ov=el.closest&&el.closest(".overlay,#practice,#movelist");
+  if(ov&&ov.id&&["menu","teamselect","creator","courtmenu","modemenu"].includes(ov.id))
+    padNavPrev.lastFocus[ov.id]=el;
   try{el.focus({preventScroll:true});}catch(_){}
   try{el.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(_){}
+  padNavHint(el);
 }
 function padEnsureFocus(ov){
   const cands=padNavCandidates(ov);
   if(!cands.length)return null;
   const cur=document.activeElement;
-  if(cur&&ov.contains(cur)&&cands.includes(cur)){
+  if(cur&&cands.includes(cur)){
     if(!cur.classList.contains("padfocus"))padFocusEl(cur);
     return cur;
   }
+  const remembered=padNavPrev.lastFocus[ov.id];
+  if(remembered&&cands.includes(remembered)){padFocusEl(remembered);return remembered;}
   const defId={menu:"startbtn",pause:"resumebtn",win:"rematchbtn",
-    teamselect:"teamstart",movelist:"movesclose2"}[ov.id];
-  const el=(defId&&$(defId)&&cands.includes($(defId)))?$(defId):cands[0];
+    teamselect:"teamstart",movelist:"movesclose2",modemenu:"modestart",
+    practice:"p-player"}[ov.id];
+  const el=(defId&&$(defId)&&cands.includes($(defId)))?$(defId)
+    :(cands.find(e=>e.id!=="rotatebtn")||cands[0]);
   padFocusEl(el);return el;
+}
+function padAdjust(el,dir){
+  /* sliders/selects: left/right adjust in place instead of moving */
+  if(el.tagName==="INPUT"&&el.type==="range"){
+    const step=parseFloat(el.step)||1;
+    el.value=String(clamp(parseFloat(el.value)+(dir==="right"?step:-step),
+      parseFloat(el.min),parseFloat(el.max)));
+    el.dispatchEvent(new Event("input",{bubbles:true}));return true;
+  }
+  if(el.tagName==="SELECT"){
+    const next=clamp(el.selectedIndex+(dir==="right"?1:-1),0,el.options.length-1);
+    if(next!==el.selectedIndex){el.selectedIndex=next;
+      el.dispatchEvent(new Event("change",{bubbles:true}));}
+    return true;
+  }
+  if((el.tagName==="INPUT"||el.tagName==="TEXTAREA")&&
+     (dir==="left"||dir==="right")){
+    try{const p=clamp((el.selectionStart||0)+(dir==="right"?1:-1),0,el.value.length);
+      el.setSelectionRange(p,p);}catch(_){}
+    return true;
+  }
+  return false;
 }
 function padNavMove(ov,dir){
   const cur=padEnsureFocus(ov);if(!cur)return;
-  /* sliders/selects: left/right adjust instead of moving focus */
-  if((dir==="left"||dir==="right")&&cur.tagName==="INPUT"&&cur.type==="range"){
-    const step=parseFloat(cur.step)||1;
-    cur.value=String(clamp(parseFloat(cur.value)+(dir==="right"?step:-step),
-      parseFloat(cur.min),parseFloat(cur.max)));
-    cur.dispatchEvent(new Event("input",{bubbles:true}));return;
-  }
-  if((dir==="left"||dir==="right")&&cur.tagName==="SELECT"){
-    cur.selectedIndex=clamp(cur.selectedIndex+(dir==="right"?1:-1),
-      0,cur.options.length-1);
-    cur.dispatchEvent(new Event("change",{bubbles:true}));return;
-  }
+  if((dir==="left"||dir==="right")&&padAdjust(cur,dir))return;
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   let best=null,bestScore=1e18;
   for(const e of padNavCandidates(ov)){
@@ -4142,8 +4206,50 @@ function padNavMove(ov,dir){
   }
   if(best){padFocusEl(best);try{AudioSys.ui();}catch(_){}}
 }
+/* right stick: adjust the hovered slider/select, else scroll */
+function padRightStick(ov,pad,now){
+  const rx=pad.axes[2]||0,ry=pad.axes[3]||0;
+  const dt=Math.min(.05,Math.max(0,(now-(padNavPrev.rsAt||now))/1000));
+  padNavPrev.rsAt=now;
+  const cur=document.activeElement;
+  const hovered=(cur&&padNavCandidates(ov).includes(cur))?cur:null;
+  if(hovered&&hovered.tagName==="INPUT"&&hovered.type==="range"&&Math.abs(rx)>.28){
+    const span=parseFloat(hovered.max)-parseFloat(hovered.min);
+    const step=parseFloat(hovered.step)||span/100;
+    padNavPrev.rsAcc+=rx*span*.4*dt;
+    const steps=Math.trunc(padNavPrev.rsAcc/step);
+    if(steps){padNavPrev.rsAcc-=steps*step;
+      hovered.value=String(clamp(parseFloat(hovered.value)+steps*step,
+        parseFloat(hovered.min),parseFloat(hovered.max)));
+      hovered.dispatchEvent(new Event("input",{bubbles:true}));}
+    return;
+  }
+  padNavPrev.rsAcc=0;
+  if(hovered&&hovered.tagName==="SELECT"&&Math.abs(rx)>.55){
+    const dir=rx>0?"right":"left";
+    if(dir!==padNavPrev.rsDir||now>=padNavPrev.rsRepeatAt){
+      padAdjust(hovered,dir);
+      padNavPrev.rsRepeatAt=now+(dir!==padNavPrev.rsDir?420:240);
+    }
+    padNavPrev.rsDir=dir;return;
+  }
+  padNavPrev.rsDir="";
+  if(Math.abs(ry)<=.24&&Math.abs(rx)<=.24)return;
+  let box=ov,node=hovered?hovered.parentElement:null;
+  while(node&&node!==ov.parentElement){
+    if(node.scrollHeight>node.clientHeight+8&&
+       /auto|scroll/.test(getComputedStyle(node).overflowY)){box=node;break;}
+    if(node===ov)break;
+    node=node.parentElement;
+  }
+  const norm=v=>Math.sign(v)*Math.max(0,(Math.abs(v)-.24)/.76);
+  box.scrollTop+=norm(ry)*1050*dt;
+  if(box.scrollWidth>box.clientWidth+8)box.scrollLeft+=norm(rx)*1050*dt;
+}
 function padNavBack(ov){
   const click=id=>{const e=$(id);if(e){e.click();return true;}return false;};
+  if(ov.id==="practice"){practiceNavMode=false;clearPadFocus();
+    try{focusGame();}catch(_){}return true;}
   if(ov.id==="movelist")return click("movesclose2");
   if(ov.id==="creator")return click("creatordone");
   if(ov.id==="courtmenu")return click("courtdone");
@@ -4170,21 +4276,45 @@ function padMenuNav(pad,btnDown){
   if(btnDown(12))dir="up";else if(btnDown(13))dir="down";
   else if(btnDown(14))dir="left";else if(btnDown(15))dir="right";
   else{
-    const ax=pad.axes[0]||0,ay=pad.axes[1]||0;
-    if(Math.hypot(ax,ay)>.55)
-      dir=Math.abs(ax)>Math.abs(ay)?(ax>0?"right":"left"):(ay>0?"down":"up");
+    const ax=pad.axes[0]||0,ay=pad.axes[1]||0,mag=Math.hypot(ax,ay);
+    if(mag>.55){ /* well past any drift; diagonal hysteresis */
+      const cand=Math.abs(ax)>Math.abs(ay)?(ax>0?"right":"left"):(ay>0?"down":"up");
+      const minor=Math.min(Math.abs(ax),Math.abs(ay)),
+        major=Math.max(Math.abs(ax),Math.abs(ay));
+      dir=(padNavPrev.dir&&cand!==padNavPrev.dir&&minor/major>.8)
+        ?padNavPrev.dir:cand;
+    }
   }
   const now=performance.now();
   const confirmEdge=confirm&&!padNavPrev.confirm;
   const backEdge=back&&!padNavPrev.back;
   let dirFire=false;
-  if(dir&&dir!==padNavPrev.dir){dirFire=true;padNavPrev.dirAt=now;padNavPrev.repeatAt=now+380;}
-  else if(dir&&now>=padNavPrev.repeatAt){dirFire=true;padNavPrev.repeatAt=now+150;}
+  if(dir&&dir!==padNavPrev.dir){
+    if(now-padNavPrev.lastFire>=130){dirFire=true;}
+    padNavPrev.dirAt=now;
+    padNavPrev.repeatAt=dirFire?now+420:padNavPrev.lastFire+130;
+  }else if(dir&&now>=padNavPrev.repeatAt){
+    dirFire=true;padNavPrev.repeatAt=now+165;
+  }
+  if(dirFire)padNavPrev.lastFire=now;
   padNavPrev.confirm=confirm;padNavPrev.back=back;padNavPrev.dir=dir;
+  if(practiceNavMode&&$("practice").hidden)practiceNavMode=false;
   const ov=padOverlay();
-  if(!ov||remapWait||input.padWake)return false;
+  if(!ov){padNavPrev.ovId="";clearPadFocus();return false;}
+  if(remapWait||input.padWake)return false;
   if(ov.id==="menu"&&padHoldMenu&&padTestOpened&&
      !$("padtest").hidden)return false; /* pure button testing */
+  if(ov.id!==padNavPrev.ovId){
+    /* menu just opened: show the hover, but a stick still held
+       from gameplay must not move it until it repeats fresh */
+    padNavPrev.ovId=ov.id;dirFire=false;
+    padNavPrev.repeatAt=Math.max(padNavPrev.repeatAt,now+450);
+    if(lastInput==="controller")padEnsureFocus(ov);
+  }else if(lastInput==="controller"&&
+      !ov.querySelector(".padfocus")&&document.activeElement.id!=="rotatebtn"){
+    padEnsureFocus(ov); /* hover appears as soon as the pad is used */
+  }
+  padRightStick(ov,pad,now);
   if(dirFire)padNavMove(ov,dir);
   if(confirmEdge){
     const el=padEnsureFocus(ov);
@@ -4270,6 +4400,17 @@ function pollInput(){
         padPrev[act]=btnDown(PADMAP[act]);
       padPrev.pause=btnDown(PADMAP.pause);
       input.rawX=input.rawZ=0;input.x=input.z=0;input.tier=0;return;}
+    /* Free Practice: click the left stick to hover the practice
+       panel with the stick; click again (or back) for the court */
+    const lsClick=btnDown(10);
+    if(lsClick&&!padPrev.lstick&&!remapWait&&G.mode==="practice"&&
+       G.state==="play"&&!$("practice").hidden&&
+       (practiceNavMode||!padOverlay())){
+      practiceNavMode=!practiceNavMode;
+      if(practiceNavMode){padNavPrev.ovId="";padEnsureFocus($("practice"));}
+      else{clearPadFocus();try{focusGame();}catch(_){}}
+    }
+    padPrev.lstick=lsClick;
     /* menus first: a confirm/back press is consumed, never gameplay */
     const navConsumed=padMenuNav(pad,btnDown);
     const inMenu=!!padOverlay();
@@ -4313,6 +4454,8 @@ function pollInput(){
     const a=$("padlive");if(a&&a.textContent!==t)a.textContent=t;
     const b=$("padlive2");if(b&&b.textContent!==t)b.textContent=t;
   }
+  if(practiceNavMode){x=0;z=0;input.turbo=false;input.modifier=false;
+    input.sprintTurbo=false;} /* stick is hovering the panel, not running */
   const m=Math.hypot(x,z);if(m>1){x/=m;z/=m;}
   input.rawX=x;input.rawZ=z;
   input.tier=(input.turbo?1:0)+(input.modifier?2:0); /* only L/R turbos: 1,2,both=3 */
