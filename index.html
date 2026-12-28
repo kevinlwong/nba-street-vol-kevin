@@ -504,6 +504,82 @@
     .ctlrow{grid-template-columns:128px minmax(0,1fr)}
   }
 
+  /* ---------- CHOOSE TEAMS ---------- */
+  #teamselect{z-index:13}
+  #teamselect .panel{width:min(1080px,100%)}
+  .ts-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+  .ts-steps span{border:2px solid var(--ink);background:var(--gold);color:var(--ink);
+    padding:3px 12px;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.14em;font-size:13px}
+  .ts-steps b{display:inline-block;background:var(--ink);color:var(--gold);border-radius:50%;
+    width:19px;height:19px;line-height:19px;text-align:center;margin-right:6px;font-size:12px}
+  .ts-teams{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:10px;align-items:start}
+  .ts-team h2{margin:0 0 7px;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.16em;font-size:22px}
+  .ts-team.home h2{color:var(--teal)}
+  .ts-team.away h2{color:var(--brick);text-align:right}
+  .ts-vs{align-self:center;justify-self:center;font-family:"Permanent Marker",sans-serif;font-size:24px;
+    color:var(--ink);background:var(--gold);border:3px solid var(--ink);
+    box-shadow:4px 4px 0 rgba(23,19,14,.5);padding:4px 7px;transform:rotate(-6deg)}
+  .ts-slots{display:grid;gap:8px}
+  .tslot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+  .tslot-main{display:flex;align-items:center;gap:10px;text-align:left;min-height:62px;min-width:0;
+    background:#fff6dd;color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 rgba(23,19,14,.55);
+    padding:7px 11px;font-family:Oswald,sans-serif}
+  .tslot-main .swatch{flex:0 0 auto;width:16px;align-self:stretch;border:2px solid var(--ink)}
+  .tslot-main .who{min-width:0}
+  .tslot-main .who b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:21px;
+    letter-spacing:.03em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tslot-main .who span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#6b5d4f;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tslot-main .slotlab{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.16em;
+    border:2px solid var(--ink);padding:2px 7px;background:var(--paper)}
+  .ts-team.home .slotlab{background:var(--teal);color:var(--paper)}
+  .ts-team.away .slotlab{background:var(--brick);color:var(--paper)}
+  .tslot.sel .tslot-main{background:var(--gold);outline:3px solid var(--ink);outline-offset:1px;
+    box-shadow:5px 5px 0 var(--brick)}
+  .tslot.empty .tslot-main{background:repeating-linear-gradient(115deg,#fff6dd 0 12px,#f3e3ba 12px 24px)}
+  .tslot .tierbtn{min-width:96px;min-height:62px}
+  .tslot .youbadge{display:flex;align-items:center;justify-content:center;min-width:96px;
+    background:#1d7a3a;color:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 rgba(23,19,14,.55);
+    font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.18em;font-size:15px}
+  .ts-tabs{margin:16px 0 8px}
+  .ts-tabs .opt{min-height:46px;font-size:15px;letter-spacing:.06em}
+  .ts-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+  .tcard{text-align:left;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);
+    box-shadow:4px 4px 0 rgba(23,19,14,.55);padding:0;overflow:hidden;font-family:Oswald,sans-serif;min-width:0}
+  .tcard .bar{height:14px;border-bottom:2.5px solid var(--ink)}
+  .tcard .body{padding:7px 10px 9px}
+  .tcard b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:19px;line-height:1.05;
+    letter-spacing:.03em;overflow-wrap:anywhere}
+  .tcard span{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;color:#6b5d4f;
+    line-height:1.3;overflow-wrap:anywhere}
+  .tcard .top{color:var(--brick)}
+  .tcard .in{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;letter-spacing:.12em;
+    border:2px solid var(--ink);padding:1px 7px;background:var(--gold);color:var(--ink)}
+  .tcard.on{background:#fff6dd;outline:3px solid var(--teal);outline-offset:1px;box-shadow:5px 5px 0 var(--teal)}
+  .tcard:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(23,19,14,.55)}
+  .ts-setup{margin-top:14px}
+  .ts-actions button{flex:1 1 auto;min-width:120px}
+  .ts-actions #teamstart{flex:2 1 200px;font-size:19px}
+  .ts-actions #teamstart:disabled{opacity:.45;cursor:not-allowed}
+  @media(max-width:680px){
+    .ts-teams{grid-template-columns:minmax(0,1fr);gap:6px}
+    .ts-team.away h2{text-align:left}
+    .ts-vs{font-size:17px;padding:1px 9px}
+    .ts-slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .tslot{grid-template-columns:minmax(0,1fr);gap:5px}
+    .tslot-main{min-height:74px;padding:6px 7px;gap:6px}
+    .tslot-main .who b{font-size:15px;white-space:normal;line-height:1.1}
+    .tslot-main .who span{font-size:10.5px;white-space:normal;line-height:1.25}
+    .tslot-main .slotlab{display:none}
+    .tslot .tierbtn,.tslot .youbadge{min-width:0;min-height:40px;font-size:12px}
+    .ts-cards{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+    .tcard b{font-size:15px;white-space:normal}
+    .tcard span{font-size:10.5px;white-space:normal}
+    .ts-actions button{min-width:0;flex:1 1 30%;font-size:14px}
+    .ts-actions #teamstart{flex:1 1 100%;order:-1;min-height:58px}
+  }
+  @media(prefers-reduced-motion:reduce){.ts-vs{transform:none}}
+
 </style>
 </head>
 <body>
@@ -616,7 +692,7 @@
             <path d="M246,28 H294 M270,4 V52 M254,10 Q270,28 254,46 M286,10 Q270,28 286,46" fill="none" stroke="#17130e" stroke-width="2.5"/>
             <circle cx="162" cy="64" r="24" class="fp-skin" fill="#c98a5a" stroke="#17130e" stroke-width="2.5"/>
             <path d="M138,60 Q140,36 162,36 Q186,36 186,60 Q174,48 162,50 Q148,48 138,60 Z" class="fp-hair" fill="#3a2410"/>
-            <path d="M139,56 Q162,46 185,56 L185,65 Q162,55 139,65 Z" class="fp-trimfill" fill="#ffc72c"/>
+            <path id="fp-headband" d="M139,56 Q162,46 185,56 L185,65 Q162,55 139,65 Z" class="fp-trimfill" fill="#ffc72c"/>
             <circle cx="153" cy="68" r="2.6" fill="#17130e"/><circle cx="171" cy="68" r="2.6" fill="#17130e"/>
             <path d="M152,78 Q162,85 172,78" fill="none" stroke="#17130e" stroke-width="2.5" stroke-linecap="round"/>
             <text id="fp-num" x="162" y="156" text-anchor="middle" font-family="Anton, sans-serif" font-size="46" fill="#ffc72c" stroke="#17130e" stroke-width="1">30</text>
@@ -637,7 +713,7 @@
         <h1>STREETBALL <span class="alt">MVP</span></h1>
         <div class="rulechips"><span>21 · WIN BY 2</span><span>1s &amp; 2s</span><span>LOSER'S BALL</span><span>NO FOULS</span></div>
         <nav class="menu-choices" aria-label="Main menu">
-          <button class="choice primary" id="startbtn"><span class="star">★</span> PLAY IT <small>3V3 ▸</small></button>
+          <button class="choice primary" id="startbtn"><span class="star">★</span> PLAY IT <small>CHOOSE TEAMS ▸</small></button>
           <button class="choice" id="modebtn"><span class="star">★</span> GAME MODES <small>▸</small></button>
           <button class="choice" id="creatorbtn"><span class="star">★</span> MY BALLER <small>CREATE ▸</small></button>
           <button class="choice" id="courtbtn"><span class="star">★</span> COURT &amp; MUSIC <small>▸</small></button>
@@ -665,19 +741,6 @@
         </div>
       </section>
     </div>
-    <div class="box setupgrid">
-      <h2>MATCH SETUP — CPU</h2>
-      <div class="presets" id="presets"></div>
-      <div id="slots"></div>
-      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
-        <div class="targetrow">FIRST TO
-          <button data-target="21" class="on">21</button>
-          <button data-target="11">11 · QUICK</button>
-          <button data-target="7">7 · BLITZ</button>
-        </div>
-        <div id="kitrows"></div>
-      </div>
-    </div>
     <div class="tabs" aria-label="More">
       <button class="tabbtn" data-tab="run" aria-expanded="false">THE RUN</button>
       <button class="tabbtn" data-tab="controls" aria-expanded="false">CONTROLS</button>
@@ -703,6 +766,46 @@
       </div>
     </div>
     <div class="poster-strip">STYLE PAYS · <b>GAMEBREAKER</b> READY</div>
+  </div>
+</div>
+
+
+<div class="overlay" id="teamselect" hidden>
+  <div class="panel">
+    <div class="kicker">PLAY IT · 3V3</div>
+    <h1>CHOOSE <span class="alt">TEAMS</span></h1>
+    <div class="ts-steps"><span><b>1</b> TAP A SLOT</span><span><b>2</b> TAP A PLAYER</span><span><b>3</b> START</span></div>
+    <div class="ts-teams">
+      <section class="ts-team home" aria-label="Home team">
+        <h2>HOME</h2>
+        <div class="ts-slots" id="ts-home"></div>
+      </section>
+      <div class="ts-vs" aria-hidden="true">VS</div>
+      <section class="ts-team away" aria-label="Away team">
+        <h2>AWAY</h2>
+        <div class="ts-slots" id="ts-away"></div>
+      </section>
+    </div>
+    <div class="optrow ts-tabs" id="ts-tabs" role="tablist" aria-label="Player groups"></div>
+    <div class="ts-cards" id="ts-cards"></div>
+    <div class="box ts-setup">
+      <h2>CPU · FIRST TO · KITS</h2>
+      <div class="presets" id="presets"></div>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+        <div class="targetrow">FIRST TO
+          <button data-target="21" class="on">21</button>
+          <button data-target="11">11 · QUICK</button>
+          <button data-target="7">7 · BLITZ</button>
+        </div>
+        <div id="kitrows"></div>
+      </div>
+    </div>
+    <div class="rowbtns sticky-actions ts-actions">
+      <button id="teamback">◂ BACK</button>
+      <button id="teamrandom">🎲 RANDOMIZE</button>
+      <button id="teamclear">CLEAR</button>
+      <button class="primary" id="teamstart">START MATCH ▸</button>
+    </div>
   </div>
 </div>
 
@@ -1015,7 +1118,8 @@ let targetScore=21;
 
 /* Default run: fictional-close star builds — stats, archetype, height/build,
    hair/facial hair/accessories and team-color-inspired street kits (no logos,
-   no real names). Vol. 2 look: baggy shorts, headbands, sleeves, chunky shoes. */
+   no real names). Vol. 2 look: baggy shorts, sleeves, chunky shoes. Headbands only
+   on players who actually wear one (none of the current stars do). */
 const ROSTER=[
  {name:"RAIN",fullName:"Stephen Curran",team:0,role:"YOU · Sniper guard",h:1.88,w:.9,skin:0xc98a5a,hair:0x3a2410,hairStyle:"crop",
   jersey:0x1d428a,trim:0xffc72c,shorts:0x1d428a,shoes:0xf0e6d2,arch:"creator",number:30,kit:"Bay blue & gold",
@@ -1049,7 +1153,7 @@ const ROSTER=[
   r:{shots:88,dunks:84,power:74,blocks:97,steals:78,handles:80,reb:90}},
  {name:"POSTER CHILD",fullName:"Anthony Edmonds",team:1,role:"Opponent · Explosive wing",h:1.93,w:1.08,skin:0x5d3a22,hair:0x14100c,hairStyle:"crop",
   jersey:0x0c2340,trim:0x78be20,shorts:0x0c2340,shoes:0xa83226,arch:"poster",number:5,kit:"Navy & green",
-  outfit:"throwback",bottoms:"baggy",accessory:"headband",face:"grin",facialHair:"goatee",mouthguard:0xf2a03d,
+  outfit:"throwback",bottoms:"baggy",accessory:"none",face:"grin",facialHair:"goatee",mouthguard:0xf2a03d,
   celebration:"dance",proportions:"broad",faceShape:"square",shoeModel:"wing",
   note:"Explosive first step, poster dunks, confident jumper. Weak: streaky decisions under pressure.",sig:"POSTER DUNK · FIRST-STEP BLOW-BY · CHASEDOWN BLOCK",
   r:{shots:88,dunks:96,power:88,blocks:76,steals:82,handles:88,reb:80}}
@@ -1134,7 +1238,7 @@ const HAIR_COLORS=[0x14100c,0x3a2410,0x6b4423,0xb5522a,0xc9c2b4,0xf0e6d2,0x7a2e4
 const FACE_STYLES=["focused","grin","shades","beard"];
 const OUTFIT_STYLES=["throwback","tank","tee","hoodie"];
 const BOTTOMS=["baggy","leggings","sweats"];
-const ACCESSORIES=["headband","sleeve","wristband","chain","none"];
+const ACCESSORIES=["none","headband","sleeve","wristband","chain"];
 const CELEBRATIONS=["point","flex","dance","shrug"];
 const BODY_TYPES={lean:.86,athletic:1.0,power:1.28};
 const OUTFIT_COLORS=[
@@ -1233,6 +1337,8 @@ function applySlotNames(){
   const idx=nameStyle==="close"?0:nameStyle==="parody"?1:2;
   ROSTER.forEach((d,i)=>{if(SLOT_NAMES[i])d.name=SLOT_NAMES[i][idx];});
   ORIG_SLOTS.forEach((d,i)=>{if(SLOT_NAMES[i+1])d.name=SLOT_NAMES[i+1][idx];});
+  /* slots the user picked in CHOOSE TEAMS keep their player, renamed */
+  try{for(let i=1;i<6;i++)if(teamPicks[i]&&slotPicked[i])materializeSlot(i);}catch(_){}
   if(typeof players!=="undefined"&&players.length&&typeof updateControlledLabel==="function")
     updateControlledLabel();
 }
@@ -1970,7 +2076,7 @@ function buildPlayerMesh(def){
     lens.position.set(0,.12*s,.13*s);headG.add(lens);
     const strap=new THREE.Mesh(new THREE.TorusGeometry(.142*s,.016*s,6,16),mat(def.trim));
     strap.rotation.x=Math.PI/2-.12;strap.position.y=.12*s;headG.add(strap);}
-  if(def.accessory==="headband"||!def.accessory){
+  if(def.accessory==="headband"){ /* only players who actually wear one */
     const band=new THREE.Mesh(new THREE.TorusGeometry(.143*s,.03*s,7,16),mat(def.trim));
     band.rotation.x=Math.PI/2-.18;band.position.y=.155*s;headG.add(band);}
   if(def.accessory==="chain"){
@@ -2320,7 +2426,7 @@ const INSPIRATION_PRESETS=[
   sig:"STEPBACK THREE · PACE CONTROL · LOB FEED",desc:"Big creator — stepback, pace control, pick-and-roll passing, bulky guard body."},
  {label:'Shae "Velvet" Gilmore',safeLabel:'Dre "Velvet" Lawson',parodyLabel:'Shy "Velvet" Gilgeous-Alexander',parodyName:"Shy Gillis-Alexander",parodyNick:"VELVET",inspired:"smooth midrange slashers",arch:"slasher",name:"Shae Gilmore",safeName:"Dre Lawson",nick:"VELVET",safeNick:"VELVET",number:2,
   h:1.98,body:"lean",skin:0x5d3a22,hairStyle:"braids",hair:0x14100c,face:"focused",facialHair:"goatee",
-  glasses:"none",mouthguard:0,accessory:"headband",outfit:"throwback",bottoms:"leggings",outfitColor:17,
+  glasses:"none",mouthguard:0,accessory:"none",outfit:"throwback",bottoms:"leggings",outfitColor:17,
   shoeModel:"wing",shoes:0x2e4055,celebration:"point",proportions:"longarms",faceShape:"long",
   alloc:{shots:8,handles:6,steals:4,dunks:2,power:-2,blocks:0,reb:0},
   sig:"HESITATION PULL-UP · SNAKE DRIBBLE · PICKPOCKET",desc:"Smooth midrange slasher — long guard, hesitation, pull-up, steals."},
@@ -2332,7 +2438,7 @@ const INSPIRATION_PRESETS=[
   sig:"360° SWAT · STEPBACK AT 7-FOOT · PUTBACK DUNK",desc:"Alien rim protector — extreme height and length, blocks, stretch shot, thin frame."},
  {label:'Anthony "Poster Child" Edmonds',safeLabel:'Jace "Poster Child" Monroe',parodyLabel:'Anthony "Poster Child" Ant-wards',parodyName:"Anthony Ant-wards",parodyNick:"POSTER CHILD",inspired:"explosive poster wings",arch:"poster",name:"Anthony Edmonds",safeName:"Jace Monroe",nick:"POSTER CHILD",safeNick:"POSTER CHILD",number:5,
   h:1.93,body:"athletic",skin:0x5d3a22,hairStyle:"crop",hair:0x14100c,face:"grin",facialHair:"goatee",
-  glasses:"none",mouthguard:0xf2a03d,accessory:"headband",outfit:"throwback",bottoms:"baggy",outfitColor:12,
+  glasses:"none",mouthguard:0xf2a03d,accessory:"none",outfit:"throwback",bottoms:"baggy",outfitColor:12,
   shoeModel:"wing",shoes:0xa83226,celebration:"dance",proportions:"broad",faceShape:"square",
   alloc:{dunks:2,shots:6,handles:6,power:2,steals:2,blocks:0,reb:0},
   sig:"POSTER DUNK · FIRST-STEP BLOW-BY · CHASEDOWN BLOCK",desc:"Explosive wing — vertical poster dunks, first step, confident celebrations."},
@@ -2360,7 +2466,7 @@ const INSPIRATION_PRESETS=[
 /* roster tabs: Current Stars / Rookies / Legends / Street Legends / My Baller */
 let rosterTab="current";
 function mkPreset(o){return Object.assign({
-  face:"focused",facialHair:"none",glasses:"none",mouthguard:0,accessory:"headband",
+  face:"focused",facialHair:"none",glasses:"none",mouthguard:0,accessory:"none",
   sleeveSide:"R",kneeSleeve:"none",outfit:"throwback",bottoms:"baggy",outfitColor:0,
   shoeModel:"wing",shoes:0xf0e6d2,celebration:"point",proportions:"balanced",
   faceShape:"round",hairStyle:"crop",hair:0x14100c,skin:0x8a5a3b,alloc:{}},o);}
@@ -2435,7 +2541,7 @@ const LEGEND_PRESETS=[
  mkPreset({label:'Al "Answer" Cross',safeLabel:'Al "Answer" Cross',parodyLabel:'Al "Answer" Cross-son',
   inspired:"crossover-era guards",arch:"slasher",name:"Al Cross",safeName:"Al Cross",parodyName:"Al Cross-son",
   nick:"ANSWER",safeNick:"ANSWER",parodyNick:"ANSWER",number:3,h:1.83,body:"lean",skin:0x5d3a22,
-  hairStyle:"braids",accessory:"sleeve",sleeveSide:"both",outfit:"throwback",outfitColor:11,
+  hairStyle:"braids",accessory:"headband",sleeveSide:"both",outfit:"throwback",outfitColor:11,
   shoeModel:"lowtop",celebration:"dance",proportions:"guard",
   alloc:{handles:8,shots:6,steals:6,dunks:2,power:-4,blocks:-4,reb:-2},
   desc:"Legend · crossover king, fearless small guard. CPU default LEGEND."})];
@@ -2619,21 +2725,27 @@ function renderCreator(){
   ps.textContent=NAME_STYLE_LAB[nameStyle]+" ▸";
   ps.classList.toggle("on",true);
 }
-function applyPreset(preset){
+function presetRatings(preset){ /* archetype base + preset alloc, capped */
+  const a=ARCH_BY_ID[preset.arch],r=Object.assign({},a.r);
+  RKEYS.forEach(k=>{r[k]=clamp(a.r[k]+(preset.alloc[k]||0),40,
+    archCap(a,k,preset.h,preset.body));});
+  return r;}
+function applyPresetData(preset){ /* preset -> your baller (no UI side effects) */
   const a=ARCH_BY_ID[preset.arch];
   Object.assign(BALLER,{arch:preset.arch,name:presetName(preset),nick:presetNick(preset),number:preset.number,
     h:preset.h,body:preset.body,skin:preset.skin,hairStyle:preset.hairStyle,hair:preset.hair,
     face:preset.face,facialHair:preset.facialHair||"none",glasses:preset.glasses||"none",
-    mouthguard:preset.mouthguard||0,accessory:preset.accessory,sleeveSide:preset.sleeveSide||"R",
+    mouthguard:preset.mouthguard||0,accessory:preset.accessory||"none",sleeveSide:preset.sleeveSide||"R",
     kneeSleeve:preset.kneeSleeve||"none",outfit:preset.outfit,bottoms:preset.bottoms,
     outfitColor:preset.outfitColor,shoeModel:preset.shoeModel,shoes:preset.shoes,
     celebration:preset.celebration,proportions:preset.proportions||"balanced",
     faceShape:preset.faceShape||"round"});
-  BALLER.ratings=Object.assign({},a.r);
-  RKEYS.forEach(k=>{BALLER.ratings[k]=clamp(a.r[k]+(preset.alloc[k]||0),40,
-    archCap(a,k,BALLER.h,BALLER.body));});
+  BALLER.ratings=presetRatings(preset);
   /* trim to pool if caps/alloc overshoot */
   while(poolLeft()<0){const k=RKEYS.find(k=>BALLER.ratings[k]>a.r[k]);if(!k)break;BALLER.ratings[k]--;}
+}
+function applyPreset(preset){
+  applyPresetData(preset);
   $("codemsg").textContent=presetLabel(preset)+" — "+preset.desc+(preset.sig?" ★ "+preset.sig:"");
   renderCreator();refreshPreview();
 }
@@ -2874,7 +2986,7 @@ function buildModes(){
       banner("LEGEND TOUR — STOP "+(tourStop+1),"#ffd23f");
       feed(stop.name.toUpperCase(),"BOSS: "+ARCH_BY_ID[stop.boss].name+" · "+TIERS[stop.tier]);
       return;}
-    startMatch();
+    openTeamSelect(); /* pick the six, then START MATCH */
   };
 }
 
@@ -2909,6 +3021,7 @@ function renderFrontPlayer(){
     if(el.tagName==="polyline")el.setAttribute("stroke",hexCss(d.skin));});
   document.querySelectorAll(".fp-trim").forEach(el=>el.setAttribute("stroke",hexCss(d.trim)));
   document.querySelectorAll(".fp-trimfill").forEach(el=>el.setAttribute("fill",hexCss(d.trim)));
+  const hb=$("fp-headband");if(hb)hb.style.display=d.accessory==="headband"?"":"none";
   const num=$("fp-num");
   if(num){num.textContent=d.number!=null?d.number:"";num.setAttribute("fill",hexCss(d.trim));}
 }
@@ -2936,11 +3049,12 @@ function buildSetup(){
   Object.keys(PRESETS).concat(["CUSTOM"]).forEach(name=>{
     const b=document.createElement("button");b.className="preset";b.textContent=name;
     b.onclick=()=>{AudioSys.init();
-      if(name!=="CUSTOM"){slotTiers=PRESETS[name].slice();buildSetup();}};
+      if(name!=="CUSTOM"){slotTiers=PRESETS[name].slice();buildSetup();
+        if(!$("teamselect").hidden)renderTeamSelect();}};
     if(name==="CUSTOM"){if(!Object.values(PRESETS).some(v=>v.join()===slotTiers.join()))b.classList.add("on");}
     else if(PRESETS[name].join()===slotTiers.join())b.classList.add("on");
     pr.appendChild(b);});
-  const sl=$("slots");sl.innerHTML="";
+  const sl=$("slots");if(sl){sl.innerHTML="";
   for(let i=0;i<5;i++){const def=ROSTER[i+1];
     const row=document.createElement("div");row.className="slot";
     row.innerHTML='<div class="who"><b style="color:'+(i<2?"#14666e":"#a83226")+'">'+
@@ -2957,7 +3071,7 @@ function buildSetup(){
       const order=[null].concat(ARCH.map(x=>x.id));
       slotArch[i]=order[(order.indexOf(slotArch[i])+1)%order.length];
       applySlotArch(i);buildSetup();refreshPreview();};
-    row.appendChild(ab);row.appendChild(b);sl.appendChild(row);}
+    row.appendChild(ab);row.appendChild(b);sl.appendChild(row);}}
   $("roster").innerHTML="<h2>THE RUN — TAP A PLAYER FOR THE POSTER</h2>"+
     ROSTER.map((d,i)=>playerCardHTML(d,i)).join("");
   $("roster").querySelectorAll("[data-player]").forEach(el=>{
@@ -2983,6 +3097,200 @@ function playerCardHTML(d,i){
     '<span class="sig"><br>★ '+(d.sig||(a.sigTrick+" · "+a.sigDunk))+" · "+a.skill+
     "<br>"+(d.note||(a.strength+" Weak: "+a.weakness))+"</span></span></div></div>";
 }
+
+/* ---------------- CHOOSE TEAMS ----------------
+   PLAY IT -> pick all six: tap a HOME/AWAY slot, tap a player card.
+   Slot 1 (HOME) is YOU. Picks materialize into ROSTER immediately,
+   so the poster, intro, pause roster and match all show the same six.
+   Shipped defaults stay untouched until a slot is actually picked. */
+let teamTab="current",teamSlot=0,teamFocusKey=null;
+const teamPicks=[{tab:"current",idx:0},{tab:"current",idx:2},{tab:"current",idx:1},
+  {tab:"current",idx:3},{tab:"current",idx:5},{tab:"current",idx:6}];
+const slotPicked=[false,false,false,false,false,false];
+const pickEq=(a,b)=>!!a&&!!b&&a.tab===b.tab&&(a.tab==="mine"||a.idx===b.idx);
+const slotLabel=i=>(i<3?"HOME ":"AWAY ")+((i%3)+1);
+function pickPreset(pick){
+  if(!pick||pick.tab==="mine")return null;
+  const t=ROSTER_TABS.find(x=>x[0]===pick.tab);
+  return t?t[2]()[pick.idx]:null;}
+function pickInfo(pick){
+  if(pick.tab==="mine"){
+    const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor];
+    return{nick:(BALLER.nick||BALLER.name||"JETT").toUpperCase(),label:BALLER.name,
+      arch:a,ovr:overall(BALLER.ratings),h:BALLER.h,number:BALLER.number,
+      jersey:oc.jersey,r:BALLER.ratings};}
+  const pr=pickPreset(pick),a=ARCH_BY_ID[pr.arch],r=presetRatings(pr);
+  return{nick:presetNick(pr).toUpperCase(),label:presetLabel(pr),arch:a,
+    ovr:overall(r),h:pr.h,number:pr.number,
+    jersey:OUTFIT_COLORS[pr.outfitColor].jersey,r};}
+function presetDef(pr,i){
+  const a=ARCH_BY_ID[pr.arch],oc=OUTFIT_COLORS[pr.outfitColor];
+  return{name:presetNick(pr).toUpperCase(),fullName:presetName(pr),team:i<3?0:1,
+    role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:pr.h,w:BODY_TYPES[pr.body],
+    skin:pr.skin,hair:pr.hair,hairStyle:pr.hairStyle,jersey:oc.jersey,trim:oc.trim,
+    shorts:oc.shorts,shoes:pr.shoes,arch:pr.arch,number:pr.number,kit:oc.name,
+    outfit:pr.outfit,bottoms:pr.bottoms,accessory:pr.accessory||"none",face:pr.face,
+    facialHair:pr.facialHair||"none",mouthguard:pr.mouthguard||0,
+    celebration:pr.celebration,proportions:pr.proportions||"balanced",
+    faceShape:pr.faceShape||"round",shoeModel:pr.shoeModel,
+    sleeveSide:pr.sleeveSide||"R",kneeSleeve:pr.kneeSleeve||"none",
+    glasses:pr.glasses||"none",tights:0x1d2126,note:pr.desc,
+    sig:pr.sig||(a.sigTrick+" · "+a.sigDunk),r:presetRatings(pr)};}
+function ballerDef(i){ /* your baller as a CPU teammate/opponent */
+  const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor];
+  return{name:(BALLER.nick||BALLER.name||"JETT").toUpperCase(),fullName:BALLER.name,
+    team:i<3?0:1,role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:BALLER.h,
+    w:BODY_TYPES[BALLER.body],skin:BALLER.skin,hair:BALLER.hair,
+    hairStyle:BALLER.hairStyle,jersey:oc.jersey,trim:oc.trim,shorts:oc.shorts,
+    shoes:BALLER.shoes,arch:BALLER.arch,number:BALLER.number,kit:oc.name,
+    outfit:BALLER.outfit,bottoms:BALLER.bottoms,accessory:BALLER.accessory||"none",
+    face:BALLER.face,facialHair:BALLER.facialHair,glasses:BALLER.glasses,
+    mouthguard:BALLER.mouthguard,celebration:BALLER.celebration,
+    proportions:BALLER.proportions,faceShape:BALLER.faceShape,
+    shoeModel:BALLER.shoeModel,sleeveSide:BALLER.sleeveSide,
+    kneeSleeve:BALLER.kneeSleeve,tights:BALLER.tights,
+    note:a.strength+" Weak: "+a.weakness,sig:a.sigTrick+" · "+a.sigDunk,
+    r:Object.assign({},BALLER.ratings)};}
+function materializeSlot(i){
+  const pick=teamPicks[i];if(!pick)return;
+  if(i===0){ /* YOU: a preset becomes your baller, like creator presets */
+    if(pick.tab!=="mine")applyPresetData(pickPreset(pick));
+    applyBaller();slotPicked[0]=true;return;}
+  const def=pick.tab==="mine"?ballerDef(i):presetDef(pickPreset(pick),i);
+  ROSTER[i]=def;
+  ORIG_SLOTS[i-1]=JSON.parse(JSON.stringify(def));
+  slotArch[i-1]=null;slotPicked[i]=true;
+  applyTeamKits();}
+function defaultTierFor(pick){
+  const pr=pickPreset(pick);if(!pr)return null;
+  const m=/CPU default (\w+)/.exec(pr.desc||"");
+  const t=m?TIERS.indexOf(m[1]):-1;
+  return t>=0?t:null;}
+function pickTeamPlayer(pick){
+  AudioSys.init();AudioSys.ui();
+  const i=teamSlot,wasFull=teamPicks.every(Boolean);
+  teamPicks[i]=pick;materializeSlot(i);
+  if(i>0){const t=defaultTierFor(pick);if(t!=null)slotTiers[i-1]=t;}
+  refreshPreview(); /* 3D lineup + poster + setup follow the pick */
+  let next=-1;
+  for(let k=1;k<=6;k++){const c=(i+k)%6;if(!teamPicks[c]){next=c;break;}}
+  if(next<0)next=i<5?i+1:i;
+  teamSlot=next;
+  teamFocusKey=wasFull?"teamstart":"slot"+next;
+  renderTeamSelect();}
+function renderTeamSelect(){
+  const root=$("teamselect");if(!root)return;
+  const active=document.activeElement;
+  const fk=teamFocusKey||(active&&root.contains(active)&&active.dataset?
+    active.dataset.fkey:null);
+  teamFocusKey=null;
+  /* slots */
+  [["ts-home",0],["ts-away",3]].forEach(([id,base])=>{
+    const wrap=$(id);wrap.innerHTML="";
+    for(let j=0;j<3;j++){const i=base+j,pick=teamPicks[i];
+      const row=document.createElement("div");
+      row.className="tslot"+(i===teamSlot?" sel":"")+(pick?"":" empty");
+      const main=document.createElement("button");
+      main.className="tslot-main";main.dataset.fkey="slot"+i;
+      main.setAttribute("aria-pressed",i===teamSlot?"true":"false");
+      if(pick){const info=pickInfo(pick);
+        main.innerHTML='<span class="swatch" style="background:'+hexCss(info.jersey)+'"></span>'+
+          '<span class="who"><b>'+escHtml(info.nick)+" #"+info.number+"</b><span>"+
+          escHtml(info.arch.name)+" · OVR "+info.ovr+" · "+fmtHeight(info.h)+"</span></span>"+
+          '<span class="slotlab">'+slotLabel(i)+"</span>";
+        main.setAttribute("aria-label",slotLabel(i)+" slot: "+info.label+
+          ". Tap to select this slot, then tap a player below.");}
+      else{main.innerHTML='<span class="swatch" style="background:#e4d7b8"></span>'+
+          '<span class="who"><b>— EMPTY —</b><span>TAP, THEN PICK BELOW</span></span>'+
+          '<span class="slotlab">'+slotLabel(i)+"</span>";
+        main.setAttribute("aria-label",slotLabel(i)+" slot empty. Tap to select, then tap a player below.");}
+      main.onclick=()=>{AudioSys.init();teamSlot=i;renderTeamSelect();};
+      row.appendChild(main);
+      if(i===0){const you=document.createElement("div");
+        you.className="youbadge";you.textContent="★ YOU";row.appendChild(you);}
+      else{const tb=document.createElement("button");
+        tb.className="tierbtn";tb.dataset.fkey="tier"+i;tb.dataset.tier=slotTiers[i-1];
+        tb.textContent=TIERS[slotTiers[i-1]]+" ▸";
+        tb.setAttribute("aria-label",(pick?pickInfo(pick).nick:slotLabel(i))+
+          " CPU difficulty "+TIERS[slotTiers[i-1]]+". Tap to change.");
+        tb.onclick=()=>{AudioSys.init();slotTiers[i-1]=(slotTiers[i-1]+1)%4;
+          buildSetup();renderTeamSelect();};
+        row.appendChild(tb);}
+      wrap.appendChild(row);}});
+  /* roster tabs */
+  const tabs=$("ts-tabs");tabs.innerHTML="";
+  ROSTER_TABS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="opt"+(teamTab===t[0]?" on":"");b.textContent=t[1];
+    b.dataset.fkey="tab"+t[0];b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",teamTab===t[0]?"true":"false");
+    b.onclick=()=>{AudioSys.init();teamTab=t[0];renderTeamSelect();};
+    tabs.appendChild(b);});
+  /* player cards for the selected slot */
+  const cards=$("ts-cards");cards.innerHTML="";
+  const picks=teamTab==="mine"?[{tab:"mine"}]:
+    ROSTER_TABS.find(t=>t[0]===teamTab)[2]().map((_,idx)=>({tab:teamTab,idx}));
+  picks.forEach(pick=>{
+    const info=pickInfo(pick);
+    const inSlots=teamPicks.map((p,i)=>pickEq(p,pick)?slotLabel(i):null).filter(Boolean);
+    const top=RKEYS.slice().sort((x,y)=>info.r[y]-info.r[x]).slice(0,3)
+      .map(k=>RLAB[k].slice(0,3)+" "+info.r[k]).join(" · ");
+    const card=document.createElement("button");
+    card.className="tcard"+(pickEq(teamPicks[teamSlot],pick)?" on":"");
+    card.dataset.fkey="card"+pick.tab+(pick.idx!=null?pick.idx:"");
+    card.innerHTML='<div class="bar" style="background:'+hexCss(info.jersey)+'"></div>'+
+      '<div class="body"><b>'+escHtml(info.nick)+" #"+info.number+"</b>"+
+      "<span>"+escHtml(info.label)+"</span>"+
+      "<span>"+escHtml(info.arch.name)+" · OVR "+info.ovr+" · "+fmtHeight(info.h)+"</span>"+
+      '<span class="top">'+top+"</span>"+
+      (inSlots.length?'<span class="in">IN '+inSlots.join(" · ")+"</span>":"")+"</div>";
+    card.setAttribute("aria-label","Put "+info.label+" in "+slotLabel(teamSlot)+
+      (teamSlot===0?" (you)":"")+". "+info.arch.name+", overall "+info.ovr+".");
+    card.onclick=()=>pickTeamPlayer(pick);
+    cards.appendChild(card);});
+  /* start gate */
+  const full=teamPicks.every(Boolean),start=$("teamstart");
+  start.disabled=!full;
+  start.textContent=full?"START MATCH ▸":"PICK ALL 6 ▸";
+  start.setAttribute("aria-label",full?"Start match with these teams":
+    "Pick all six players to start");
+  if(fk){const el=root.querySelector('[data-fkey="'+fk+'"]');
+    if(el){try{el.focus({preventScroll:true});}catch(_){}
+      if(lastInput==="controller")el.classList.add("padfocus");}}}
+function openTeamSelect(){
+  AudioSys.init();AudioSys.ui();
+  $("menu").hidden=true;$("modemenu").hidden=true;
+  const root=$("teamselect");root.hidden=false;root.scrollTop=0;
+  teamFocusKey="slot"+teamSlot;
+  renderTeamSelect();}
+function closeTeamSelect(){
+  $("teamselect").hidden=true;$("menu").hidden=false;
+  buildSetup();menuPose();
+  try{$("startbtn").focus({preventScroll:true});}catch(_){}}
+function randomizeTeams(){ /* CPU five shuffled distinct; YOU stay your pick */
+  AudioSys.init();AudioSys.ui();
+  if(!teamPicks[0]){teamPicks[0]={tab:"mine"};materializeSlot(0);}
+  const pool=[];
+  ROSTER_TABS.forEach(t=>{if(t[0]==="mine")return;
+    t[2]().forEach((_,idx)=>pool.push({tab:t[0],idx}));});
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+    const tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;}
+  const chosen=pool.filter(p=>!pickEq(p,teamPicks[0])).slice(0,5);
+  chosen.forEach((pick,k)=>{const i=k+1;
+    teamPicks[i]=pick;materializeSlot(i);
+    const t=defaultTierFor(pick);if(t!=null)slotTiers[i-1]=t;});
+  refreshPreview();
+  teamFocusKey="teamstart";renderTeamSelect();}
+function clearTeams(){
+  AudioSys.init();AudioSys.ui();
+  for(let i=0;i<6;i++){teamPicks[i]=null;slotPicked[i]=false;}
+  teamSlot=0;teamFocusKey="slot0";renderTeamSelect();}
+function buildTeamSelect(){
+  $("teamback").onclick=closeTeamSelect;
+  $("teamrandom").onclick=randomizeTeams;
+  $("teamclear").onclick=clearTeams;
+  $("teamstart").onclick=()=>{if(teamPicks.every(Boolean))startMatch();};
+  renderTeamSelect();}
 document.querySelectorAll(".targetrow button").forEach(b=>{
   b.onclick=()=>{targetScore=+b.dataset.target;
     document.querySelectorAll(".targetrow button").forEach(x=>x.classList.toggle("on",x===b));};});
@@ -3228,6 +3536,12 @@ addEventListener("keydown",e=>{
   if(padDisabled)retryGamepad();
   setLastInput("keyboard");setKbFocus(true);
   if(typingTarget(e))return;
+  const tsEl=$("teamselect");
+  if(tsEl&&!tsEl.hidden){
+    if(e.code==="Escape"){e.preventDefault();closeTeamSelect();return;}
+    const dir={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.code];
+    if(dir){e.preventDefault();AudioSys.init();padNavMove(tsEl,dir);return;}
+  }
   if(G.state==="intro"){ /* any key skips the poster intro */
     e.preventDefault();keys[e.code]=true;AudioSys.init();skipIntro();return;}
   if(GAME_KEYS.has(e.code)){
@@ -3250,7 +3564,7 @@ addEventListener("keydown",e=>{
   if(e.code==="Escape"&&remapWait){remapWait=null;buildPadMap();return;}
   if(e.code==="KeyP"||e.code==="Escape")togglePause();
   if(e.code==="KeyR"&&G.state!=="menu"){G.introMode="quick";startMatch();}
-  if(e.code==="Enter"&&G.state==="menu"&&!(e.target&&e.target.tagName==="BUTTON"))startMatch();
+  if(e.code==="Enter"&&G.state==="menu"&&!(e.target&&e.target.tagName==="BUTTON"))openTeamSelect();
 },true);
 addEventListener("keyup",e=>{
   if(typingTarget(e))return;
@@ -3335,7 +3649,7 @@ const padNavPrev={confirm:false,back:false,dir:"",dirAt:0,repeatAt:0};
 function padOverlay(){
   const vis=id=>{const e=$(id);return e&&!e.hidden?e:null;};
   return vis("movelist")||vis("creator")||vis("courtmenu")||vis("modemenu")||
-    vis("pause")||vis("win")||(G.state==="menu"?vis("menu"):null);
+    vis("teamselect")||vis("pause")||vis("win")||(G.state==="menu"?vis("menu"):null);
 }
 function padNavCandidates(ov){
   return Array.from(ov.querySelectorAll("button,input,select,textarea"))
@@ -3358,7 +3672,7 @@ function padEnsureFocus(ov){
     return cur;
   }
   const defId={menu:"startbtn",pause:"resumebtn",win:"rematchbtn",
-    movelist:"movesclose2"}[ov.id];
+    teamselect:"teamstart",movelist:"movesclose2"}[ov.id];
   const el=(defId&&$(defId)&&cands.includes($(defId)))?$(defId):cands[0];
   padFocusEl(el);return el;
 }
@@ -3396,6 +3710,7 @@ function padNavBack(ov){
   if(ov.id==="creator")return click("creatordone");
   if(ov.id==="courtmenu")return click("courtdone");
   if(ov.id==="modemenu")return click("modeback");
+  if(ov.id==="teamselect")return click("teamback");
   if(ov.id==="pause"){togglePause();return true;}
   if(ov.id==="win")return click("winsetupbtn");
   if(ov.id==="menu"){
@@ -6430,7 +6745,7 @@ function rematch(){
 }
 function startMatch(){
   AudioSys.init();AudioSys.ui();G.mode="match";$("practice").hidden=true;PR.slow=1;document.body.classList.remove("practice");players.forEach(q=>q.mesh.root.visible=true);
-  creatorOpen=false;$("creator").hidden=true;$("modemenu").hidden=true;$("courtmenu").hidden=true;$("movelist").hidden=true;
+  creatorOpen=false;$("creator").hidden=true;$("modemenu").hidden=true;$("courtmenu").hidden=true;$("movelist").hidden=true;$("teamselect").hidden=true;
   /* clean slate: nothing from the last game leaks into this one */
   G.freeze=0;G.shake=0;G.excite=0;G.deadTimer=0;G.slowmo=0;G.slowScale=1;G.camPush=0;
   G.giveAndGo=null;G.gbActive=0;G.pendingPossession=null;G.lastUserTeam=null;
@@ -6473,7 +6788,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   G.state="menu";G.mode="match";
   document.body.classList.remove("playing");document.body.classList.remove("practice");
   $("pause").hidden=true;$("win").hidden=true;$("practice").hidden=true;
-  $("movelist").hidden=true;$("creator").hidden=true;$("courtmenu").hidden=true;$("modemenu").hidden=true;
+  $("movelist").hidden=true;$("creator").hidden=true;$("courtmenu").hidden=true;$("modemenu").hidden=true;$("teamselect").hidden=true;
   creatorOpen=false;PR.slow=1;
   $("hud").hidden=true;$("menu").hidden=false;$("intro").hidden=true;
   G.score=[0,0];G.clock=24;G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;
@@ -6492,7 +6807,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   players.forEach(q=>{q.mesh.root.visible=true;q.celebrate=0;q.stun=0;q.dazed=0;q.fall=0;});
   buildSetup();menuPose();
 }
-$("startbtn").onclick=startMatch;
+$("startbtn").onclick=openTeamSelect;
 $("resumebtn").onclick=togglePause;
 $("restartbtn").onclick=()=>{G.introMode="quick";startMatch();};
 $("quitbtn").onclick=toSetup;
@@ -6791,7 +7106,7 @@ addEventListener("orientationchange",()=>[0,60,250,600].forEach(t=>setTimeout(fi
 if(window.visualViewport){visualViewport.addEventListener("resize",fitCamera);visualViewport.addEventListener("scroll",fitCamera);}
 addEventListener("contextmenu",e=>{if(e.target.closest("#game,#touch,.overlay"))e.preventDefault();});
 fitCamera();applyHudScale();
-applyBaller();buildSetup();buildSettings();buildPractice();buildCreator();buildCourtMenu();buildModes();
+applyBaller();buildSetup();buildSettings();buildPractice();buildCreator();buildCourtMenu();buildModes();buildTeamSelect();
 menuPose();updatePadLabel();
 $("rotatebtn").onclick=async()=>{
   AudioSys.init();
@@ -6824,6 +7139,8 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get padLastError(){return padLastError;},
   retryGamepad,padDiagnostics:()=>padDiagnosticsText(),renderPadTest,
   get frontIdx(){return frontIdx;},
+  get teamPicks(){return teamPicks;},get slotTiers(){return slotTiers;},
+  openTeamSelect,closeTeamSelect,renderTeamSelect,pickTeamPlayer,ROSTER,
   setFront(i){frontIdx=i;renderFrontPlayer();},
   get lastInput(){return lastInput;},
   get kbFocus(){return kbFocus;},
