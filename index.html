@@ -18,9 +18,11 @@
   button:focus-visible,input:focus-visible{outline:3px solid #2ee66b;outline-offset:2px}
   /* Controller menu hover: unmissable dark + orange double ring,
      slight lift, works on buttons, cards, sliders and selects. */
-  .padfocus{outline:4px solid #e8762e!important;outline-offset:2px;position:relative;z-index:2;
-    box-shadow:0 0 0 2px #05070d,0 0 0 7px rgba(242,193,78,.9),7px 7px 0 rgba(0,0,0,.6)!important;
-    filter:brightness(1.16) saturate(1.12);transform:translate(-2px,-2px)}
+  .padfocus{outline:5px solid #ff8a1f!important;outline-offset:2px;position:relative;z-index:5;
+    box-shadow:0 0 0 2px #05070d,0 0 0 9px rgba(255,210,63,.95),0 0 22px rgba(255,138,31,.85),7px 7px 0 rgba(0,0,0,.6)!important;
+    filter:brightness(1.22) saturate(1.15)!important;transform:translate(-2px,-2px)}
+  #teamselect .padfocus{outline-color:#ffd23f!important;background:#1d3266!important;color:#fff3df!important}
+  #teamselect .tcard.padfocus,#teamselect .tslot-main.padfocus{background:#1d3266!important}
   input.padfocus,select.padfocus,textarea.padfocus{transform:none}
   @media(prefers-reduced-motion:reduce){.padfocus{transform:none}}
   #padnavhint{position:fixed;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;
@@ -280,10 +282,11 @@
     mix-blend-mode:soft-light;transition:opacity .7s ease;
     background:radial-gradient(ellipse at center,transparent 50%,rgba(255,140,0,.55) 100%),
       linear-gradient(160deg,rgba(255,190,60,.35),transparent 60%)}
-  #gbfilter.on{opacity:.75}
+  #gbfilter.on{opacity:.42} /* ready: tint only, calm */
   #gbfilter.cpu{background:radial-gradient(ellipse at center,transparent 50%,rgba(255,47,150,.55) 100%),
       linear-gradient(160deg,rgba(255,80,180,.32),transparent 60%)}
-  #gbfilter.lv2{opacity:1;animation:gbpulse 1.15s ease-in-out infinite alternate}
+  #gbfilter.lv2{opacity:.6}
+  #gbfilter.active{opacity:1;animation:gbpulse 1.15s ease-in-out infinite alternate}
   @keyframes gbpulse{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
   @media(prefers-reduced-motion:reduce){#gbfilter.lv2{animation:none}}
   /* GB cinematic: maroon letterbox bars over the angle cuts */
@@ -831,6 +834,61 @@
     .tslot-main .who b{font-size:12.5px;overflow-wrap:normal;word-break:normal}
     .tslot-main .who span{font-size:10px}
     .tslot .tierbtn{font-size:11px;padding:4px 2px}}
+  /* Choose Players fit (Vol.2 select screen): fixed-height panel,
+     roster grid is the only scroller, action row always visible —
+     nothing cut off behind a sticky bar, no invisible players. */
+  #teamselect{align-items:flex-start;overflow:hidden;
+    padding:12px 12px calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #teamselect .panel{width:min(1140px,100%);height:100%;max-height:100%;
+    display:flex;flex-direction:column;padding:12px 16px 12px;margin:0 auto}
+  #teamselect .ts-title{font-size:clamp(34px,5vw,54px);margin:0;line-height:.95}
+  #teamselect .ts-teams{flex:0 0 auto}
+  #teamselect .ts-team{padding:7px 9px}
+  #teamselect .ts-team h2{font-size:19px;margin:0;padding:2px 0}
+  #teamselect .ts-info{min-height:0;padding:4px 2px 2px}
+  #teamselect .ts-info b{font-size:clamp(18px,2.6vw,26px)}
+  #teamselect .ts-info span{font-size:13px}
+  #teamselect .ts-body{grid-template-columns:minmax(0,1fr) 148px;gap:8px}
+  /* head-and-shoulders portraits (bust snapshot), never full body */
+  #teamselect .tslot-main .face,#teamselect .tcard .face{overflow:hidden;
+    background:linear-gradient(180deg,#24365e,#101c3a)}
+  #teamselect .tslot-main .face img,#teamselect .tcard .face img{
+    width:100%;height:auto;display:block;aspect-ratio:260/230;object-fit:cover;object-position:50% 12%}
+  #teamselect .tslot-main .who b{font-size:13.5px;line-height:1.1}
+  #teamselect .tslot .tierbtn,#teamselect .tslot .youbadge{min-height:34px}
+  #teamselect .ts-stats{padding:6px 8px}
+  #teamselect .ts-choose{flex:0 0 auto;font-size:18px;margin:7px 2px 0}
+  #teamselect .ts-tabs{flex:0 0 auto;margin:6px 0}
+  #teamselect .ts-tabs .opt{min-height:40px}
+  #teamselect .ts-cards{flex:1 1 auto;min-height:118px;overflow-y:auto;
+    align-content:start;padding:7px 5px;gap:8px;
+    grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+    scrollbar-width:thin;scrollbar-color:#e8762e #0a1122}
+  #teamselect .ts-cards::-webkit-scrollbar{width:10px}
+  #teamselect .ts-cards::-webkit-scrollbar-thumb{background:#e8762e;border:2px solid #0a1122}
+  #teamselect .ts-cards::-webkit-scrollbar-track{background:#0a1122}
+  #teamselect .tcard{position:relative;filter:brightness(.84) saturate(.88)}
+  #teamselect .tcard.chosen{filter:none}
+  #teamselect .tcard .body{padding:5px 8px 7px}
+  #teamselect .tcard b{font-size:16px}
+  #teamselect .tcard span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #teamselect .tcard .top{display:none}
+  #teamselect .tcard .cardstats{position:absolute;left:0;right:0;bottom:0;z-index:2;
+    margin:0;background:rgba(6,10,24,.94);padding:6px 8px}
+  #teamselect .ts-setup{flex:0 0 auto;margin-top:8px;padding:7px 12px}
+  #teamselect .ts-setup h2{font-size:14px;margin:0 0 5px;padding-bottom:3px}
+  #teamselect .ts-setup .presets{margin-bottom:6px}
+  #teamselect .ts-actions{flex:0 0 auto;position:static;margin-top:8px;
+    padding:0;border:none;background:none}
+  #teamselect .ts-actions button{min-height:50px}
+  #teamselect button{scroll-margin:14px}
+  @media(max-width:680px){
+    #teamselect{overflow-y:auto;padding:8px 8px calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #teamselect .panel{height:auto;max-height:none;padding:10px}
+    #teamselect .ts-body{grid-template-columns:minmax(0,1fr)}
+    #teamselect .ts-stats{display:none!important}
+    #teamselect .ts-cards{flex:none;max-height:52dvh;
+      grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
 
   /* ---------- Vol. 2 HUD + gritty street palette ---------- */
   .teamhud{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;
@@ -962,7 +1020,7 @@
   }
 
 </style>
-</head>
+<script>(()=>{const f=window.fetch;window.fetch=async(u,o)=>{const m=String(u).match(/audio\/(track-\d+)\.mp3/);if(!m)return f(u,o);const t=await (await f('audio/'+m[1]+'.mp3.b64')).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':'audio/mpeg'}})}})();</script></head>
 <body>
 <div id="stage">
 <button id="rotatebtn" aria-label="Rotate to landscape">⟳ ROTATE</button>
@@ -1161,7 +1219,7 @@
         <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
         <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker / Shove</span></div>
         <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
-        <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick scroll / adjust sliders</span></div>
+        <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick adjusts sliders only</span></div>
         <div class="ctlrow"><b>SHOT DISK</b><span>Green ≈75–90% (not automatic) · yellow ≈35–65% (high yellow to low-70s) · red low. Open/set helps; moving, closeouts, deep range, low turbo hurt; release timing nudges.</span></div>
         <div class="ctlrow"><b>PRACTICE PLAYER</b><span>Pick before PRACTICE, or switch in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT</span></div>
       </div>
@@ -1256,7 +1314,7 @@
       <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
       <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker / Shove</span></div>
       <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
-      <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick scroll / adjust sliders</span></div>
+      <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick adjusts sliders only</span></div>
       <div id="pausepad" style="font-weight:900;margin-top:8px">Click the game to enable keyboard</div>
     </div>
     <div class="box controls" style="margin-top:12px">
@@ -1264,7 +1322,7 @@
       <div id="inputtest" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">input: —</div>
       <h2 style="margin-top:12px">CONTROLLER MAPPING</h2>
       <div id="padlive" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">controller: —</div>
-      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: left stick/D-pad moves the orange hover, BOTTOM/RIGHT selects, LEFT/Minus goes back, right stick scrolls and adjusts sliders. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
+      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: left stick/D-pad moves the orange hover, BOTTOM/RIGHT selects, LEFT/Minus goes back, right stick adjusts sliders only, no menu scroll; in game right-stick flick = give-and-go player lock, R3 click = call pick, double-click = double pick. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
       <div style="color:#f2c14e;font-size:12px;font-weight:700;margin:6px 0">DEV FLOW — controller needs standalone HTML or localhost (iframe permissions block it in embedded frames). Keep one streetball-mvp.html in your VS Code folder, overwrite that same file each export, Live Server auto-refreshes.</div>
       <div id="padmaprows"></div>
       <div class="rowbtns" style="margin-top:8px"><button id="padmapreset">RESET CONTROLLER MAP</button></div>
@@ -1639,7 +1697,7 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const V3=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0);
 
 /* ---------------- tuning ---------------- */
-const COURT={L:13,W:7,rimX:11.35,rimY:3.02,arc:6.1,boardX:11.95};
+const COURT={L:13,W:7,rimX:11.35,rimY:3.05,arc:6.1,boardX:11.78};
 const TIERS=["ROOKIE","RUNNER","PRO","LEGEND"];
 /* Difficulty = decisions/reaction/mistakes only. Same bodies, same top
    speed — but reaction delay, chase count, turbo use, help rotation,
@@ -1960,7 +2018,13 @@ function applyBaller(){
   d.h=BALLER.h;d.w=BODY_TYPES[BALLER.body];d.skin=BALLER.skin;d.hair=BALLER.hair;
   d.hairStyle=BALLER.hairStyle;d.face=BALLER.face;d.outfit=BALLER.outfit;
   d.bottoms=BALLER.bottoms;d.accessory=BALLER.accessory;d.celebration=BALLER.celebration;
-  d.jersey=oc.jersey;d.trim=oc.trim;d.shorts=oc.shorts;d.shoes=BALLER.shoes;
+  const tc=BALLER.teamColors;
+  d.jersey=tc?tc.primary:oc.jersey;d.trim=tc?tc.secondary:oc.trim;
+  d.shorts=tc?tc.primary:oc.shorts;d.shoes=BALLER.shoes;
+  d.teamCode=BALLER.teamCode||null;
+  d.teamPrimary=tc?tc.primary:null;d.teamSecondary=tc?tc.secondary:null;
+  d.accessories=BALLER.accessories||[];d.bodyScale=BALLER.bodyScale||null;
+  d.fit=BALLER.fit||null;d.signature=BALLER.signature||null;
   d.shoeModel=BALLER.shoeModel;d.proportions=BALLER.proportions;d.faceShape=BALLER.faceShape;
   d.facialHair=BALLER.facialHair;d.glasses=BALLER.glasses;d.mouthguard=BALLER.mouthguard;
   d.sleeveSide=BALLER.sleeveSide;d.kneeSleeve=BALLER.kneeSleeve;d.tights=BALLER.tights;
@@ -2002,8 +2066,22 @@ function applyTeamKits(){
      conflict: every teammate wears the same base kit, and if the
      two bases ever land too close the away kit auto-swaps to a
      contrasting dark alternate. Names/numbers use readable trim. */
-  const homeSrc=OUTFIT_COLORS[BALLER.outfitColor];
-  const awaySrc=ORIG_SLOTS[2]||ROSTER[3];
+  /* kit identity = each captain's team colors (primary/secondary);
+     HOME renders light base + team trim, AWAY dark/color base */
+  const capSrc=(slot,fallback)=>{try{
+      const pick=typeof teamPicks!=="undefined"?teamPicks[slot]:null;
+      const pr=pick&&pick.tab!=="mine"?pickPreset(pick):null;
+      const ap=pr?appearanceFor(pr):null;
+      if(ap)return{jersey:ap.primary,trim:ap.secondary,shorts:ap.primary};
+      const d=ROSTER[slot];
+      if(d&&d.teamPrimary!=null)return{jersey:d.teamPrimary,
+        trim:d.teamSecondary,shorts:d.teamPrimary};
+    }catch(e){}
+    return fallback;};
+  const homeSrc=capSrc(0,BALLER.teamColors?
+    {jersey:BALLER.teamColors.primary,trim:BALLER.teamColors.secondary,
+     shorts:BALLER.teamColors.primary}:OUTFIT_COLORS[BALLER.outfitColor]);
+  const awaySrc=capSrc(3,ORIG_SLOTS[2]||ROSTER[3]);
   let home=kitColors(homeSrc,TEAM_KITS.home,"home");
   let away=kitColors(awaySrc,TEAM_KITS.away,"away");
   if(lum(home.jersey)<.72)home=kitColors(homeSrc,"association","home");
@@ -2567,19 +2645,10 @@ function drawCourt(g,W,H,th){
   g.fillStyle=th.zoneB;g.fillRect(X(COURT.L-5.4),Z(-2.45),5.4*S,4.9*S);
   g.fillStyle="rgba(242,160,61,.18)";
   g.beginPath();g.arc(X(0),Z(0),1.8*S,0,7);g.fill();
-  g.strokeStyle=th.line;g.lineWidth=5;
-  g.strokeRect(X(-COURT.L)+4,Z(-COURT.W)+4,W-8,H-8);
-  g.beginPath();g.moveTo(X(0),Z(-COURT.W));g.lineTo(X(0),Z(COURT.W));g.stroke();
-  g.beginPath();g.arc(X(0),Z(0),1.8*S,0,7);g.stroke();
-  [-1,1].forEach(s=>{
-    g.strokeRect(X(s<0?-COURT.L:COURT.L-5.4),Z(-2.45),5.4*S,4.9*S);
-    g.beginPath();g.arc(X(s*(COURT.L-5.4)),Z(0),1.8*S,s<0?-Math.PI/2:Math.PI/2,s<0?Math.PI/2:Math.PI*1.5);g.stroke();
-    /* arc: 1pt/2pt line */
-    g.strokeStyle=th.accent;g.lineWidth=6;g.beginPath();
-    g.arc(X(s*COURT.rimX),Z(0),COURT.arc*S,s<0?-1.18:Math.PI-1.18,s<0?1.18:Math.PI+1.18);g.stroke();
-    g.strokeStyle=th.line;g.lineWidth=5;
-    g.beginPath();g.arc(X(s*COURT.rimX),Z(0),1.25*S,0,7);g.stroke();
-  });
+  /* asphalt wear FIRST, lines painted over it — wear used to bury
+     the lines, and cream lines vanished on light floors (uptown,
+     oakland, gym, retro). Lines get a dark outline pass under the
+     bright pass so every line reads on light AND dark courts. */
   /* asphalt wear: dark patches, oil stains, cracks, scuffed paint */
   for(let i=0;i<46;i++){g.fillStyle="rgba(0,0,0,"+(0.05+Math.random()*.13)+")";
     g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,
@@ -2596,15 +2665,35 @@ function drawCourt(g,W,H,th){
   for(let i=0;i<14;i++){let x=Math.random()*W,y=Math.random()*H;g.beginPath();g.moveTo(x,y);
     for(let j=0;j<4;j++){x+=(Math.random()-.5)*220;y+=(Math.random()-.5)*90;
       g.quadraticCurveTo(x+30,y-18,x,y);}g.stroke();}
-  g.strokeStyle="rgba(243,233,210,.5)";g.lineWidth=3;
+  g.strokeStyle="rgba(243,233,210,.26)";g.lineWidth=3;
   for(let i=0;i<10;i++){const x=Math.random()*W,y=Math.random()*H;
     g.beginPath();g.moveTo(x-16,y);g.lineTo(x+16,y);g.moveTo(x,y-16);g.lineTo(x,y+16);g.stroke();}
   g.fillStyle="rgba(232,220,192,.07)";g.font="900 44px Arial";g.textAlign="center";
   g.fillText(th.courtText,X(0),Z(5.6));
+  const paintLines=(lineStyle,lineW,arcStyle,arcW)=>{
+    g.strokeStyle=lineStyle;g.lineWidth=lineW;
+    g.strokeRect(X(-COURT.L)+4,Z(-COURT.W)+4,W-8,H-8);
+    g.beginPath();g.moveTo(X(0),Z(-COURT.W));g.lineTo(X(0),Z(COURT.W));g.stroke();
+    g.beginPath();g.arc(X(0),Z(0),1.8*S,0,7);g.stroke();
+    [-1,1].forEach(s=>{
+      g.strokeStyle=lineStyle;g.lineWidth=lineW;
+      g.strokeRect(X(s<0?-COURT.L:COURT.L-5.4),Z(-2.45),5.4*S,4.9*S);
+      g.beginPath();g.arc(X(s*(COURT.L-5.4)),Z(0),1.8*S,s<0?-Math.PI/2:Math.PI/2,s<0?Math.PI/2:Math.PI*1.5);g.stroke();
+      /* arc: 1pt/2pt line */
+      g.strokeStyle=arcStyle;g.lineWidth=arcW;g.beginPath();
+      g.arc(X(s*COURT.rimX),Z(0),COURT.arc*S,s<0?-1.18:Math.PI-1.18,s<0?1.18:Math.PI+1.18);g.stroke();
+      g.strokeStyle=lineStyle;g.lineWidth=lineW;
+      g.beginPath();g.arc(X(s*COURT.rimX),Z(0),1.25*S,0,7);g.stroke();
+    });};
+  paintLines("rgba(10,8,14,.88)",11,"rgba(10,8,14,.88)",12); /* outline */
+  paintLines(th.line,6,th.accent,7);                          /* paint */
 }
 const courtTex=canvasTex(1400,760,(g,W,H)=>drawCourt(g,W,H,THEMES[0]));
 const court=new THREE.Mesh(new THREE.PlaneGeometry(COURT.L*2,COURT.W*2),
-  new THREE.MeshStandardMaterial({map:courtTex,roughness:.92}));
+  /* slight emissive lift so floor + lines never crush to black on
+     the dim courts (neon/dusk); negligible on bright courts */
+  new THREE.MeshStandardMaterial({map:courtTex,roughness:.92,
+    emissive:0xffffff,emissiveMap:courtTex,emissiveIntensity:.24}));
 court.rotation.x=-Math.PI/2;court.receiveShadow=true;scene.add(court);
 const apron=new THREE.Mesh(new THREE.PlaneGeometry(90,60),
   new THREE.MeshStandardMaterial({color:0x12161e,roughness:1}));
@@ -2863,16 +2952,18 @@ function updateCrowd(t,excite){
 function makeHoop(side){ /* side=+1 hoop at +x */
   const g=new THREE.Group();
   const steel=new THREE.MeshStandardMaterial({color:0x2e3444,metalness:.75,roughness:.35});
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.4,10),steel);
-  pole.position.set(side*(COURT.L+1.15),2.2,0);pole.castShadow=true;g.add(pole);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,4.0,10),steel);
+  pole.position.set(side*(COURT.L+1.15),2.0,0);pole.castShadow=true;g.add(pole);
   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.16,.16),steel);
-  arm.position.set(side*(COURT.boardX+.62),3.78,0);g.add(arm);
-  const boardTex=canvasTex(256,170,(c,W,H)=>{c.fillStyle="rgba(220,240,255,.30)";c.fillRect(0,0,W,H);
+  arm.position.set(side*(COURT.boardX+.62),3.6,0);g.add(arm);
+  const boardTex=canvasTex(256,164,(c,W,H)=>{c.fillStyle="rgba(220,240,255,.30)";c.fillRect(0,0,W,H);
     c.strokeStyle="#ffffff";c.lineWidth=10;c.strokeRect(5,5,W-10,H-10);
-    c.strokeStyle="#ff8a00";c.lineWidth=7;c.strokeRect(W/2-42,H-92,84,66);});
-  const board=new THREE.Mesh(new THREE.BoxGeometry(.07,1.12,1.72),
+    c.strokeStyle="#ff8a00";c.lineWidth=7;c.strokeRect(W/2-40,H-86,80,62);});
+  /* Vol.2 board proportions: 1.83 wide x 1.07 tall, center 3.43,
+     board face at 11.78, rim at 3.05 just under the square */
+  const board=new THREE.Mesh(new THREE.BoxGeometry(.07,1.07,1.83),
     new THREE.MeshStandardMaterial({map:boardTex,transparent:true,roughness:.25,metalness:.1}));
-  board.position.set(side*COURT.boardX,3.45,0);board.castShadow=true;g.add(board);
+  board.position.set(side*COURT.boardX,3.43,0);board.castShadow=true;g.add(board);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.235,.028,10,28),
     new THREE.MeshStandardMaterial({color:0xff5a1f,metalness:.6,roughness:.35}));
   rim.rotation.x=Math.PI/2;rim.position.set(side*COURT.rimX,COURT.rimY,0);g.add(rim);
@@ -2916,14 +3007,17 @@ function updateHoops(dt,t){for(const k in HOOPS){const h=HOOPS[k];
   h.board.rotation.z=h.flex*Math.sin(t*30)*.012;}}
 
 /* ball */
-const ballTex=canvasTex(256,128,(g,W,H)=>{g.fillStyle="#e86a17";g.fillRect(0,0,W,H);
-  g.strokeStyle="#3a1c08";g.lineWidth=4;
+const ballTex=canvasTex(256,128,(g,W,H)=>{g.fillStyle="#f06414";g.fillRect(0,0,W,H);
+  g.strokeStyle="#2a1204";g.lineWidth=5;
   g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
   [0,.25,.5,.75,1].forEach(f=>{g.beginPath();g.moveTo(W*f,0);g.lineTo(W*f,H);g.stroke();});
   g.beginPath();g.ellipse(W*.25,H/2,26,H/2,0,0,7);g.stroke();
   g.beginPath();g.ellipse(W*.75,H/2,26,H/2,0,0,7);g.stroke();});
 const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.19,22,16),
-  new THREE.MeshStandardMaterial({map:ballTex,roughness:.75}));
+  /* emissiveMap keeps the ball true orange on dim courts (neon/dusk
+     crushed it to brown) while seams stay dark; still shaded 3D */
+  new THREE.MeshStandardMaterial({map:ballTex,roughness:.62,
+    emissive:0xffffff,emissiveMap:ballTex,emissiveIntensity:.38}));
 ballMesh.castShadow=true;scene.add(ballMesh);
 
 /* ---- sparks / confetti pool (one Points draw, mobile-cheap) ---- */
@@ -2965,10 +3059,10 @@ function updateSparks(dt){
     if(sparkPos[i*3+1]<.05)sparkPos[i*3+1]=.05;}
   if(any)sparkGeo.attributes.position.needsUpdate=true;}
 const SPARK_GOLD=[0xffd23f,0xfff3c4,0xff8a00,0xffffff];
-/* ---- Gamebreaker ball flare / shooting-star trail / trick trail ----
-   Pocketed GB: slight sparkle on the held ball. Fired GB (shot, dunk,
-   lob): white-cyan flare + shooting-star trail behind the ball.
-   Trick highlight trail burns in the player's primary team color. */
+/* ---- Gamebreaker ball flare / shooting-star trail ----
+   Sparkle ONLY while a GB is ACTIVE (pressed: GB shot/dunk in
+   flight). Pocketed/ready GB = music + tint only, normal camera,
+   no sparkle, no slow-mo. No trick/turbo sparkle either. */
 const _dotTex=canvasTex(64,64,(g,W,H)=>{
   const rg=g.createRadialGradient(32,32,1,32,32,32);
   rg.addColorStop(0,"rgba(255,255,255,1)");
@@ -3033,12 +3127,15 @@ function trailUpdate(tr,dt,sink){
 }
 let _fxT=0,_sparkleAcc=0;
 function gbBallLevel(){
-  if(ball.shot&&ball.shot.gbLevel)return ball.shot.gbLevel;
-  if(ball.mode==="dunk"&&ball.dunkBy&&ball.dunkBy.anim.dunkGB)
-    return ball.dunkBy.anim.dunkGB;
-  const o=ball.owner;
-  if(o)return o.team===0?(G.gbLevel||0):(G.cpuGbLevel||0);
-  return ball.gbShot?1:0;
+  /* ACTIVE only: a fired GB shot/dunk. A pocketed (ready) GB held
+     in hand returns 0 — that was the sparkle-without-GB bug. */
+  if((ball.mode==="shot"||ball.mode==="dunk")&&ball.shot&&ball.shot.gbLevel)
+    return ball.shot.gbLevel;
+  if(ball.mode==="dunk"&&ball.dunkBy&&ball.dunkBy.anim.dunkGB>.5)
+    return Math.round(ball.dunkBy.anim.dunkGB);
+  if(ball.gbShot&&(ball.mode==="shot"||ball.mode==="dunk"))
+    return G.gbActive||1;
+  return 0;
 }
 function updateEffects(dt){
   _fxT+=dt;
@@ -3064,20 +3161,7 @@ function updateEffects(dt){
       spawnSparks(ball.pos.x,ball.pos.y,ball.pos.z,lvl>1?4:2,
         [0xffffff,0xbfe6ff,0x7ad8ff],.55,.35,1.2);}
   }else gbFlare.visible=false;
-  /* trick highlight trail in the player's primary team color */
-  if(!G.reducedMotion&&typeof players!=="undefined"){
-    players.forEach(p=>{
-      if(p.anim&&p.anim.trick>0){
-        _tc.set(p.def.jersey);
-        if(_tc.r*.3+_tc.g*.59+_tc.b*.11<.22)_tc.lerp(new THREE.Color(p.def.trim),.55);
-        const hex=_tc.getHex();
-        for(let k=0;k<3;k++)
-          trailEmit(trickTrail,
-            p.pos.x+rand(-.3,.3),p.y+.35+k*.42+rand(-.08,.08),
-            p.pos.z+rand(-.3,.3),hex,.42);
-        trailEmit(trickTrail,ball.pos.x,ball.pos.y,ball.pos.z,hex,.36);
-      }});
-  }
+  /* no trick/turbo sparkle: trails burn only for an active GB */
   trailUpdate(ballTrail,dt,.12);
   trailUpdate(trickTrail,dt,.3);
 }
@@ -3140,9 +3224,15 @@ function buildPlayerMesh(def){
   const root=new THREE.Group();const s=def.h/1.88;
   const prop=def.proportions||"balanced";
   const wEff=1+(def.w-1)*.82;                       /* build reads: Shaq huge, guard slight */
-  const muscle=clamp(.8+(((def.r&&def.r.power)||70)-58)*.007,.8,1.24);
+  const bs=def.bodyScale||{}; /* appearance bodyScale per player */
+  const muscle=clamp(.8+(((def.r&&def.r.power)||70)-58)*.007,.8,1.24)*
+    clamp(bs.muscle||1,.85,1.2);
   const armLen=(prop==="longarms"?1.28:prop==="guard"?1.02:1.13);
-  const shoulderW=(prop==="broad"?1.26:prop==="big"?1.18:prop==="guard"?.98:1.07)*wEff;
+  const shoulderW=(prop==="broad"?1.26:prop==="big"?1.18:prop==="guard"?.98:1.07)*
+    wEff*clamp(bs.shoulderWidth||1,.88,1.18);
+  const waistScale=clamp(bs.waist||1,.9,1.14);
+  const legScale=1+(clamp(bs.legLength||1,.92,1.1)-1)*.6;
+  const accs=def.accessories||[];
   const blob=new THREE.Mesh(new THREE.CircleGeometry(.4*wEff,36),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.34,depthWrite:false}));
   blob.rotation.x=-Math.PI/2;blob.position.y=.015;root.add(blob);
@@ -3150,7 +3240,7 @@ function buildPlayerMesh(def){
   const outfit=def.outfit||"throwback";
   /* torso: chest -> tapered waist, flattened front-to-back */
   const chestR=(outfit==="hoodie"?.28:outfit==="tee"?.25:.24)*shoulderW;
-  const waistR=.155*wEff*(outfit==="hoodie"?1.25:1);
+  const waistR=.155*wEff*waistScale*(outfit==="hoodie"?1.25:1);
   const torsoPts=[[-.03,waistR*1.05],[.04,waistR*1.01],[.12,waistR],
     [.2,waistR*1.04],[.3,chestR*.9],[.4,chestR*.98],[.48,chestR],
     [.54,chestR*.94],[.59,chestR*.8],[.625,chestR*.5],[.64,.001]]
@@ -3252,7 +3342,8 @@ function buildPlayerMesh(def){
   hem.position.y=-.01*s;hem.scale.z=.78;hips.add(hem);
   /* baggy shorts: seat + two flared leg openings over the thighs */
   const bottoms=def.bottoms||"baggy";
-  const shortsLen=bottoms==="baggy"?.46:bottoms==="sweats"?.34:.27;
+  const shortsLen=def.fit&&typeof FIT_SHORTS!=="undefined"&&FIT_SHORTS[def.fit]!=null?
+    FIT_SHORTS[def.fit]:bottoms==="baggy"?.46:bottoms==="sweats"?.34:.27;
   const seat=new THREE.Mesh(new THREE.CylinderGeometry(.23*wEff,.30*wEff,.26*s,36),mat(def.shorts,.82));
   seat.position.y=-.08*s;seat.scale.z=.8;seat.castShadow=true;hips.add(seat);
   [-1,1].forEach(side=>{
@@ -3320,11 +3411,19 @@ function buildPlayerMesh(def){
     const wave=new THREE.Mesh(new THREE.TorusGeometry(.125*s,.02*s,10,32),hairM);
     wave.rotation.x=Math.PI/2-.3;wave.position.y=.17*s;headG.add(wave);}
   else if(def.hairStyle==="crop"){hairCap(.137*s,.52);}
+  else if(def.hairStyle==="flattop"){hairCap(.134*s,.46,-.32);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(.19*s,.085*s,.21*s),hairM);
+    top.position.set(0,.225*s,-.01*s);headG.add(top);}
+  /* bald: no cap */
   const facial=def.facialHair||(def.face==="beard"?"beard":"none");
-  if(facial!=="none"){
+  if(facial==="mustache"){
+    const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.016*s,.07*s,4,12),hairM);
+    mo.rotation.z=Math.PI/2;mo.position.set(0,.045*s,.118*s);headG.add(mo);}
+  else if(facial!=="none"){
     const fh=new THREE.Mesh(new THREE.SphereGeometry(.112*s,30,22),hairM);
-    fh.scale.set(.92,facial==="stubble"?.55:.85,.8);
-    fh.position.set(0,facial==="goatee"?.0:-.015*s,.055*s);headG.add(fh);}
+    fh.scale.set(.92,facial==="stubble"?.55:facial==="fullbeard"?1.05:.85,.8);
+    fh.position.set(0,facial==="goatee"?.0:facial==="fullbeard"?-.035*s:-.015*s,.055*s);
+    headG.add(fh);}
   if(def.face==="grin"&&facial==="none"){
     const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075*s,.022,.02),mat(0xf7efdc,.4));
     mouth.position.set(0,.03*s,.13*s);headG.add(mouth);}
@@ -3339,7 +3438,7 @@ function buildPlayerMesh(def){
     lens.position.set(0,.12*s,.13*s);headG.add(lens);
     const strap=new THREE.Mesh(new THREE.TorusGeometry(.142*s,.016*s,10,32),mat(def.trim));
     strap.rotation.x=Math.PI/2-.12;strap.position.y=.12*s;headG.add(strap);}
-  if(def.accessory==="headband"){ /* only players who actually wear one */
+  if(def.accessory==="headband"||accs.includes("headband")){ /* signature only */
     const band=new THREE.Mesh(new THREE.TorusGeometry(.143*s,.03*s,12,32),mat(def.trim));
     band.rotation.x=Math.PI/2-.18;band.position.y=.155*s;headG.add(band);}
   if(def.accessory==="chain"){
@@ -3362,8 +3461,13 @@ function buildPlayerMesh(def){
       ring.position.set(side*.295*shoulderW,.535*s,0);ring.rotation.y=Math.PI/2;
       ring.rotation.x=.15;hips.add(ring);}
     const sideName=side<0?"L":"R";
-    const wantSleeve=def.accessory==="sleeve"&&
+    const wantSleeve=(def.accessory==="sleeve"||accs.includes("arm-sleeve"))&&
       ((def.sleeveSide||"R")==="both"||(def.sleeveSide||"R")===sideName);
+    if(accs.includes("armbands")||accs.includes("tattoos")){
+      const ab=new THREE.Mesh(new THREE.CylinderGeometry(.072*wEff,.07*wEff,
+        accs.includes("tattoos")?.3*s:.07*s,24),
+        mat(accs.includes("tattoos")?0x2a2320:def.trim,.8));
+      ab.position.y=-.2*s*armLen;sh.add(ab);}
     if(wantSleeve){const as=new THREE.Mesh(
       new THREE.CylinderGeometry(.078*wEff,.072*wEff,.46*s*armLen,24),mat(def.trim));
       as.position.y=-.27*s*armLen;sh.add(as);}
@@ -3378,7 +3482,8 @@ function buildPlayerMesh(def){
     fingers.scale.set(1.05,1.15,.42);fingers.position.set(0,-.155*s,.012*s);wr.add(fingers);
     const thumb=limb(.017*s,.07*s,def.skin,.8);
     thumb.position.set(-side*.052*s,-.06*s,.03*s);thumb.rotation.z=side*.55;wr.add(thumb);
-    if(def.accessory==="wristband"){
+    if(def.accessory==="wristband"||accs.includes("wristband")||
+       accs.includes("wristbands")){
       const wb=new THREE.Mesh(new THREE.CylinderGeometry(.066*wEff,.066*wEff,.085*s,24),mat(def.trim));
       wb.position.y=-foreLen*.85;el.add(wb);}
     return {sh,el,wr};};
@@ -3387,18 +3492,24 @@ function buildPlayerMesh(def){
     bottoms==="sweats"?def.shorts:def.skin;
   const mkLeg=side=>{const hip=new THREE.Group();
     hip.position.set(side*.135*wEff,-.06*s,0);hips.add(hip);
-    hip.add(limb(.088*wEff*muscle,.4*s,bottoms==="baggy"?def.skin:legCover));
-    const knee=new THREE.Group();knee.position.y=-.44*s;hip.add(knee);
+    hip.add(limb(.088*wEff*muscle,.4*s*legScale,bottoms==="baggy"?def.skin:legCover));
+    const knee=new THREE.Group();knee.position.y=-.44*s*legScale;hip.add(knee);
     const kneeBall=new THREE.Mesh(new THREE.SphereGeometry(.07*s*wEff,24,18),mat(legCover,.6));
     knee.add(kneeBall);
-    knee.add(limb(.064*wEff*muscle,.34*s,legCover));
+    knee.add(limb(.064*wEff*muscle,.34*s*legScale,legCover));
     const calf=new THREE.Mesh(new THREE.SphereGeometry(.075*s*wEff*muscle,24,18),mat(legCover,.6));
     calf.scale.set(.9,1.5,.95);calf.position.set(0,-.12*s,-.03*s);knee.add(calf);
     const sideName=side<0?"L":"R";
+    if(accs.includes("knee-pads")){
+      const kp=new THREE.Mesh(new THREE.SphereGeometry(.082*s*wEff,22,16),mat(def.trim,.75));
+      kp.scale.set(1,.9,.7);kp.position.set(0,0,.045*s);knee.add(kp);}
+    if(accs.includes("calf-sleeve")||accs.includes("leg-sleeve")){
+      const cs=new THREE.Mesh(new THREE.CylinderGeometry(.078*wEff,.066*wEff,.3*s,24),mat(def.trim,.8));
+      cs.position.y=-.18*s; knee.add(cs);}
     if(def.kneeSleeve&&(def.kneeSleeve==="both"||def.kneeSleeve===sideName)){
       const ks=new THREE.Mesh(new THREE.CylinderGeometry(.085*wEff,.08*wEff,.2*s,24),mat(def.trim));
       ks.position.y=-.08*s;knee.add(ks);}
-    const ank=new THREE.Group();ank.position.set(0,-.4*s,.02);knee.add(ank);
+    const ank=new THREE.Group();ank.position.set(0,-.4*s*legScale,.02);knee.add(ank);
     if(bottoms!=="leggings"){
       const sock=new THREE.Mesh(new THREE.CylinderGeometry(.06*wEff,.052*wEff,.17*s,22),
         mat(0xf3e9d2,.85));
@@ -3419,30 +3530,44 @@ function buildPlayerMesh(def){
 }
 /* controlled-player floor ring only — no overhead arrow icon */
 const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.55,28),
-  new THREE.MeshBasicMaterial({color:0x2ee66b,side:THREE.DoubleSide,transparent:true,opacity:.95,depthWrite:false}));
-ring.rotation.x=-Math.PI/2;ring.position.y=.02;ring.renderOrder=2;scene.add(ring);
+  new THREE.MeshBasicMaterial({color:0x22e85e,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,toneMapped:false,fog:false}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.renderOrder=6;scene.add(ring);
 /* Vol. 2 shot-likelihood disk: small filled disk under the controlled
    ball handler. Green very likely / yellow somewhat / red unlikely. */
 const shotDiskGroup=new THREE.Group();
 /* segmented face so the spin reads at a glance (Vol. 2 disk) */
 const diskTex=canvasTex(128,128,(g,W,H)=>{
   g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
-  g.fillStyle="rgba(23,19,14,.55)";
+  g.fillStyle="rgba(23,19,14,.36)"; /* spin segments, color stays dominant */
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
     g.beginPath();g.moveTo(64,64);
     g.arc(64,64,64,a,a+.32);g.closePath();g.fill();}
-  g.beginPath();g.arc(64,64,17,0,Math.PI*2);
-  g.fillStyle="rgba(23,19,14,.8)";g.fill();});
+  g.beginPath();g.arc(64,64,15,0,Math.PI*2);
+  g.fillStyle="rgba(23,19,14,.65)";g.fill();});
+/* Disc must read on EVERY court: toneMapped/fog off (ACES + bright
+   noon sun washed the color out on light courts, teal/wood floors
+   camouflaged green/yellow), full opacity, dark edge + player-color
+   ring + white outer ring so it separates from any floor color.
+   Face = shot likelihood (green/yellow/red); ring = handler's
+   player/team color (trim, readable for both light home + dark away). */
 const shotDisk=new THREE.Mesh(new THREE.CircleGeometry(.52,32),
-  new THREE.MeshBasicMaterial({color:0xffd23f,map:diskTex,transparent:true,opacity:.92,
-    side:THREE.DoubleSide,depthWrite:false}));
-shotDisk.rotation.x=-Math.PI/2;shotDisk.renderOrder=2;shotDiskGroup.add(shotDisk);
-const shotDiskEdge=new THREE.Mesh(new THREE.RingGeometry(.52,.60,32),
-  new THREE.MeshBasicMaterial({color:0x17102b,transparent:true,opacity:.55,
-    side:THREE.DoubleSide,depthWrite:false}));
-shotDiskEdge.rotation.x=-Math.PI/2;shotDiskEdge.renderOrder=2;shotDiskGroup.add(shotDiskEdge);
-shotDiskGroup.position.y=.028;shotDiskGroup.visible=false;scene.add(shotDiskGroup);
-const DISK_COLORS={green:0x2ee66b,yellow:0xffd23f,red:0xff4747};
+  new THREE.MeshBasicMaterial({color:0xffd400,map:diskTex,transparent:true,opacity:1,
+    side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false}));
+shotDisk.rotation.x=-Math.PI/2;shotDisk.renderOrder=6;shotDiskGroup.add(shotDisk);
+const shotDiskEdge=new THREE.Mesh(new THREE.RingGeometry(.52,.58,32),
+  new THREE.MeshBasicMaterial({color:0x0d0a14,transparent:true,opacity:1,
+    side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false}));
+shotDiskEdge.rotation.x=-Math.PI/2;shotDiskEdge.renderOrder=6;shotDiskGroup.add(shotDiskEdge);
+const shotDiskPlayer=new THREE.Mesh(new THREE.RingGeometry(.58,.69,32),
+  new THREE.MeshBasicMaterial({color:0xffc72c,transparent:true,opacity:1,
+    side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false}));
+shotDiskPlayer.rotation.x=-Math.PI/2;shotDiskPlayer.renderOrder=6;shotDiskGroup.add(shotDiskPlayer);
+const shotDiskOuter=new THREE.Mesh(new THREE.RingGeometry(.69,.75,32),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,
+    side:THREE.DoubleSide,depthWrite:false,toneMapped:false,fog:false}));
+shotDiskOuter.rotation.x=-Math.PI/2;shotDiskOuter.renderOrder=6;shotDiskGroup.add(shotDiskOuter);
+shotDiskGroup.position.y=.04;shotDiskGroup.visible=false;scene.add(shotDiskGroup);
+const DISK_COLORS={green:0x22e85e,yellow:0xffd400,red:0xff2e2e};
 /* No pass-target rings/arrow/plate clutter: stick angle picks the
    man, you can see who has the ball, nameplate is just the name. */
 
@@ -3488,7 +3613,7 @@ function stepTransitionClock(dt){
 /* formation after a make / violation / start: offense checks it up top */
 function resetFormation(offTeam,reason){
   G.pendingTakeout=null;G.reboundLive=false;
-  G.possession=offTeam;G.clock=modeRules().clock||24;G.deadTimer=reason==="start"?0:.95;
+  G.possession=offTeam;G.clock=modeRules().clock||24;G.deadTimer=reason==="start"?0:2.0; /* inbound ready time */
   const d=attackDir(offTeam);
   const spots={off:[[d*3.4,0],[d*7.6,-4.6],[d*8.6,4.2]],
                def:[[d*4.6,.4],[d*8.4,-3.6],[d*9.4,3.2]]};
@@ -3499,11 +3624,13 @@ function resetFormation(offTeam,reason){
     const face=p.team===offTeam?d*Math.PI/2:-d*Math.PI/2;
     if(reason==="start"){p.pos.set(s[0],0,s[1]);p.face=face;p.y=0;p.transTo=null;}
     else targets.push({p,x:s[0],z:s[1],face});});
-  if(targets.length)startTransition(targets,.85);
+  if(targets.length)startTransition(targets,1.15);
   const handler=players.find(p=>p.team===offTeam);
   giveBall(handler);
   if(handler.team===0)G.controlled=handler.idx;
   else G.controlled=bestDefender()[0].q.idx;
+  if(reason!=="start")showPrompt(handler.team===0?
+    "GET READY — your ball, check it up top":"GET READY — defense, match up!",1.9);
   updateControlledLabel();updateTouchLabels();
 }
 function nearestDefenderToBall(){
@@ -3523,7 +3650,7 @@ function outOfBounds(){
   banner("OUT OF BOUNDS!","#ff4747");
   feed("OUT — OFF "+(team===0?"HOME":"AWAY"),"CHECK BALL: "+(other===0?"HOME":"AWAY"));
   callout("OUT OF BOUNDS");
-  G.state="dead";G.deadTimer=1.25;G.pendingTakeout=null;G.pendingPossession=other;G.clockFrozen=false;
+  G.state="dead";G.deadTimer=1.95;G.pendingTakeout=null;G.pendingPossession=other;G.clockFrozen=false;
   ball.mode="dead";ball.owner=null;players.forEach(q=>q.hasBall=false);
 }
 function containBall(){
@@ -4192,27 +4319,29 @@ function portraitSVG(d){
     mouth+glasses+'</svg>';
 }
 
-/* 3D model snapshot for player cards: renders the actual in-game model
-   (face, hair, kit) once per look and caches the image. No flat icons. */
+/* 3D model snapshot for player cards: head-and-shoulders bust of the
+   actual in-game model (face, hair, kit) like Vol.2 select portraits,
+   rendered once per look and cached. No flat icons, no full body. */
 let _shotRenderer=null,_shotScene=null,_shotCam=null;
 const _shotCache={};
 function modelShot(def){
   const key=[def.name,def.jersey,def.shorts,def.trim,def.skin,def.hair,
     def.hairStyle,def.facialHair,def.glasses,def.accessory,def.outfit,
-    def.number,def.h,def.w].join("|");
+    def.number,def.h,def.w,def.fit,(def.accessories||[]).join(","),
+    def.bodyScale?Object.values(def.bodyScale).join(","):""].join("|");
   if(_shotCache[key])return _shotCache[key];
   try{
     if(!_shotRenderer){
       _shotRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,
         preserveDrawingBuffer:true});
-      _shotRenderer.setSize(240,280);
+      _shotRenderer.setSize(260,230);
       _shotRenderer.setPixelRatio(1);
       _shotRenderer.outputColorSpace=THREE.SRGBColorSpace;
       _shotRenderer.toneMapping=THREE.ACESFilmicToneMapping;
       _shotRenderer.toneMappingExposure=1.3;
       _shotScene=new THREE.Scene();
-      _shotCam=new THREE.PerspectiveCamera(33,240/280,.1,40);
-      _shotCam.position.set(.42,1.5,3.1);_shotCam.lookAt(0,1.02,0);
+      _shotCam=new THREE.PerspectiveCamera(31,260/230,.1,40);
+      _shotCam.position.set(.34,1.68,1.52);_shotCam.lookAt(0,1.46,0);
       _shotScene.add(new THREE.HemisphereLight(0xffe0b8,0x1a2a44,1.3));
       const k=new THREE.DirectionalLight(0xffd9a8,2.4);
       k.position.set(2.4,3.6,3.2);_shotScene.add(k);
@@ -4228,8 +4357,9 @@ function modelShot(def){
     parts.headG.rotation.y=.1;
     parts.legL.hip.rotation.set(.1,0,-.16);parts.legL.knee.rotation.x=.24;
     parts.legR.hip.rotation.set(-.06,0,.16);parts.legR.knee.rotation.x=.24;
-    parts.armL.sh.rotation.set(-.28,0,-.46);parts.armL.el.rotation.x=-.6;
-    parts.armR.sh.rotation.set(-.42,0,.36);parts.armR.el.rotation.x=-.35;
+    /* shoulders squared to camera, arms relaxed at the sides of frame */
+    parts.armL.sh.rotation.set(-.12,0,-.34);parts.armL.el.rotation.x=-.38;
+    parts.armR.sh.rotation.set(-.16,0,.30);parts.armR.el.rotation.x=-.3;
     _shotRenderer.render(_shotScene,_shotCam);
     const url=_shotRenderer.domElement.toDataURL("image/png");
     _shotScene.remove(parts.root);
@@ -4342,7 +4472,7 @@ function renderCreator(){
   add("HAIR COLOR",HAIR_COLORS.map(c=>[c,"color"]),BALLER.hair,v=>BALLER.hair=v,true);
   add("OUTFIT",OUTFIT_STYLES,BALLER.outfit,v=>BALLER.outfit=v);
   add("BOTTOMS",BOTTOMS,BALLER.bottoms,v=>BALLER.bottoms=v);
-  add("OUTFIT COLOR",OUTFIT_COLORS.map((c,i)=>[i,c.name]),BALLER.outfitColor,v=>BALLER.outfitColor=v);
+  add("OUTFIT COLOR",OUTFIT_COLORS.map((c,i)=>[i,c.name]),BALLER.outfitColor,v=>{BALLER.outfitColor=v;BALLER.teamColors=null;});
   add("TIGHTS COLOR",[0x1d2126,0x2e4055,0x5c6650,0xa83226,0xf0e6d2].map(c=>[c,"tights"]),
     BALLER.tights,v=>BALLER.tights=v,true);
   add("SHOE MODEL",SHOE_MODELS.map(m=>[m,SHOE_LAB[m]]),BALLER.shoeModel,v=>BALLER.shoeModel=v);
@@ -4390,6 +4520,38 @@ const RATINGS_DATA={"asOf":"2026-12-28","bars":["Shots","Dunks","Power","Blocks"
 const RATINGS_BY_NAME={};
 Object.values(RATINGS_DATA.cats).forEach(cat=>cat.forEach(r=>RATINGS_BY_NAME[r[0]]=r));
 const PRESET_REAL={"RAIN":"Stephen Curry","FEAST":"Nikola Jokic","STAMPEDE":"Giannis Antetokounmpo","SLOW BURN":"Luka Doncic","VELVET":"Shai Gilgeous-Alexander","ECLIPSE":"Victor Wembanyama","POSTER CHILD":"Anthony Edwards","COLD":"Jayson Tatum","KING":"LeBron James","SLIM":"Kevin Durant","FLAG":"Cooper Flagg","HARBOR":"Dylan Harper","EDGE":"VJ Edgecombe","KNIPER":"Kon Knueppel","CASTLE":"Stephon Castle","ACUFF":"Darius Acuff Jr.","ANSWER":"Allen Iverson","CLUTCH":"Michael Jordan","MAMBA":"Kobe Bryant","DIESEL":"Shaquille O'Neal","SHOWTIME":"Magic Johnson","LEGEND":"Larry Bird","TICKET":"Kevin Garnett","FADE":"Dirk Nowitzki","TRUTH":"Paul Pierce","JESUS":"Ray Allen","WALL":"Yao Ming","HALF-MAN":"Vince Carter","KIDD":"Jason Kidd","C-WEBB":"Chris Webber","DOCTOR":"Julius Erving","SKYHOOK":"Kareem Abdul-Jabbar","BIG DIPPER":"Wilt Chamberlain","RUSSELL":"Bill Russell","DREAM":"Hakeem Olajuwon","BIG FUNDAMENTAL":"Tim Duncan","ROUND MOUND":"Charles Barkley","MAILMAN":"Karl Malone","STOCKTON":"John Stockton","ZEKE":"Isiah Thomas","GLIDE":"Clyde Drexler","NIQUE":"Dominique Wilkins","PIPPEN":"Scottie Pippen","EWING":"Patrick Ewing","ADMIRAL":"David Robinson","NASH":"Steve Nash","FLASH":"Dwyane Wade","MELO":"Carmelo Anthony","T-MAC":"Tracy McGrady","WORM":"Dennis Rodman","REGGIE":"Reggie Miller","GLOVE":"Gary Payton","REIGN MAN":"Shawn Kemp","HARDAWAY":"Tim Hardaway","ROCK":"Mitch Richmond","MULLIN":"Chris Mullin","GRANT":"Grant Hill","PENNY":"Penny Hardaway","ZO":"Alonzo Mourning","MOUNT":"Dikembe Mutombo","BIG BEN":"Ben Wallace","SHEED":"Rasheed Wallace","BILLUPS":"Chauncey Billups","PARKER":"Tony Parker","MANU":"Manu Ginobili","PAU":"Pau Gasol","SUPERMAN":"Dwight Howard","BOSH":"Chris Bosh","STAT":"Amar'e Stoudemire","AGENT ZERO":"Gilbert Arenas","FRANCHISE":"Steve Francis","STARBURY":"Stephon Marbury","BARON":"Baron Davis","CRAWFORD":"Jamal Crawford","WHITE CHOCOLATE":"Jason Williams","SKIP":"Rafer Alston / Skip to My Lou","HOT SAUCE":"Philip Champion / Hot Sauce","PROFESSOR":"Grayson Boucher / The Professor","AO":"Aaron Owens / AO","MAIN EVENT":"Waliyy Dixon / Main Event","ESCALADE":"Troy Jackson / Escalade","DRIBBLING MACHINE":"Shane Woney / Dribbling Machine","HALF MAN":"Anthony Heyward / Half Man Half Amazing","SPYDA":"Dennis Chism / Spyda","AIR UP THERE":"Taurian Fontenette / Air Up There"};
+/* Team colors + appearance for all 85 roster players, merged by
+   real name with RATINGS_DATA (workspace streetball-team-colors.json
+   + streetball-appearance.json, 2026-12-28). Row: name, teamCode,
+   primary, secondary, skin, hairStyle, hairColor, facialHair, build,
+   bodyScale[shoulder,muscle,waist,leg], accessories, number, fit,
+   signature. Original procedural traits only. */
+const APPEARANCE_DATA=[["Stephen Curry","GSW","#1D428A","#FFC72C","#B97A56","short-crop","dark-brown","short-beard","lean-guard",[0.97,1.05,0.99,0.98],["mouthguard"],30,"modern","mouthguard chew, quick grin"],["LeBron James","LAL","#552583","#FDB927","#6F4428","short-crop-receding","black","full-beard","power-forward",[1.15,1.11,1.04,1.05],["headband","arm-sleeve"],23,"modern","broad shoulders, headband"],["Kevin Durant","GSW","#1D428A","#FFC72C","#6F4428","short-crop","black","goatee","long-slim-wing",[0.98,1.07,1.0,1.07],[],35,"modern","very long arms, narrow torso"],["Nikola Jokic","DEN","#0E2240","#FEC524","#E8BFA3","short-messy","brown","short-beard","heavy-big",[1.11,1.15,1.08,1.07],[],15,"modern","soft heavy frame, pale skin"],["Giannis Antetokounmpo","MIL","#00471B","#EEE1C6","#4A2C1A","short-crop","black","short-beard","long-muscular-forward",[1.04,1.07,1.01,1.07],[],34,"modern","long limbs, sculpted shoulders"],["Luka Doncic","DAL","#00538C","#B8C4CA","#E8BFA3","medium-wavy","brown","short-beard","stocky-guard",[1.05,1.08,1.02,1.04],[],77,"modern","thick torso, wavy fringe"],["Shai Gilgeous-Alexander","OKC","#007AC1","#EF3B24","#6F4428","braids","black","goatee","slim-guard",[0.95,1.03,0.97,1.02],["headband"],2,"modern","braids, long slim frame"],["Victor Wembanyama","SAS","#000000","#C4CED4","#B97A56","short-crop","black","clean","extremely-long-slim-big",[0.93,1.01,0.95,1.12],[],1,"modern","extreme height and wingspan"],["Anthony Edwards","MIN","#0C2340","#78BE20","#4A2C1A","short-crop","black","short-beard","explosive-muscular-guard",[1.08,1.12,1.05,1.0],[],5,"modern","compact power, broad chest"],["Jayson Tatum","BOS","#007A33","#FFFFFF","#96613F","short-crop","black","short-beard","long-wing",[1.01,1.04,0.98,1.04],["arm-sleeve"],0,"modern","long wing, calm expression"],["Michael Jordan","CHI","#CE1148","#000000","#6F4428","bald","black","mustache-goatee","athletic-guard",[1.04,1.07,1.01,1.02],["wristband","calf-sleeve"],23,"90s-baggy","bald head, tongue-out dunk pose"],["Kobe Bryant","LAL","#552583","#FDB927","#96613F","bald","black","goatee","lean-athletic-guard",[0.98,1.07,1.0,1.02],["arm-sleeve"],24,"2000s-baggy","bald, intense stare"],["Magic Johnson","LAL","#552583","#FDB927","#6F4428","short-crop","black","mustache","big-guard",[1.02,1.05,0.99,1.05],[],32,"80s-short","big smile, tall point guard"],["Larry Bird","BOS","#007A33","#FFFFFF","#E8BFA3","medium-shaggy","blond-brown","mustache","lean-forward",[0.96,1.05,0.99,1.05],[],33,"80s-short","shaggy blond hair, mustache"],["Kevin Garnett","MIN","#0C2340","#78BE20","#4A2C1A","bald","black","goatee","long-lean-big",[0.98,1.07,1.0,1.07],["wristbands"],21,"2000s-baggy","bald, long intense frame"],["Yao Ming","HOU","#CE1141","#000000","#D9A679","short-crop","black","clean","massive-tall-big",[1.15,1.11,1.04,1.14],[],11,"2000s-baggy","towering, broad lower body"],["Dirk Nowitzki","DAL","#00538C","#B8C4CA","#E8BFA3","medium-shaggy","blond","short-beard","long-lean-big",[0.98,1.06,1.0,1.08],[],41,"2000s-baggy","blond shag, one-leg fade silhouette"],["Paul Pierce","BOS","#007A33","#FFFFFF","#6F4428","short-crop","black","goatee","stocky-wing",[1.07,1.1,1.04,1.03],["headband"],34,"2000s-baggy","headband, thick wing"],["Ray Allen","BOS","#007A33","#FFFFFF","#96613F","bald","black","goatee","lean-guard",[0.97,1.06,1.0,1.01],["arm-sleeve"],20,"2000s-baggy","bald, textbook follow-through"],["Shaquille O'Neal","LAL","#552583","#FDB927","#4A2C1A","bald","black","goatee","massive-power-big",[1.23,1.19,1.13,1.09],["wristbands"],34,"2000s-baggy","huge shoulders and torso"],["Allen Iverson","PHI","#006BB6","#ED174C","#96613F","cornrows","black","goatee","small-lean-guard",[0.94,1.03,0.97,0.96],["headband","arm-sleeve"],3,"2000s-baggy","cornrows, headband, sleeve, tattoos"],["Vince Carter","TOR","#753BBD","#CE1148","#6F4428","bald","black","goatee","explosive-wing",[1.05,1.08,1.02,1.02],["headband","arm-sleeve"],15,"2000s-baggy","bald, high-flyer build"],["Jason Kidd","NJN","#002A5C","#CD1041","#B97A56","short-crop","black","goatee","stocky-guard",[1.05,1.08,1.02,1.0],[],5,"2000s-baggy","sturdy guard, short crop"],["Chris Webber","SAC","#5A2D81","#63727A","#6F4428","short-crop","black","goatee","muscular-big",[1.05,1.09,1.02,1.06],["headband"],4,"2000s-baggy","broad big, headband"],["Julius Erving","PHI","#006BB6","#ED174C","#6F4428","afro","black","mustache-goatee","long-lean-wing",[0.96,1.05,0.99,1.03],["wristbands"],6,"80s-short","afro, long soaring frame"],["Kareem Abdul-Jabbar","LAL","#552583","#FDB927","#6F4428","bald","black","goatee","long-lean-big",[0.93,1.01,0.95,1.1],["goggles"],33,"80s-short","goggles, skyhook silhouette"],["Wilt Chamberlain","PHI","#006BB6","#ED174C","#6F4428","short-crop","black","goatee","massive-athletic-big",[1.15,1.11,1.04,1.09],["headband","wristbands"],13,"70s-short","headband, huge athletic frame"],["Bill Russell","BOS","#007A33","#FFFFFF","#6F4428","short-crop","black","goatee","long-lean-big",[0.95,1.03,0.97,1.06],[],6,"60s-short","lean defensive big"],["Hakeem Olajuwon","HOU","#CE1141","#000000","#4A2C1A","short-crop","black","short-beard","long-athletic-big",[1.05,1.08,1.02,1.08],[],34,"90s-baggy","fluid long big"],["Tim Duncan","SAS","#000000","#C4CED4","#B97A56","short-crop","black","short-beard","long-sturdy-big",[1.06,1.09,1.03,1.07],[],21,"2000s-baggy","quiet sturdy big"],["Charles Barkley","PHX","#1D1160","#E56020","#6F4428","bald","black","goatee","stocky-power-forward",[1.19,1.15,1.08,1.02],[],34,"90s-baggy","undersized wide power frame"],["Karl Malone","UTA","#5A2D81","#00B2A9","#6F4428","bald","black","goatee","massive-muscular-forward",[1.15,1.11,1.04,1.05],["wristband"],32,"90s-baggy","huge arms, bald"],["John Stockton","UTA","#5A2D81","#00B2A9","#E8BFA3","short-crop","brown","clean","small-lean-guard",[0.95,1.03,0.97,0.97],[],12,"80s-very-short","very short shorts"],["Isiah Thomas","DET","#1D42BA","#C8102E","#6F4428","short-crop","black","mustache","small-lean-guard",[0.97,1.05,0.99,0.97],[],11,"80s-short","small quick guard, smile"],["Clyde Drexler","POR","#000000","#E03A3E","#6F4428","short-crop","black","mustache","athletic-wing",[1.04,1.07,1.01,1.03],[],22,"90s-baggy","gliding wing"],["Dominique Wilkins","ATL","#E03A3E","#C1D32F","#6F4428","short-crop","black","mustache","explosive-muscular-wing",[1.04,1.07,1.0,1.04],["wristband"],21,"80s-short","power dunker frame"],["Scottie Pippen","CHI","#CE1148","#000000","#6F4428","short-crop","black","goatee","long-lean-wing",[0.99,1.08,1.01,1.04],[],33,"90s-baggy","long arms, lean wing"],["Patrick Ewing","NYK","#006BB6","#F58426","#4A2C1A","short-crop","black","goatee","massive-big",[1.11,1.05,0.99,1.08],["knee-pads","wristbands"],33,"90s-baggy","knee pads, broad center"],["David Robinson","SAS","#000000","#C4CED4","#6F4428","short-crop","black","mustache","muscular-athletic-big",[1.01,1.04,0.97,1.09],[],50,"90s-baggy","sculpted center"],["Steve Nash","PHX","#1D1160","#E56020","#E8BFA3","medium-shaggy","brown","clean","lean-guard",[0.97,1.06,1.0,0.99],[],13,"2000s-baggy","shaggy hair, lean guard"],["Dwyane Wade","MIA","#000000","#98002E","#6F4428","short-crop","black","goatee","muscular-guard",[1.07,1.11,1.04,1.0],["arm-sleeve"],3,"2000s-baggy","strong guard, sleeve"],["Carmelo Anthony","NYK","#006BB6","#F58426","#96613F","cornrows","black","goatee","stocky-wing",[1.07,1.11,1.04,1.03],["headband","arm-sleeve"],7,"2000s-baggy","cornrows, headband, thick wing"],["Tracy McGrady","ORL","#0077C0","#C4CED4","#6F4428","short-crop","black","goatee","long-lean-wing",[0.98,1.07,1.01,1.04],["arm-sleeve","leg-sleeve"],1,"2000s-baggy","sleepy eyes, long wing"],["Dennis Rodman","CHI","#CE1148","#000000","#6F4428","dyed-short","multicolor","goatee","lean-muscular-forward",[0.96,1.05,0.99,1.03],["tattoos"],91,"90s-baggy","dyed patterned hair, tattoos"],["Reggie Miller","IND","#002D62","#FDBB30","#96613F","short-crop","black","goatee","very-lean-guard",[0.92,1.0,0.94,1.03],["wristband"],31,"90s-baggy","skinny shooter, ears out"],["Gary Payton","SEA","#00653A","#FFC200","#6F4428","bald","black","goatee","lean-guard",[0.94,1.02,0.96,1.0],["headband"],20,"90s-baggy","bald trash-talking guard"],["Shawn Kemp","SEA","#00653A","#FFC200","#6F4428","short-crop","black","goatee","explosive-muscular-big",[1.03,1.06,0.99,1.06],[],40,"90s-baggy","powerful leaping big"],["Tim Hardaway","GSW","#1D428A","#FFC72C","#6F4428","short-crop","black","mustache","stocky-guard",[1.07,1.1,1.04,0.96],[],10,"90s-baggy","compact crossover guard"],["Mitch Richmond","SAC","#5A2D81","#63727A","#6F4428","short-crop","black","mustache","muscular-guard",[1.05,1.08,1.02,1.01],[],2,"90s-baggy","strong scoring guard"],["Chris Mullin","GSW","#1D428A","#FFC72C","#E8BFA3","flat-top","brown","clean","lean-wing",[0.95,1.03,0.97,1.03],[],17,"90s-baggy","flat-top haircut"],["Grant Hill","DET","#1D42BA","#C8102E","#96613F","short-crop","black","clean","long-athletic-wing",[1.04,1.07,1.01,1.04],[],33,"90s-baggy","smooth long wing"],["Penny Hardaway","ORL","#0077C0","#C4CED4","#6F4428","bald","black","goatee","long-lean-guard",[0.94,1.02,0.96,1.03],[],1,"90s-baggy","tall bald guard"],["Alonzo Mourning","MIA","#000000","#98002E","#4A2C1A","bald","black","goatee","muscular-big",[1.05,1.08,1.01,1.06],[],33,"90s-baggy","bald flexing center"],["Dikembe Mutombo","ATL","#E03A3E","#C1D32F","#4A2C1A","bald","black","goatee","extremely-long-big",[1.04,1.07,1.01,1.1],["wristbands"],55,"90s-baggy","finger wag, long center"],["Ben Wallace","DET","#1D42BA","#C8102E","#4A2C1A","afro","black","goatee","massive-muscular-big",[1.14,1.09,1.02,1.05],["headband","armbands"],3,"2000s-baggy","afro, headband, huge arms"],["Rasheed Wallace","DET","#1D42BA","#C8102E","#6F4428","short-crop","black","goatee","long-lean-big",[0.96,1.05,0.98,1.07],["headband"],30,"2000s-baggy","headband, long big"],["Chauncey Billups","DET","#1D42BA","#C8102E","#6F4428","bald","black","goatee","stocky-guard",[1.05,1.08,1.02,0.99],[],1,"2000s-baggy","bald sturdy guard"],["Tony Parker","SAS","#000000","#C4CED4","#B97A56","short-crop","black","goatee","lean-guard",[0.97,1.05,0.99,0.98],[],9,"2000s-baggy","quick lean guard"],["Manu Ginobili","SAS","#000000","#C4CED4","#D9A679","medium-shaggy","brown","short-beard","lean-wing",[0.96,1.05,0.99,1.02],[],20,"2000s-baggy","shaggy hair, bald spot"],["Pau Gasol","LAL","#552583","#FDB927","#E8BFA3","medium-shaggy","brown","full-beard","long-lean-big",[0.98,1.07,1.01,1.08],[],16,"2000s-baggy","shaggy hair and beard"],["Dwight Howard","ORL","#0077C0","#C4CED4","#4A2C1A","short-crop","black","goatee","massive-muscular-big",[1.17,1.12,1.06,1.06],["headband","arm-sleeve"],12,"2000s-baggy","huge shoulders, headband"],["Chris Bosh","MIA","#000000","#98002E","#6F4428","short-crop","black","goatee","long-lean-big",[0.97,1.06,0.99,1.07],[],1,"modern","long neck, lean big"],["Amar'e Stoudemire","PHX","#1D1160","#E56020","#6F4428","short-crop","black","goatee","explosive-muscular-big",[1.05,1.09,1.02,1.06],["goggles","headband","arm-sleeve"],32,"2000s-baggy","goggles, explosive big"],["Gilbert Arenas","WAS","#002B5C","#E31837","#96613F","short-crop","black","goatee","stocky-guard",[1.06,1.1,1.03,1.0],["arm-sleeve"],0,"2000s-baggy","sturdy scoring guard"],["Steve Francis","HOU","#CE1141","#000000","#6F4428","cornrows","black","goatee","explosive-guard",[1.06,1.1,1.03,0.99],["headband","arm-sleeve"],3,"2000s-baggy","cornrows, headband"],["Stephon Marbury","NJN","#002A5C","#CD1041","#6F4428","bald","black","goatee","stocky-guard",[1.06,1.1,1.03,0.98],[],3,"2000s-baggy","bald strong guard, head tattoo optional"],["Baron Davis","GSW","#1D428A","#FFC72C","#6F4428","short-crop","black","full-beard","stocky-muscular-guard",[1.07,1.11,1.04,0.99],["headband"],5,"2000s-baggy","thick beard, powerful guard"],["Jamal Crawford","NYK","#006BB6","#F58426","#96613F","short-crop","black","goatee","very-lean-guard",[0.94,1.02,0.96,1.01],["headband","arm-sleeve"],11,"2000s-baggy","skinny shifty guard"],["Jason Williams","SAC","#5A2D81","#63727A","#E8BFA3","short-crop","brown","goatee","lean-guard",[0.97,1.05,0.99,0.97],["headband"],55,"2000s-baggy","white headband, flashy guard"],["Cooper Flagg","DAL","#00538C","#B8C4CA","#E8BFA3","short-crop","brown","clean","long-athletic-wing",[1.0,1.02,0.96,1.05],[],32,"modern","young long wing"],["Dylan Harper","SAS","#000000","#C4CED4","#B97A56","short-curls","black","short-beard","stocky-guard",[1.05,1.08,1.02,1.01],[],2,"modern","sturdy lefty guard, arm tattoos"],["Stephon Castle","SAS","#000000","#C4CED4","#6F4428","short-crop","black","short-beard","muscular-guard",[1.04,1.07,1.01,1.02],[],5,"modern","strong defensive guard"],["Darius Acuff Jr.","SAC","#5A2D81","#63727A","#6F4428","short-crop","black","clean","compact-guard",[1.03,1.05,0.99,0.99],[],5,"modern","compact scoring guard"],["Kon Knueppel","CHA","#00788C","#1D1160","#E8BFA3","short-crop","brown","clean","stocky-wing",[1.04,1.07,1.01,1.02],[],7,"modern","sturdy young shooter"],["VJ Edgecombe","PHI","#006BB6","#ED174C","#4A2C1A","short-crop","black","clean","explosive-lean-guard",[0.94,1.02,0.96,1.0],["headband"],77,"modern","headband, explosive guard"],["Rafer Alston / Skip to My Lou","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","lean-guard",[0.95,1.03,0.97,0.98],["headband"],null,"street-baggy","headband, playground guard"],["Philip Champion / Hot Sauce","AND1","#111111","#FF6B00","#6F4428","cornrows","black","goatee","lean-guard",[0.95,1.03,0.97,0.97],["headband"],null,"street-baggy","cornrows, headband, showman"],["Grayson Boucher / The Professor","AND1","#111111","#FF6B00","#E8BFA3","short-crop","brown","short-beard","small-lean-guard",[0.94,1.02,0.96,0.94],["headband"],null,"street-baggy","small guard, headband"],["Aaron Owens / AO","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","stocky-guard",[1.03,1.05,0.99,0.97],["headband"],null,"street-baggy","sturdy Philly guard"],["Waliyy Dixon / Main Event","AND1","#111111","#FF6B00","#6F4428","bald","black","goatee","muscular-wing",[1.04,1.07,1.01,1.0],["headband"],null,"street-baggy","bald above-rim wing"],["Troy Jackson / Escalade","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","massive-heavy-big",[1.32,1.3,1.23,1.06],["headband"],null,"street-baggy","huge heavy frame"],["Shane Woney / Dribbling Machine","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","small-lean-guard",[0.95,1.03,0.97,0.92],["headband"],null,"street-baggy","tiny handle guard"],["Anthony Heyward / Half Man Half Amazing","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","small-explosive-guard",[1.03,1.06,1.0,0.92],["headband"],null,"street-baggy","small leaper"],["Dennis Chism / Spyda","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","small-lean-guard",[0.98,1.06,1.0,0.94],["headband"],null,"street-baggy","small quick guard"],["Taurian Fontenette / Air Up There","AND1","#111111","#FF6B00","#6F4428","short-crop","black","goatee","lean-explosive-guard",[0.97,1.05,0.99,0.98],["headband"],null,"street-baggy","extreme leaper"]];
+const APPEARANCE_BY_NAME={};
+APPEARANCE_DATA.forEach(r=>APPEARANCE_BY_NAME[r[0]]=r);
+const HAIR_STYLE_MAP={"short-crop":"crop","short-crop-receding":"buzz",
+ "short-messy":"waves","medium-wavy":"waves","medium-shaggy":"waves",
+ "cornrows":"braids","braids":"braids","afro":"afro","bald":"bald",
+ "dyed-short":"crop","flat-top":"flattop","short-curls":"crop"};
+const HAIR_COLOR_MAP={black:0x14100c,brown:0x5a3a1e,"dark-brown":0x3a2410,
+ blond:0xd9b36a,"blond-brown":0xa87f4a,multicolor:0xe4572e};
+const FACIAL_MAP={clean:"none",goatee:"goatee","short-beard":"beard",
+ "full-beard":"fullbeard",mustache:"mustache","mustache-goatee":"goatee"};
+const FIT_SHORTS={modern:.4,"2000s-baggy":.46,"90s-baggy":.44,
+ "street-baggy":.48,"80s-short":.26,"80s-very-short":.2,
+ "70s-short":.22,"60s-short":.22};
+function appearanceFor(preset){
+  const name=PRESET_REAL[String(preset.nick||"").toUpperCase()];
+  const r=name?APPEARANCE_BY_NAME[name]:null;
+  if(!r)return null;
+  const hex=h=>parseInt(String(h).replace("#",""),16);
+  return{teamCode:r[1],primary:hex(r[2]),secondary:hex(r[3]),
+    skin:hex(r[4]),hairStyle:HAIR_STYLE_MAP[r[5]]||"crop",
+    hair:HAIR_COLOR_MAP[r[6]]!=null?HAIR_COLOR_MAP[r[6]]:0x14100c,
+    facialHair:FACIAL_MAP[r[7]]||"none",build:r[8],
+    bodyScale:{shoulderWidth:r[9][0],muscle:r[9][1],waist:r[9][2],
+      legLength:r[9][3]},
+    accessories:r[10].slice(),number:r[11],fit:r[12],signature:r[13]};}
 function realRowByNick(nick){
   const name=PRESET_REAL[String(nick||"").toUpperCase()];
   return name?RATINGS_BY_NAME[name]||null:null;}
@@ -4419,6 +4581,16 @@ function applyPresetData(preset){ /* preset -> your baller (no UI side effects) 
     outfitColor:preset.outfitColor,shoeModel:preset.shoeModel,shoes:preset.shoes,
     celebration:preset.celebration,proportions:preset.proportions||"balanced",
     faceShape:preset.faceShape||"round"});
+  const ap=appearanceFor(preset);
+  if(ap){Object.assign(BALLER,{skin:ap.skin,hair:ap.hair,hairStyle:ap.hairStyle,
+    facialHair:ap.facialHair,number:ap.number,accessories:ap.accessories,
+    bodyScale:ap.bodyScale,fit:ap.fit,teamCode:ap.teamCode,
+    teamColors:{primary:ap.primary,secondary:ap.secondary},
+    signature:ap.signature,
+    accessory:ap.accessories.includes("headband")?"headband":BALLER.accessory,
+    glasses:ap.accessories.includes("goggles")?"goggles":BALLER.glasses,
+    mouthguard:ap.accessories.includes("mouthguard")?0xf0e6d2:BALLER.mouthguard});}
+  else{BALLER.teamColors=null;BALLER.accessories=[];BALLER.bodyScale=null;BALLER.fit=null;}
   BALLER.ratings=presetRatings(preset);
   /* real-data bars stay as measured; trim only alloc-built presets */
   if(!realRow(preset))
@@ -4442,6 +4614,7 @@ function randomizeBaller(){
     shoeModel:pick(SHOE_MODELS),shoes:pick(SHOE_COLORS),celebration:pick(CELEBRATIONS),
     proportions:pick(["balanced","longarms","broad","guard","big"]),
     faceShape:pick(["round","square","long"]),number:Math.floor(Math.random()*100)});
+  BALLER.teamColors=null;BALLER.accessories=[];BALLER.bodyScale=null;BALLER.fit=null;
   BALLER.ratings=Object.assign({},a.r);
   let guard=0;
   while(poolLeft()>0&&guard++<200){const k=pick(RKEYS);
@@ -4789,7 +4962,7 @@ function initFrontStage(){
     new THREE.MeshBasicMaterial({color:0xf2c14e,side:THREE.DoubleSide}));
   discRing.rotation.x=-Math.PI/2;discRing.position.y=.002;fpScene.add(discRing);
   fpBall=new THREE.Mesh(new THREE.SphereGeometry(.17,32,24),
-    new THREE.MeshStandardMaterial({map:ballTex,roughness:.72}));
+    new THREE.MeshStandardMaterial({map:ballTex,roughness:.62,emissive:0xffffff,emissiveMap:ballTex,emissiveIntensity:.38}));
   fpBall.castShadow=true;fpScene.add(fpBall);
   return true;
 }
@@ -4999,7 +5172,7 @@ function showLoadScreen(era){
     parts.root.scale.setScalar(roles[k]===0?1.1:1.02);
     parts._role=roles[k];parts._x=xs[k];
     const ball=new THREE.Mesh(new THREE.SphereGeometry(.175,28,20),
-      new THREE.MeshStandardMaterial({map:ballTex,roughness:.72}));
+      new THREE.MeshStandardMaterial({map:ballTex,roughness:.62,emissive:0xffffff,emissiveMap:ballTex,emissiveIntensity:.38}));
     ball.castShadow=true;lsScene.add(ball);lsBalls.push(ball);
     return parts;});
   $("ls-names").innerHTML=E.nicks.map((n,k)=>{
@@ -5041,17 +5214,17 @@ function showLoadScreen(era){
   tick();}
 function hideLoadScreen(){
   const el=$("loadscreen");if(!el||!lsOpen)return;
-  if(!lsReady){lsStart=performance.now()-2000;return;} /* finish loading first */
-  lsOpen=false;el.classList.add("gone");
+  /* any button/key/tap skips immediately, even mid-load */
+  lsReady=true;lsOpen=false;el.classList.add("gone");
   setTimeout(()=>{el.hidden=true;},380);
   cancelAnimationFrame(lsRaf);}
 (function wireLoadScreen(){
   const el=$("loadscreen");if(!el)return;
-  el.addEventListener("click",()=>{AudioSys.init();hideLoadScreen();});
-  el.addEventListener("keydown",e=>{
-    if(e.key==="Enter"||e.key===" "){e.preventDefault();hideLoadScreen();}});
+  el.addEventListener("pointerdown",e=>{
+    if(e.target.closest&&e.target.closest("#ls-chips button"))return;
+    AudioSys.init();hideLoadScreen();});
   document.addEventListener("keydown",e=>{
-    if(lsOpen&&(e.key==="Enter"||e.key===" "))hideLoadScreen();});
+    if(lsOpen){e.preventDefault();AudioSys.init();hideLoadScreen();}},true);
   const cb=$("coversbtn");
   if(cb)cb.onclick=()=>{AudioSys.init();showLoadScreen(lsEra+1);};
   setTimeout(()=>showLoadScreen(Math.floor(Math.random()*LS_ERAS.length)),70);
@@ -5169,19 +5342,31 @@ function pickInfo(pick){
   const pr=pickPreset(pick),a=ARCH_BY_ID[pr.arch],r=presetRatings(pr);
   return{nick:presetNick(pr).toUpperCase(),label:presetLabel(pr),arch:a,
     ovr:overall(r),h:presetH(pr),number:pr.number,
-    jersey:OUTFIT_COLORS[pr.outfitColor].jersey,r,def:presetDef(pr,0)};}
+    jersey:(appearanceFor(pr)||{}).primary||OUTFIT_COLORS[pr.outfitColor].jersey,r,def:presetDef(pr,0)};}
 function presetDef(pr,i){
   const a=ARCH_BY_ID[pr.arch],oc=OUTFIT_COLORS[pr.outfitColor];
+  const ap=appearanceFor(pr); /* team colors + appearance, merged by name */
+  const acc=ap?ap.accessories:[];
   return{name:presetNick(pr).toUpperCase(),fullName:presetName(pr),team:i<3?0:1,
     role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:presetH(pr),w:presetW(pr),
-    skin:pr.skin,hair:pr.hair,hairStyle:pr.hairStyle,jersey:oc.jersey,trim:oc.trim,
-    shorts:oc.shorts,shoes:pr.shoes,arch:pr.arch,number:pr.number,kit:oc.name,
-    outfit:pr.outfit,bottoms:pr.bottoms,accessory:pr.accessory||"none",face:pr.face,
-    facialHair:pr.facialHair||"none",mouthguard:pr.mouthguard||0,
+    skin:ap?ap.skin:pr.skin,hair:ap?ap.hair:pr.hair,
+    hairStyle:ap?ap.hairStyle:pr.hairStyle,
+    jersey:ap?ap.primary:oc.jersey,trim:ap?ap.secondary:oc.trim,
+    shorts:ap?ap.primary:oc.shorts,shoes:pr.shoes,arch:pr.arch,
+    number:ap?ap.number:pr.number,kit:ap?ap.teamCode:oc.name,
+    teamCode:ap?ap.teamCode:null,teamPrimary:ap?ap.primary:null,
+    teamSecondary:ap?ap.secondary:null,bodyScale:ap?ap.bodyScale:null,
+    fit:ap?ap.fit:null,accessories:acc,signature:ap?ap.signature:null,
+    outfit:pr.outfit,bottoms:pr.bottoms,
+    accessory:acc.includes("headband")?"headband":(pr.accessory||"none"),
+    face:pr.face,
+    facialHair:ap?ap.facialHair:(pr.facialHair||"none"),
+    mouthguard:acc.includes("mouthguard")?0xf0e6d2:(pr.mouthguard||0),
     celebration:pr.celebration,proportions:pr.proportions||"balanced",
     faceShape:pr.faceShape||"round",shoeModel:pr.shoeModel,
     sleeveSide:pr.sleeveSide||"R",kneeSleeve:pr.kneeSleeve||"none",
-    glasses:pr.glasses||"none",tights:0x1d2126,note:pr.desc,
+    glasses:acc.includes("goggles")?"goggles":(pr.glasses||"none"),
+    tights:0x1d2126,note:pr.desc,
     sig:pr.sig||(a.sigTrick+" · "+a.sigDunk),r:presetRatings(pr)};}
 function ballerDef(i){ /* your baller as a CPU teammate/opponent */
   const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor];
@@ -5337,9 +5522,14 @@ function renderTeamSelect(){
   start.textContent=full?"START MATCH ▸":"PICK ALL 6 ▸";
   start.setAttribute("aria-label",full?"Start match with these teams":
     "Pick all six players to start");
-  if(fk){const el=root.querySelector('[data-fkey="'+fk+'"]');
-    if(el){try{el.focus({preventScroll:true});}catch(_){}
-      if(lastInput==="controller")el.classList.add("padfocus");}}}
+  /* re-render destroys the hovered node: always restore the
+     controller hover (remembered key, else selected slot / start) */
+  const fkEl=fk?root.querySelector('[data-fkey="'+fk+'"]'):null;
+  if(fkEl){try{fkEl.focus({preventScroll:true});}catch(_){}
+    if(lastInput==="controller")fkEl.classList.add("padfocus");}
+  else if(lastInput==="controller"&&typeof padFocusEl==="function"){
+    const el=root.querySelector('[data-fkey="slot'+teamSlot+'"]')||start;
+    if(el)padFocusEl(el);}}
 function openTeamSelect(){
   AudioSys.init();AudioSys.ui();
   $("menu").hidden=true;$("modemenu").hidden=true;
@@ -5622,6 +5812,10 @@ function typingTarget(e){
 addEventListener("keydown",e=>{
   if(padDisabled)retryGamepad();
   setLastInput("keyboard");setKbFocus(true);padNavHint(null);
+  if(typeof lsOpen!=="undefined"&&lsOpen){ /* any key skips loading */
+    e.preventDefault();AudioSys.init();hideLoadScreen();return;}
+  if(G.state==="intro"){ /* any key skips intro, before menu nav */
+    e.preventDefault();keys[e.code]=true;AudioSys.init();skipIntro();return;}
   if(typingTarget(e))return;
   const tsEl=$("teamselect");
   if(tsEl&&!tsEl.hidden){
@@ -5785,7 +5979,7 @@ function updateAcceptBar(){
   const panel=ov&&ov.id==="practice";
   h.innerHTML=panel
     ?"🎮 <b>BOTTOM / RIGHT</b> ACCEPT &nbsp;·&nbsp; <span class=\"bk\"><b>LEFT / −</b> BACK TO COURT</span> &nbsp;·&nbsp; STICK MOVE"
-    :"🎮 <b>BOTTOM / RIGHT</b> ACCEPT &nbsp;·&nbsp; <span class=\"bk\"><b>LEFT / −</b> BACK</span> &nbsp;·&nbsp; STICK / D-PAD MOVE &nbsp;·&nbsp; R-STICK SCROLL";
+    :"🎮 <b>BOTTOM / RIGHT</b> ACCEPT &nbsp;·&nbsp; <span class=\"bk\"><b>LEFT / −</b> BACK</span> &nbsp;·&nbsp; D-PAD ↑↓ MOVE · ←→ ADJUST";
   h.hidden=false;
 }
 function clearPadFocus(){
@@ -5846,22 +6040,62 @@ function padAdjust(el,dir){
 }
 function padNavMove(ov,dir){
   const cur=padEnsureFocus(ov);if(!cur)return;
-  if((dir==="left"||dir==="right")&&padAdjust(cur,dir))return;
+  /* Vol.2 menus: vertical ordered list. Up/down walks rows in
+     order; left/right ADJUSTS the focused row (slider/select, or
+     prev/next option in its option/action/tab row) instead of
+     jumping sideways across the screen. Grids (cards/slots) still
+     move left/right spatially within their row. */
+  if(dir==="left"||dir==="right"){
+    if(padAdjust(cur,dir))return;
+    const grp=cur.closest&&cur.closest(
+      ".optrow,.targetrow,.presets,.ts-tabs,.rowbtns,.ts-actions,.kitrow,.devpresets,.menu-nav");
+    if(grp){
+      const sibs=Array.from(grp.querySelectorAll("button"))
+        .filter(e=>!e.disabled&&e.getClientRects().length);
+      const i=sibs.indexOf(cur),j=i+(dir==="right"?1:-1);
+      if(i>=0&&j>=0&&j<sibs.length){
+        padFocusEl(sibs[j]);try{AudioSys.ui();}catch(_){}return;}
+      if(i>=0)return; /* end of the row: stay, don't leap elsewhere */
+    }
+  }
+  /* Spatial order, no skipping: left/right stays in the same row
+     (vertical overlap) whenever a same-row control exists — e.g.
+     RANDOMIZE → CLEAR, never up to 7 BLITZ in the setup row above.
+     Up/down stays in the same column likewise. Within a tier the
+     nearest edge gap wins, then cross-axis alignment. */
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let best=null,bestScore=1e18;
+  const horiz=dir==="left"||dir==="right";
+  let best=null,bestTier=9,bestScore=1e18;
   for(const e of padNavCandidates(ov)){
-    if(e===cur)continue;
-    const q=e.getBoundingClientRect(),qx=q.left+q.width/2,qy=q.top+q.height/2;
+    if(e===cur||e.id==="rotatebtn")continue;
+    const q=e.getBoundingClientRect();
+    if(q.width<2||q.height<2)continue;
+    const qx=q.left+q.width/2,qy=q.top+q.height/2;
     const dx=qx-cx,dy=qy-cy;
-    const along=dir==="right"?dx:dir==="left"?-dx:dir==="down"?dy:-dy;
-    if(along<8)continue;
-    const cross=Math.abs(dir==="left"||dir==="right"?dy:dx);
-    const score=along+cross*2.2;
-    if(score<bestScore){bestScore=score;best=e;}
+    const alongC=horiz?(dir==="right"?dx:-dx):(dir==="down"?dy:-dy);
+    if(alongC<6)continue; /* center must lie in the pressed direction */
+    const gap=dir==="right"?q.left-r.right:dir==="left"?r.left-q.right:
+      dir==="down"?q.top-r.bottom:r.top-q.bottom;
+    const overlap=horiz?
+      Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):
+      Math.min(r.right,q.right)-Math.max(r.left,q.left);
+    const minCross=horiz?Math.min(r.height,q.height):Math.min(r.width,q.width);
+    const sameLine=overlap>minCross*.45;
+    const cross=Math.abs(horiz?dy:dx);
+    /* left/right: same row always wins. up/down: nearest row in
+       order wins, closest column inside that row. */
+    const tier=horiz?(sameLine?0:1):0;
+    const score=horiz?
+      Math.max(gap,-24)*1.6+cross*(sameLine?.6:2.6)+Math.max(0,-gap)*1.2:
+      Math.max(gap,-24)*2.4+cross*1.15+Math.max(0,-gap)*1.2;
+    if(tier<bestTier||(tier===bestTier&&score<bestScore)){
+      bestTier=tier;bestScore=score;best=e;}
   }
   if(best){padFocusEl(best);try{AudioSys.ui();}catch(_){}}
 }
-/* right stick: adjust the hovered slider/select, else scroll */
+/* right stick in menus: adjust the hovered slider/select ONLY.
+   No menu scroll — D-pad/stick hover + scroll-into-view owns that;
+   in game the right stick is give-and-go flick + R3 pick. */
 function padRightStick(ov,pad,now){
   const rx=pad.axes[2]||0,ry=pad.axes[3]||0;
   const dt=Math.min(.05,Math.max(0,(now-(padNavPrev.rsAt||now))/1000));
@@ -5889,17 +6123,7 @@ function padRightStick(ov,pad,now){
     padNavPrev.rsDir=dir;return;
   }
   padNavPrev.rsDir="";
-  if(Math.abs(ry)<=.24&&Math.abs(rx)<=.24)return;
-  let box=ov,node=hovered?hovered.parentElement:null;
-  while(node&&node!==ov.parentElement){
-    if(node.scrollHeight>node.clientHeight+8&&
-       /auto|scroll/.test(getComputedStyle(node).overflowY)){box=node;break;}
-    if(node===ov)break;
-    node=node.parentElement;
-  }
-  const norm=v=>Math.sign(v)*Math.max(0,(Math.abs(v)-.24)/.76);
-  box.scrollTop+=norm(ry)*1050*dt;
-  if(box.scrollWidth>box.clientWidth+8)box.scrollLeft+=norm(rx)*1050*dt;
+  /* vertical right stick in menus: intentionally nothing */
 }
 function padNavBack(ov){
   const click=id=>{const e=$(id);if(e){e.click();return true;}return false;};
@@ -5967,9 +6191,14 @@ function padMenuNav(pad,btnDown){
     padNavPrev.ovId=ov.id;dirFire=false;
     padNavPrev.repeatAt=Math.max(padNavPrev.repeatAt,now+450);
     if(lastInput==="controller")padEnsureFocus(ov);
-  }else if(lastInput==="controller"&&
-      !ov.querySelector(".padfocus")&&document.activeElement.id!=="rotatebtn"){
-    padEnsureFocus(ov); /* hover appears as soon as the pad is used */
+  }else if(lastInput==="controller"&&document.activeElement.id!=="rotatebtn"){
+    /* hover appears as soon as the pad is used, and is restored if
+       a re-render destroyed it or it scrolled out of view */
+    const pf=ov.querySelector(".padfocus");
+    const pfOk=pf&&padNavCandidates(ov).includes(pf)&&
+      pf.getBoundingClientRect().bottom>0&&
+      pf.getBoundingClientRect().top<innerHeight;
+    if(!pfOk)padEnsureFocus(ov);
   }
   padRightStick(ov,pad,now);
   if(ov.id==="uniformcheck"){
@@ -6057,6 +6286,8 @@ function pollInput(){
       if(btnDown(i)&&!padPrev["raw"+i]){input.padFresh=true;
         padLastButton=i+" "+padBtnLabel(i);}
       padPrev["raw"+i]=btnDown(i);}
+    if(typeof lsOpen!=="undefined"&&lsOpen&&input.padFresh){
+      hideLoadScreen();input.padFresh=false;return;}
     if(typeof REPLAY!=="undefined"&&REPLAY.playing&&input.padFresh){
       skipReplay();input.padFresh=false;
       for(const act of["pass","shoot","trick","context","special"])
@@ -6102,11 +6333,16 @@ function pollInput(){
     if(btnVal(PADMAP.turboL)>.25||btnDown(PADMAP.turboL)||
        (lFree&&btnDown(4)))input.modifier=true;
     if(input.turbo)input.sprintTurbo=true;
-    /* right-stick flick = directional pass (screen direction) */
+    /* right-stick flick = give-and-go pass, control LOCKED to the
+       passer (player lock); R3 click = call pick, double-click =
+       double pick. In menus the right stick never scrolls. */
     const[rx,rz]=stick(2,3);
     input.rsCool=Math.max(0,(input.rsCool||0)-1/60);
     if(Math.hypot(rx,rz)>.72&&input.rsCool<=0&&!inMenu){input.rsCool=.45;
       input.flickX=rx;input.flickZ=rz;press("flickpass");}
+    const r3=btnDown(11);
+    if(r3&&!padPrev.r3&&!inMenu&&!remapWait)press("pickclick");
+    padPrev.r3=r3;
     const start=btnDown(PADMAP.pause);
     if(start&&!padPrev.pause&&!remapWait&&!navConsumed)togglePause();
     padPrev.pause=start;
@@ -6260,17 +6496,25 @@ function updateEmotes(dt){
       nextBeat:slap?.42:.18};
     p.face=Math.atan2(handler.pos.x-p.pos.x,handler.pos.z-p.pos.z);});}
 function updateGbReady(dt){
+  /* READY (pocketed): music intensity + slight tint ONLY — normal
+     camera, no sparkle, no slow-mo. ACTIVE (pressed): stronger
+     tint here; sparkle/slow-mo/multi-angle fire in activate. */
   const live=G.state==="play"||G.state==="dead"||G.state==="inbound";
   const lvl=live?Math.max(G.gbLevel||0,G.cpuGbLevel||0):0;
-  G.gbGlow=clamp((G.gbGlow||0)+clamp(lvl-(G.gbGlow||0),-dt*2.2,dt*2.2),0,2);
-  const key=lvl+"|"+(G.cpuGbLevel>G.gbLevel?"cpu":"you")+"|"+(G.pres?"pres":"");
+  const active=live?gbBallLevel():0;
+  G.gbGlow=clamp((G.gbGlow||0)+clamp(Math.max(lvl,active)-(G.gbGlow||0),-dt*2.2,dt*2.2),0,2);
+  const key=lvl+"|"+active+"|"+(G.cpuGbLevel>G.gbLevel?"cpu":"you")+"|"+(G.pres?"pres":"");
   if(key!==G.gbReadyKey){G.gbReadyKey=key;
     const el=$("gbfilter");
-    if(el){el.className=lvl?(G.cpuGbLevel>G.gbLevel?"on cpu":"on")+(lvl>1?" lv2":""):"";}
-    if(!G.pres)renderer.domElement.style.filter=!lvl?"":lvl>1?
-      "saturate(1.3) contrast(1.1) brightness(1.06) hue-rotate(-3deg)":
-      "saturate(1.17) contrast(1.06) brightness(1.04) hue-rotate(-2deg)";
-    AudioSys.setGbIntensity(lvl);}
+    if(el){el.className=active?("on active"+(active>1?" lv2":"")):
+      lvl?(G.cpuGbLevel>G.gbLevel?"on cpu":"on")+(lvl>1?" lv2":""):"";}
+    renderer.domElement.style.filter=active?(active>1?
+      "saturate(1.55) contrast(1.18) brightness(1.12) hue-rotate(-5deg)":
+      "saturate(1.38) contrast(1.13) brightness(1.08) hue-rotate(-3deg)"):
+      !lvl?"":lvl>1?
+      "saturate(1.16) contrast(1.05) brightness(1.03) hue-rotate(-2deg)":
+      "saturate(1.09) contrast(1.03) brightness(1.02) hue-rotate(-1deg)";
+    AudioSys.setGbIntensity(Math.max(lvl,active));}
   renderer.toneMappingExposure=1.28+(G.gbGlow||0)*.055;}
 /* GB charge: Vol. 2 threshold is 75,000 style points for a full
    meter, both sides, Lv2 refill costs the same again. Calibrated
@@ -6869,19 +7113,25 @@ function tryShootPress(p,dirX,dirZ){
       if(Math.random()<.75)setTimeout(()=>{if(G.state==="play"&&ball.owner&&ball.owner.team===p.team&&ball.owner!==p)startPass(ball.owner,0,0,false);},260);}
     return;}
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
-  const moving=Math.hypot(p.vel.x,p.vel.z)>1.6;
+  const speed=Math.hypot(p.vel.x,p.vel.z);
   const fade=(dirX||dirZ)?fadeFromDir(p,dirX,dirZ):null;
-  if(!fade&&d<3.4&&(moving||d<1.7)){
+  /* auto-dunk only on a real drive / point blank — a set player
+     near the rim must still be able to pump fake */
+  if(!fade&&d<3.4&&(speed>2.7||d<1.4)){
     startDunk(p,false,0,{dir:{x:dirX||attackDir(p.team),z:dirZ||0}});return;}
-  G.shotCharge=0;G.chargeBy=p;p.anim.charge=true;p.fadeDir=fade;p.plant=.2;
+  G.shotCharge=0;G.chargeBy=p;G.chargeAt=G.time;
+  p.anim.charge=true;p.fadeDir=fade;p.plant=.2;
   if(fade)showPrompt("FADEAWAY…",1);
 }
 function tryShootRelease(p){
   if(G.chargeBy!==p||G.shotCharge<0)return;
   const c=G.shotCharge;G.shotCharge=-1;G.chargeBy=null;p.anim.charge=false;
   if(!p.hasBall){p.fadeDir=null;return;}
-  if(c<.15&&!p.fadeDir){ /* tap Shoot = pump fake */
-    p.anim.fake=.45;p.plant=.14;
+  /* tap Shoot = pump fake, reliably: ~240ms window (was ~108ms,
+     so normal taps became shots), stick direction can't veto it */
+  const held=G.time-(G.chargeAt||G.time);
+  if(c<.32||held<.24){
+    p.fadeDir=null;p.anim.fake=.5;p.plant=.14;
     /* Vol.2 lob sequence: fake sends a mate cutting; he jumps himself,
        handler throws it up (pass) — or jump-fakes and feeds mid-air */
     const rimL=rimPos(p.team);
@@ -6892,8 +7142,9 @@ function tryShootRelease(p){
       if(p===me())showPrompt(mate.def.name+" cutting — "+actionBtnName("pass","J")+
         " for the LOB!",1.6);}
     const near=nearestOpp(p);
-    if(near.who&&near.d<2.8){
-      const bite=near.who.diff?near.who.diff.fakeBite:.3;
+    if(near.who&&near.d<3.3){
+      const bite=Math.max(.38,near.who.diff?near.who.diff.fakeBite:.3)*
+        clamp(1.25-near.d*.16,.55,1.15);
       if(near.who!==me()&&Math.random()<bite){near.who.vy=5.4*vertOf(near.who).jumpMul;near.who.y=Math.max(near.who.y,.01);
         near.who.jumpCd=Math.max(near.who.jumpCd,1.7);near.who.landDur=.62;
         near.who.blockAir=true;near.who.pendingBlock=null;
@@ -7360,6 +7611,46 @@ function applyPerfectBlock(p,shooter,turbo,info){
   if(shooter===me())showPrompt(down?"PERFECT BLOCK — you're down!":
     "PERFECT BLOCK — pushed back!",1.3);
   return true;}
+/* Visible timed contact: a won block roll does not teleport the
+   ball away at the press. The blocker rises, hand reaches the ball,
+   contact flashes at the touch, THEN the swat resolves. If the ball
+   leaves the hand's reach before contact, it's a whiff. */
+function scheduleBlockContact(p,shooter,turbo,snatch,info,near){
+  const inFlight=ball.mode==="shot"||ball.mode==="dunk";
+  const delay=inFlight?clamp(.10+(near||1)*.055,.12,.30)
+                       :clamp(.15+(near||1)*.05,.16,.30);
+  p.blockContact={at:G.time+delay,shooter,turbo,snatch,info,
+    reachR:(info&&info.reach)||3.1};
+  p.anim.block=Math.max(p.anim.block||0,delay+.34);
+  recordDefense("block",p,Object.assign({},info||{},
+    {result:"contact-pending",contactIn:+delay.toFixed(2)}));
+}
+function resolveBlockContacts(){
+  players.forEach(p=>{
+    const bc=p.blockContact;if(!bc||G.time<bc.at)return;
+    p.blockContact=null;
+    const shooter=bc.shooter;
+    const live=(ball.mode==="shot"||ball.mode==="dunk")&&ball.shot&&
+        ball.shot.shooter===shooter&&ball.shot.team!==p.team;
+    const held=ball.owner===shooter&&shooter.team!==p.team;
+    const dBall=Math.hypot(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);
+    const handTop=p.y+p.def.h+1.05,handLow=p.y+.75;
+    const touched=(live||held)&&dBall<bc.reachR+.55&&
+      ball.pos.y<handTop+.55&&ball.pos.y>handLow-.75&&p.y>.04;
+    if(!touched){
+      recordDefense("block",p,Object.assign({},bc.info||{},
+        {result:"miss",reason:"no-contact",dist:+dBall.toFixed(2),
+         ballH:+ball.pos.y.toFixed(2)}));
+      if(p===me())showPrompt("No contact — hand never reached the ball!",1.1);
+      return;}
+    /* hand meets ball: flash + snap at the exact touch point */
+    p.blockTouch=.2;
+    spawnSparks(ball.pos.x,ball.pos.y,ball.pos.z,16,
+      [0xffd23f,0xffffff,0xe8762e],1.5,1.1);
+    G.freeze=Math.max(G.freeze,.045);
+    swatBlock(p,shooter,bc.turbo,bc.snatch,bc.info);
+  });
+}
 function swatBlock(p,shooter,turbo,snatch,info){
   touchBall(p);
   const rim=rimPos(shooter.team);
@@ -7493,8 +7784,8 @@ function tryBlock(p,turboBlock){
           (ball.shot.age||0)/Math.max(.2,ball.shot.T||1);
         const perfect=clamp(1.05-near*.32-Math.max(0,age-.32)*1.1+
           (ball.mode==="dunk"?.08:0),0,1.1);
-        swatBlock(p,shooter,turbo,turbo&&(dBall<1.5||dShooter<1.25),
-          Object.assign({},info,extra,{prob:+prob.toFixed(2),perfect}));return;}
+        scheduleBlockContact(p,shooter,turbo,turbo&&(dBall<1.5||dShooter<1.25),
+          Object.assign({},info,extra,{prob:+prob.toFixed(2),perfect}),near);return;}
       miss("good-jump","BLOCK MISS · GOOD JUMP — he got it off ("+Math.round(prob*100)+"%)",
         "BLOCK MISS · GOOD JUMP, bad roll ("+Math.round(prob*100)+"%, "+near.toFixed(1)+"m)",prob,extra);
       return;}
@@ -7540,8 +7831,8 @@ function tryBlock(p,turboBlock){
       prob=clamp(prob*timing,0,.85);
       if(Math.random()<prob){
         const perfect=clamp(1.0-d*.3+(reason?-.35:.18),0,1.1);
-        swatBlock(p,handler,turbo,turbo&&d<1.25,
-          Object.assign({},info,extra,{prob:+prob.toFixed(2),perfect}));return;}
+        scheduleBlockContact(p,handler,turbo,turbo&&d<1.25,
+          Object.assign({},info,extra,{prob:+prob.toFixed(2),perfect}),d);return;}
       if(reason==="early"){
         /* jumped a beat early: swat stays live through the release */
         p.pendingBlock={until:G.time+.24,turbo,reachR,info,feedback:null};
@@ -7597,10 +7888,10 @@ function resolvePendingBlocks(){
       if(ball.gbShot)prob*=.55;
       p.pendingBlock=null;
       if(Math.random()<clamp(prob,0,.88))
-        swatBlock(p,shooter,pb.turbo,pb.turbo&&(dBall<1.5||dShooter<1.25),
-          Object.assign({},pb.info,{dist:+near.toFixed(2),
+        scheduleBlockContact(p,shooter,pb.turbo,pb.turbo&&(dBall<1.5||dShooter<1.25),
+          Object.assign({},pb.info,{dist:+near.toFixed(2),reach:pb.reachR,
             prob:+prob.toFixed(2),pending:true,
-            perfect:clamp(.95-near*.3,0,1)}));
+            perfect:clamp(.95-near*.3,0,1)}),near);
       else{
         recordDefense("block",p,Object.assign({},pb.info,
           {result:"miss",reason:"good-jump",dist:+near.toFixed(2),
@@ -7763,9 +8054,12 @@ function beginIntro(quick){
   T=practice(1,T+.15*k);
   /* --- jump ball at midcourt --- */
   const jumpAt=T+.2*k;
-  G.introJumpAt=jumpAt;
+  const jumpReady=1.6*k; /* ready time: hint up, press to jump */
+  G.introJumpAt=jumpAt;G.introJumpReady=false;G.introJumpPress=null;
   ev.push([jumpAt,()=>{
-    introSceneText("","<b>JUMP BALL</b>");
+    G.introJumpReady=true;
+    introSceneText("","<b>JUMP BALL</b><br>GET READY — PRESS <b>"+
+      escHtml(actionBtnName("shoot","K"))+"</b> TO JUMP");
     cam(0,4.4,10.6,0,1.3,0);
     const tallest=team=>players.filter(q=>q.team===team)
       .sort((a,b)=>b.def.h-a.def.h)[0];
@@ -7777,19 +8071,28 @@ function beginIntro(quick){
       q.pos.set(Math.cos(a)*2.3,0,Math.sin(a)*2.3);
       q.face=Math.atan2(-q.pos.x,-q.pos.z);});
     ball.pos.set(0,1.25,0);
+    G.introJumpers=[j0,j1];G.introTallest=tallest;}]);
+  ev.push([jumpAt+jumpReady,()=>{ /* toss after the ready window */
+    G.introJumpReady=false;
+    introSceneText("","<b>JUMP BALL</b>");
     tween(0,3.65,0,.6*k,0);
-    /* winner weighted by height + vertical */
+    const j0=G.introJumpers[0],j1=G.introJumpers[1];
+    /* winner: height + vertical + your jump timing. Ideal press is
+       right as the ball leaves — pressing during ready time jumps
+       early (small bonus, lands sooner); no press = auto tip. */
+    const press=G.introJumpPress;
+    const timing=press==null?0:clamp(1.15-Math.abs(press-jumpReady)*1.1,-.6,1.15);
     const score=q=>q.def.h*2+((q.def.r&&q.def.r.dunks)||70)/40+Math.random()*1.6;
-    const winner=score(j0)>=score(j1)?0:1;
+    const winner=score(j0)+timing>=score(j1)?0:1;
     G.introTipWinner=winner;
-    const mates=players.filter(q=>q.team===winner&&q!==tallest(winner));
+    const mates=players.filter(q=>q.team===winner&&q!==G.introTallest(winner));
     G.introReceiver=mates[Math.floor(Math.random()*mates.length)];}]);
-  ev.push([jumpAt+.6*k,()=>{
+  ev.push([jumpAt+jumpReady+.6*k,()=>{
     players.filter(q=>Math.abs(q.pos.x)<=.6&&q.pos.z===0)
       .forEach(q=>{q.vy=3.6;q.y=Math.max(q.y,.01);q.anim.block=.6;});
     const r=G.introReceiver;
     tween(r.pos.x,1.35,r.pos.z,.5*k,.7);}]);
-  G.introDur=jumpAt+1.25*k;
+  G.introDur=jumpAt+jumpReady+1.25*k;
   G.introT=G.introDur;G.introElapsed=0;
   G.introEvents=ev.sort((a,b)=>a[0]-b[0]);G.introEvIdx=0;
   camera.position.set(0,1.1,10.8);camera.lookAt(0,3.6,-7);
@@ -7798,6 +8101,7 @@ function beginIntro(quick){
 }
 function endIntro(){
   if(G.state!=="intro")return;
+  G.introJumpReady=false;
   $("intro").hidden=true;$("intro").classList.remove("scene");
   $("hud").hidden=false;$("touch").style.visibility="";
   players.forEach(q=>{q.celebrate=0;q.anim={};q.y=0;q.vy=0;});
@@ -7821,14 +8125,18 @@ function endIntro(){
 }
 function skipIntro(){
   if(G.state!=="intro")return;
-  /* first skip jumps to the jump ball; second skip resolves it */
-  if(G.introElapsed<(G.introJumpAt||0)-.01){
-    G.introElapsed=G.introJumpAt;G.introT=G.introDur-G.introElapsed;
-    G.introEvents=G.introEvents.filter(e=>e[0]>=G.introJumpAt-.001);
-    G.introEvIdx=0;G.introBall=null;
-  }else endIntro();}
+  endIntro(); /* any button/key/tap: one press, straight to play */}
+function introJumpPress(){
+  if(G.state!=="intro"||!G.introJumpReady||G.introJumpPress!=null)return false;
+  G.introJumpPress=G.introElapsed-G.introJumpAt;
+  const j=G.introJumpers&&G.introJumpers[0];
+  if(j){j.vy=3.6;j.y=Math.max(j.y,.01);j.anim.block=.6;}
+  introSceneText("","<b>JUMP BALL</b><br>YOU JUMPED — TIP COMING UP");
+  return true;}
 function stepIntro(dt){
-  if(input.padFresh||Object.keys(input.pressed||{}).length){skipIntro();return;}
+  if(G.introJumpReady&&(input.pressed||{}).shoot){
+    introJumpPress();input.padFresh=false;}
+  else if(input.padFresh||Object.keys(input.pressed||{}).length){skipIntro();return;}
   G.introElapsed+=dt;G.introT-=dt;
   while(G.introEvIdx<G.introEvents.length&&
         G.introEvents[G.introEvIdx][0]<=G.introElapsed){
@@ -7858,7 +8166,8 @@ function stepIntro(dt){
   updateHoops(dt,G.time);updateCrowd(G.time,.7);
   if(G.introT<=0)endIntro();
 }
-$("intro").addEventListener("pointerdown",e=>{e.preventDefault();skipIntro();});
+$("intro").addEventListener("pointerdown",e=>{e.preventDefault();
+  if(!introJumpPress())skipIntro();});
 function callout(text){
   const c=$("callout");if(!c)return;c.textContent=text;
   c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
@@ -7870,7 +8179,7 @@ function callout(text){
    Teams set in transition: outlet lanes upcourt, defense getting back. */
 function takeOutAfterScore(scoringTeam){
   const off=1-scoringTeam,dir=attackDir(scoringTeam); /* scored rim side */
-  G.possession=off;G.clock=modeRules().clock||24;G.clockFrozen=false;G.deadTimer=.8;
+  G.possession=off;G.clock=modeRules().clock||24;G.clockFrozen=false;G.deadTimer=1.9; /* inbound ready time */
   const rim=rimPos(scoringTeam);
   const nearestTo=(team,x,z)=>players.filter(q=>q.team===team)
     .sort((a,b)=>Math.hypot(a.pos.x-x,a.pos.z-z)-Math.hypot(b.pos.x-x,b.pos.z-z))[0];
@@ -7890,22 +8199,22 @@ function takeOutAfterScore(scoringTeam){
   const back=[[dir*2.4,-3.2],[dir*-3.6,3.0]];let bi=0;
   players.filter(q=>q.team===scoringTeam&&q!==pickUp).forEach(q=>{
     const s=back[bi++];targets.push({p:q,x:s[0],z:s[1],face:dir*Math.PI/2});});
-  startTransition(targets,.8);
+  startTransition(targets,1.1);
   giveBall(handler);
   G.controlled=off===0?handler.idx:pickUp.idx;
   updateControlledLabel();updateTouchLabels();
   feed("LOSER'S BALL",(off===0?"HOME":"AWAY")+" TAKES IT OUT");
-  showPrompt(off===0?"Loser's ball — take it out and push it up!":
-    "Loser's ball — they take it out. Get back on defense!",1.9);
+  showPrompt(off===0?"GET READY — loser's ball, take it out and push it up!":
+    "GET READY — loser's ball, they take it out. Get back on defense!",1.9);
 }
 /* ---------------- scoring / possession flow ---------------- */
 function onScore(team,pts,shot){
-  G.reboundLive=false;
+  G.reboundLive=false;G.gbActive=0;
   let swing="";
   const rules=modeRules();
   if(currentMode==="dunks"&&!(shot&&shot.dunk)&&!(shot&&shot.gbLevel)){
     banner("DUNKS ONLY!","#ff4747");feed("NO COUNT","ONLY DUNKS SCORE");
-    AudioSys.whistle();G.state="dead";G.deadTimer=1.15;G.pendingTakeout=null;
+    AudioSys.whistle();G.state="dead";G.deadTimer=1.85;G.pendingTakeout=null;
     G.pendingPossession=1-team;ball.mode="dead";ball.owner=null;
     players.forEach(q=>q.hasBall=false);return;}
   if(rules.scoring==="nba"&&!(shot&&shot.gbLevel))pts=shot&&shot.two?3:2;
@@ -7918,7 +8227,7 @@ function onScore(team,pts,shot){
   if(G.mode==="practice"){G.lastAction="PRACTICE MAKE +"+pts+swing;
     banner("MAKE +"+pts+swing,"#2ee66b");AudioSys.swish();AudioSys.cheer(.7);
     rimKick(team,shot&&shot.dunk?1:.55);
-    G.state="dead";G.deadTimer=1.1;G.pendingTakeout=null;G.pendingPossession=team;return;}
+    G.state="dead";G.deadTimer=1.8;G.pendingTakeout=null;G.pendingPossession=team;return;}
   G.score[team]+=pts;G.lastScorer=team;G.lastScorerPlayer=shot&&shot.shooter;G.excite=1;
   if(team===0)G.stats.pts+=pts;
   if(shot&&shot.dunk){
@@ -7982,7 +8291,7 @@ function onScore(team,pts,shot){
     Math.max(replayPick.tier||0,presTier));
   if(currentMode==="gbwins"&&shot&&shot.gbLevel){endMatch(team);return;}
   if(checkWin())return;
-  G.state="dead";G.deadTimer=1.25;G.pendingPossession=1-team;
+  G.state="dead";G.deadTimer=1.95;G.pendingPossession=1-team;
   G.pendingTakeout=team; /* loser's ball: conceding team takes it out */
   G.defenseContext=team===0;G.transitionReason=team===0?"scored-get-back":"conceded-takeout";
 }
@@ -7997,7 +8306,7 @@ function checkWin(){
 function shotClockViolation(){
   AudioSys.whistle();banner("SHOT CLOCK!","#ff4747");
   feed("24-SECOND VIOLATION",G.possession===0?"HOME":"AWAY");
-  G.state="dead";G.deadTimer=1.2;G.pendingTakeout=null;G.pendingPossession=1-G.possession;
+  G.state="dead";G.deadTimer=1.9;G.pendingTakeout=null;G.pendingPossession=1-G.possession;
 }
 function endMatch(winner){
   /* Game over is a dead ball: the winner clip replaces any queued
@@ -8221,9 +8530,19 @@ function aiThink(p,dt){
     if(tier>=1&&distRim>3.4&&distRim<9.5&&contest>.38&&
        !teammates(p).some(m=>m.screenPhase)&&Math.random()<.14+.09*tier){
       callPick(p);return;}
-    const lobMate=teammates(p).find(m=>m.lobCut>0&&dist2d(m.pos,rim)<3.4);
-    if(lobMate&&Math.random()<Math.min(.96,d.passIQ*1.05+.18)){
+    const lobMate=teammates(p).find(m=>m.lobCut>0&&dist2d(m.pos,rim)<3.9);
+    if(lobMate&&Math.random()<Math.min(.98,d.passIQ*1.15+.32)){
       startPass(p,lobMate.pos.x-p.pos.x,lobMate.pos.z-p.pos.z,true);return;}
+    /* CPU throws the lob up on its own read too: cutter at the rim,
+       open, handler far enough to float it over the help */
+    const rimMate=teammates(p)
+      .filter(m=>dist2d(m.pos,rim)<2.7&&nearestOpp(m).d>1.5&&
+        vertOf(m).score>=50)
+      .sort((a,b)=>nearestOpp(b).d-nearestOpp(a).d)[0];
+    if(rimMate&&distRim>3.4&&Math.random()<.42+.15*tier+d.passIQ*.25){
+      feed("LOB UP!",rimMate.def.name+" — GO GET IT");
+      startPass(p,rimMate.pos.x-p.pos.x,rimMate.pos.z-p.pos.z,true,1,false,
+        {type:"lob",alleyFor:rimMate});return;}
     if(contest>.45&&openMate&&openMate.open>2.0&&
        Math.random()<(d.passIQ+.2)*archOf(p).tend.pass){
       startPass(p,openMate.m.pos.x-p.pos.x,openMate.m.pos.z-p.pos.z,
@@ -8266,12 +8585,18 @@ function aiThink(p,dt){
          .035+.045*tier:.02+.04*tier)){
       if(startScreen(p,handler,false))return;}
     p.cutTimer-=dt;p.lobCd=Math.max(0,(p.lobCd||0)-dt);
+    /* lob cuts come often (Vol.2): checked continuously, not just
+       on the cut timer, shorter cooldown between calls */
+    if(p.lobCd<=0&&p.lobCut<=0&&handler&&handler!==p&&
+       dist2d(handler.pos,rim)>3.0&&vertOf(p).score>=48&&
+       Math.random()<dt*(.10+.07*tier)){
+      p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}
     if(p.cutTimer<=0){p.cutTimer=rand(3.5,7)/(0.5+d.passIQ);
       if(Math.random()<.35+.16*tier)p.cutting=.9;
       /* lob cut: sprint to the rim, jump and call for it (Vol.2) */
       if(p.lobCd<=0&&handler&&dist2d(handler.pos,rim)>3.0&&
-         vertOf(p).score>=52&&Math.random()<.32+.18*tier){
-        p.lobCut=2.6;p.lobCd=rand(4.5,8.5);p.lobCalled=false;}}
+         vertOf(p).score>=48&&Math.random()<.58+.15*tier){
+        p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}}
     if(p.lobCut>0){p.lobCut-=dt;
       p.aiTarget.copy(rim);p.aiTarget.x-=attackDir(p.team)*.7;
       p.aiSprint=true;p.aiSpeedMul=tier===0?.85:1;
@@ -8392,6 +8717,8 @@ function updatePlayer(p,dt){
   if(p.fadeHold>0){p.fadeHold-=dt;
     if(p.fadeHold<=0&&p.y<=.05)p.fadeDir=null;}
   p.spinAnim=Math.max(0,(p.spinAnim||0)-dt);
+  p.blockTouch=Math.max(0,(p.blockTouch||0)-dt);
+  p.rebGrab=Math.max(0,(p.rebGrab||0)-dt);
   for(const k in p.anim)if(typeof p.anim[k]==="number")p.anim[k]=Math.max(0,p.anim[k]-dt);
   if(p.transTo&&G.transDur>0){p.dive=null; /* inbound jog: eased, gait-matched */
     const k=clamp(G.transT/G.transDur,0,1),e=k*k*(3-2*k);
@@ -8771,7 +9098,15 @@ function animatePlayer(p,dt){
     if(p.anim.shoot>0){lHip=-.38;lKnee=.42;rHip=.32;rKnee=.5;   /* landing balance split */
       lHipZ=.16;rHipZ=-.16;}
   }else if(p.anim.fake>0){aR={x:-2.2,z:-.1,e:-.5};aL={x:-2.0,z:.4,e:-.6};}
-  else if(p.anim.block>0||p.y>.3){aR={x:-3.05,z:-.15,e:-.05};aL={x:-2.7,z:.5,e:-.2};}
+  else if(p.anim.block>0||p.rebGrab>0||p.y>.3){
+    /* hand tracks the ball on the way up; snap through it at touch.
+       Rebound grab: both hands up to secure it mid-air. */
+    const reach=p.blockContact||p.blockTouch>0;
+    const dy=reach?clamp((ball.pos.y-(p.y+p.def.h*.82))*.55,-.5,.45):0;
+    const snap=p.blockTouch>0?-.28:0;
+    if(p.rebGrab>0){aR={x:-3.0,z:-.18,e:-.12};aL={x:-3.0,z:.18,e:-.12};}
+    else{aR={x:-2.72-dy+snap,z:-.12,e:-.03};aL={x:-2.45-dy*.6,z:.5,e:-.2};}
+    if(reach)hipsX+=.1;}
   else if(p.dazed>0){const wob=Math.sin(G.time*11+p.idx*2.3);
     aR={x:-2.5+wob*.45,z:-1.15,e:-.35};aL={x:-2.3-wob*.45,z:1.15,e:-.35};
     hipsX=-.34;hipsZ+=wob*.22;lHip=.42;rHip=-.3;lKnee=.8;rKnee=.55;} /* dazed flail */
@@ -9219,12 +9554,27 @@ function updateBall(dt){
        (Math.abs(ball.pos.x)>COURT.L+.15||Math.abs(ball.pos.z)>COURT.W+.15)){
       outOfBounds();return;}
     if(ball.mode==="loose"){
-      /* pickup — rebound rating widens the catch radius */
-      if(ball.looseTimer>.16&&ball.pos.y<2.35){
+      /* mid-air rebound grab: players jump to meet a high loose
+         ball instead of waiting for it to drop to chest height */
+      if(ball.looseTimer>.14&&ball.pos.y>1.9&&ball.pos.y<3.7&&
+         ball.vel.y<2.2){
+        players.forEach(p=>{
+          if(p.stun>0||p.fall>0||p.y>.05||p.jumpCd>0||p.dive)return;
+          const d=dist2d(p.pos,ball.pos);
+          const range=p===me()?1.15:1.75;
+          if(d<range){
+            p.vy=(4.6+clamp(ball.pos.y-2.2,0,1.2)*.7)*vertOf(p).jumpMul;
+            p.y=Math.max(p.y,.02);p.landDur=.52;p.jumpCd=Math.max(p.jumpCd,.9);
+            p.rebGrab=.6;
+            p.face=Math.atan2(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z);}});}
+      /* pickup at real reach height — standing ~head+0.9, jumping
+         higher; rebound rating widens the catch radius */
+      if(ball.looseTimer>.16&&ball.pos.y>.28){
         let best=null,bd=1e9;
         players.forEach(p=>{if(p.stun>0)return;
+          if(ball.pos.y>p.y+p.def.h+.92)return; /* hand can't reach it yet */
           const reach=.68+(p.def.r.reb-70)*.006+(p.def.r.power-75)*.004+
-            (archOf(p).id==="glass"?.3:0)+(p.y>.2?.38:0)+(p.dive?.5:0);
+            (archOf(p).id==="glass"?.3:0)+(p.y>.15?.45:0)+(p.dive?.5:0);
           const d=dist2d(p.pos,ball.pos);
           if(d<reach&&d<bd){bd=d;best=p;}});
         if(best){
@@ -9841,6 +10191,9 @@ function handleUserActions(){
     for(const k in inputBuffer)delete inputBuffer[k];
     input.pressed={};input.released={};return;}
   if(performance.now()<(G.inputGuardUntil||0)){
+    /* a shoot release (pump fake tap) is never eaten by the guard */
+    if(input.released&&input.released.shoot&&G.chargeBy===me())
+      tryShootRelease(me());
     /* Possession just flipped. Split: guard eats stale offense
        inputs, never an intentional switch/block. Unified: the same
        buttons now MEAN switch/block/steal, so translate them. */
@@ -9858,6 +10211,24 @@ function handleUserActions(){
   const dx=mag>.05?input.rawX:0,dz=mag>.05?input.rawZ:0;
   if(buffered("flickpass")){consume("flickpass");
     if(p.hasBall)startPass(p,input.flickX,input.flickZ,input.tier>0,1,true);}
+  if(buffered("pickclick")){consume("pickclick");
+    /* R3: click = call pick · double-click = double pick (second
+       teammate screens too). Works handler or give-and-go locked. */
+    const nowMs=performance.now();
+    const dbl=nowMs-(G.lastPickClickAt||0)<420;
+    G.lastPickClickAt=nowMs;
+    if(off&&(p.hasBall||ball.owner&&ball.owner.team===0)){
+      if(dbl){
+        const handler=ball.owner&&ball.owner.team===0?ball.owner:p;
+        const mate=teammates(handler)
+          .filter(q=>q!==me()&&!q.screenPhase)
+          .sort((a,b)=>(b.def.r.power-dist2d(b.pos,handler.pos)*4)-
+                       (a.def.r.power-dist2d(a.pos,handler.pos)*4))[0];
+        if(mate&&startScreen(mate,handler,true))
+          showPrompt("DOUBLE PICK — "+mate.def.name+" too!",1.6);
+        else callPick(p);
+      }else callPick(p);
+    }}
   if(buffered("special")){consume("special");doSpecial(p,G.specialCtx||specialContext(p));}
   if(buffered("turbotap")){consume("turbotap");
     const now=performance.now();
@@ -10904,13 +11275,14 @@ function updateHUD(dt){
     G.diskLook=Object.assign({},look,{handler:handler.idx,at:G.time});
     G.shotLook=handler===p?look:null;
     shotDisk.material.color.set(DISK_COLORS[look.color]);
-    shotDiskGroup.position.set(handler.pos.x,.028,handler.pos.z);
+    shotDiskPlayer.material.color.set(handler.def.trim||handler.def.jersey||0xffc72c);
+    shotDiskGroup.position.set(handler.pos.x,.04,handler.pos.z);
     shotDiskGroup.rotation.y-=dt*3.4;                 /* the spin */
     const ds=1+Math.sin(G.time*5)*.03;shotDiskGroup.scale.set(ds,1,ds);}
   else{G.shotLook=null;G.diskLook=null;
     shotDisk.material.color.set(DISK_COLORS.yellow);} /* never flash stale green */
   ring.visible=(G.state==="play"||G.state==="dead")&&!(showDisk&&handler===p);
-  ring.position.set(p.pos.x,.02,p.pos.z);
+  ring.position.set(p.pos.x,.035,p.pos.z);
   const pulse=1+Math.sin(G.time*6)*.08;ring.scale.set(pulse,pulse,1);
   updatePlates();
   const spBtn=$("specialbtn");
@@ -10975,11 +11347,10 @@ function updateCamera(dt){
   const dir=ball.owner?attackDir(ball.owner.team):
     (Math.sign(ball.vel.x)||attackDir(G.possession||0));
   const frame=dir*side*1.5;                            /* hoop-side framing offset */
-  if(aspect<.8){height=10.6;depth=14.9;}               /* portrait: still readable */
-  else if(aspect<1.25){height=9.6;depth=17.4;}
-  else{height=8.4;depth=16.6;}
-  height*=1.07-.15*side;                               /* pull back mid, lower at hoop */
-  depth*=1.05-.1*side;
+  /* landscape FOV44: midcourt 6.4h/13.2d → near hoop 5.7h/11.8d */
+  if(aspect<.8){height=lerp(9.3,8.6,side);depth=lerp(13.6,12.4,side);}
+  else if(aspect<1.25){height=lerp(7.6,6.9,side);depth=lerp(14.6,13.2,side);}
+  else{height=lerp(6.4,5.7,side);depth=lerp(13.2,11.8,side);}
   const inbound=(G.transDur>0||(G.state==="dead"&&G.pendingTakeout!=null))&&
     !G.reducedMotion;
   if(inbound){ /* own inbound: low+close; opp inbound: wider sideline */
@@ -10987,7 +11358,7 @@ function updateCamera(dt){
     else{height*=1.02;depth*=1.16;}}
   const lobbing=ball.passType==="lob"&&ball.mode==="pass"||
     players.some(q=>q.lobCut>0&&q.y>.25);
-  if(lobbing){height*=1.14;depth*=1.18;} /* wider: cutter airborne in frame */
+  if(lobbing)depth+=5; /* lob camera: +5 depth, look up at 1.7 */
   let zoom=(G.excite>.75?.93:1)/SET.camZoom;
   if(G.camPush>0){G.camPush-=dt*2.6;zoom*=.84;}       /* GB camera push-in */
   tx=focusX-frame*.55;ty=height*zoom*SET.camHeight;tz=depth*zoom;
@@ -10998,7 +11369,7 @@ function updateCamera(dt){
   camera.position.y=lerp(camera.position.y,ty,ky);
   camera.position.z=lerp(camera.position.z,tz,ky);
   camTarget.x=lerp(camTarget.x,focusX+frame*.75,kx);
-  camTarget.y=lerp(camTarget.y,1.0,ky);
+  camTarget.y=lerp(camTarget.y,lobbing?1.7:1.25,ky);
   camTarget.z=lerp(camTarget.z,clamp(ball.pos.z*.12,-.8,.8),ky);
   if(G.shake>0){G.shake=Math.max(0,G.shake-dt*1.4);
     camera.position.x+=rand(-1,1)*G.shake*.35;
@@ -11096,7 +11467,7 @@ function step(dt){
           startPass(ball.owner,tgt.pos.x-ball.owner.pos.x,tgt.pos.z-ball.owner.pos.z,false,1,false);
           showPrompt("Ball swung to "+tgt.def.name+" — SWITCH ("+actionBtnName("pass","J")+")!",1.6);}}
       updateBall(dt);
-      resolvePendingBlocks();
+      resolvePendingBlocks();resolveBlockContacts();
     }
     G.excite=Math.max(0,G.excite-dt*.45);
     G.gbFlash=Math.max(0,(G.gbFlash||0)-dt*1.4);
@@ -11158,7 +11529,7 @@ function fitCamera(){
   document.body.classList.toggle("portrait",h>w);
   document.body.classList.toggle("landscape",w>=h);
   camera.aspect=w/h;
-  G.baseFov=camera.aspect<.8?68:camera.aspect<1.25?58:52;camera.fov=G.baseFov;
+  G.baseFov=camera.aspect<.8?68:camera.aspect<1.25?54:44;camera.fov=G.baseFov;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h);
 }
@@ -11230,5 +11601,5 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   forceShot(){if(ball.owner)releaseShot(ball.owner,1,0);}};
 
 </script>
-<script>(()=>{const f=window.fetch;window.fetch=async(u,o)=>{const s=String(u);if(s.includes('audio/track-')&&s.endsWith('.mp3')){const r=await f(s+'.b64',o);const t=await r.text();const bin=atob(t.trim());const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return new Response(buf.buffer,{headers:{'Content-Type':'audio/mpeg'}})}return f(u,o)}})();</script></body>
+</body>
 </html>
