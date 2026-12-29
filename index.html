@@ -1042,7 +1042,7 @@
   }
 
 </style>
-<script>(()=>{const f=window.fetch;window.fetch=async(u,o)=>{const m=String(u).match(/audio\/(track-\d+)\.mp3/);if(!m)return f(u,o);const t=await (await f('audio/'+m[1]+'.mp3.b64')).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':'audio/mpeg'}})}})();</script></head>
+<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const m=String(u).match(/audio\/(track-\d+)\.mp3/);if(!m)return f(u,o);const t=await (await f('audio/'+m[1]+'.mp3.b64')).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':'audio/mpeg'}})}})();</script></head>
 <body>
 <div id="stage">
 <button id="rotatebtn" aria-label="Rotate to landscape">⟳ ROTATE</button>
@@ -2318,6 +2318,15 @@ const attackDir=team=>team===0?1:-1;
 const rimPos=team=>V3(attackDir(team)*COURT.rimX,COURT.rimY,0);       /* rim a team attacks */
 const ownRimPos=team=>V3(-attackDir(team)*COURT.rimX,COURT.rimY,0);   /* rim a team defends */
 const beyondArc=(p,team)=>dist2d(p,rimPos(team))>COURT.arc;
+/* HARD RANGE GATES (Kevin): no dunk/finish takeoff and no alley-oop
+   from past the three-point line — passer AND finisher must both be
+   inside the arc. Enforced at initiation, at the pass, and at the
+   finish (startDunk), so no caller can bypass it. */
+const rimDist=(pos,team)=>dist2d(pos,rimPos(team));
+const insideArc=(pos,team)=>rimDist(pos,team)<=COURT.arc;
+const canAlley=(passer,finisher)=>!!(passer&&finisher&&
+  passer.team===finisher.team&&insideArc(passer.pos,passer.team)&&
+  insideArc(finisher.pos,finisher.team));
 
 /* ---------------- audio: licensed tracks + synth SFX/kits ---------------- */
 const AudioSys={ctx:null,muted:false,musicTimer:null,step:0,duckUntil:0,unlocked:false,kit:'boombap',previewKit:null,previewUntil:0,track:'toughtape',menuTrack:'backtocool',previewTrack:null,trackBuffers:{},trackLoading:{},trackFailed:{},rotate:true,gbLevel:0,gbSchedUntil:0,cur:null,nextId:null,queue:[],lastDesired:undefined,pendingId:null,onTrackChange:null,
@@ -6697,22 +6706,27 @@ function activateGamebreaker(p){
   AudioSys.duck(gbWinner?1900:lvl===2?1500:950);
   AudioSys.cheer(gbWinner?2.2:lvl===2?1.9:1.25);
   AudioSys.gb();G.excite=1;
-  if(lvl===1&&beyondArc(p.pos,p.team)){
-    /* Lv1 beyond arc: GB jumper, +2 / -1, can be blocked/missed */
+  if(beyondArc(p.pos,p.team)){
+    /* Past the arc there is NO GB dunk at either level: it becomes a
+       GB jumper (+2) whose make chance decays hard with range
+       (gbProb) — Lv1 blockable, Lv2 unblockable but missable. */
     p.anim.shoot=.6;p.vy=3.8;p.y=Math.max(p.y,.01);
     const prob=shotLikelihood(p,{gbLevel:lvl}).prob; /* same read as the disk */
-    launchShot(p,Math.random()<prob,true,"GAMEBREAKER 2",.9);
-    ball.shot.gbLevel=1;ball.shot.gbMinus=gbMinus;ball.gbShot=true;
-    showPrompt("GAMEBREAKER for +2 / −1!",2);return;}
+    launchShot(p,Math.random()<prob,true,
+      lvl===2?"LEVEL 2 GAMEBREAKER":"GAMEBREAKER 2",.9);
+    ball.shot.gbLevel=lvl;ball.shot.gbMinus=gbMinus;ball.gbShot=true;
+    if(p===me())showPrompt(lvl===2?
+      "LEVEL 2 past the arc — no dunk from out there: unblockable jumper, range can miss! +2 / −4"
+      :"GAMEBREAKER past the arc — jumper for +2 / −1, range matters!",2);
+    return;}
   if(lvl===2){G.freeze=Math.max(G.freeze,.22);G.shake=Math.max(G.shake,.35);
     flashScreen(.45);
     players.forEach(q=>{if(q.team===p.team)q.celebrate=1.8;});} /* cutscene-lite */
   startDunk(p,true,lvl);
   if(ball.shot){ball.shot.gbLevel=lvl;ball.shot.gbMinus=gbMinus;}
   if(p===me())showPrompt(lvl===2?
-    (d>11.35?"LEVEL 2 past half-court — unblockable, but crazy range can miss!"
-      :"LEVEL 2: +2 / −"+gbMinus+", guaranteed + unblockable!")
-    :"GAMEBREAKER: +1 / −1 — open is money, they can still block it!",2);
+    "LEVEL 2 inside the arc: +2 / −"+gbMinus+", guaranteed dunk + unblockable!"
+    :"GAMEBREAKER inside the arc: +1 / −1 dunk — open is money, they can still block it!",2);
 }
 
 /* ---------------- actions ---------------- */
@@ -6778,7 +6792,7 @@ function choosePassTarget(p,dirX,dirZ,mag){
     const dot=(vx*dx+vz*dz)/d;
     const info=passLaneInfo(p,m,false);
     const sc=dot*3+Math.min(nearestOpp(m).d,3)*.12-info.risk*.55
-      +(mag>.78?d*.045:-d*.02)+(m.lobCut>0?1.15:0); /* lob caller wins ties */
+      +(mag>.78?d*.045:-d*.02)+(m.lobCut>0&&canAlley(p,m)?1.15:0); /* legal lob caller wins ties */
     if(sc>bs){bs=sc;best=m;}});
   return best;
 }
@@ -6793,7 +6807,18 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   const target=opts.target||choosePassTarget(p,dirX,dirZ,mag);
   if(!target)return false;
   const info=opts.info||passLaneInfo(p,target,flashy);
-  const isLob=target.lobCut>0&&target.team===p.team;
+  /* HARD ALLEY GATE at the pass: an intended alley-oop with the
+     passer or finisher past the arc is stripped to a normal pass —
+     receiver catches it and plays it, no airborne finish. */
+  const alleyTarget=opts.alleyFor||
+    (target.lobCut>0&&target.team===p.team?target:null);
+  const alleyLegal=!!alleyTarget&&canAlley(p,alleyTarget);
+  if(alleyTarget&&!alleyLegal){
+    opts.alleyFor=null;alleyTarget.lobCut=0;
+    if(opts.special==="BE THE OOP!")opts.special=null;
+    if(p===me())showPrompt(
+      "No alley-oop from past the arc — that's just a pass now.",1.6);}
+  const isLob=alleyLegal&&target.lobCut>0&&target.team===p.team;
   if(isLob){flashy=true;opts.alleyFor=target;target.lobCut=0;
     feed("LOB UP!",target.def.name+" — GO GET IT");}
   const type=isLob?"lob":(opts.type||info.type);
@@ -6804,6 +6829,8 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   ball.giveAndGo=giveAndGo?p:null;
   ball.passType=type;ball.passRisk=info.risk;ball.laneDef=info.lane?info.lane.who:null;
   ball.passVia=opts.via||null;ball.viaDone=!opts.via;ball.alleyFor=opts.alleyFor||null;
+  ball.alleyLegal=alleyLegal&&!!opts.alleyFor;
+  ball.passFromInsideArc=insideArc(p.pos,p.team);
   ball.specialPass=opts.special||null;ball.specialStyle=opts.style||0;ball.lobbedCalled=false;
   ball.pos.set(p.pos.x,opts.fromY||1.35,p.pos.z);
   const d0=dist2d(p.pos,target.pos);
@@ -6871,10 +6898,13 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
   if(flashy&&from&&from.team===p.team&&!ball.specialPass){
     stylePoints(from,archOf(from).id==="general"?"NO-LOOK DISH":"DISH",STYLE.dish);p.openTimer=Math.max(p.openTimer,1.1);
     /* alley-oop: flashy feed to a cutter at the rim */
-    if(dist2d(p.pos,rimPos(p.team))<3.1&&Math.hypot(p.vel.x,p.vel.z)>2.2&&vertOf(p).canDunk){
-      ball.flashy=false;startDunk(p,false,0,{alley:true});return;}}
-  if(ball.alleyFor===p){ball.alleyFor=null;ball.flashy=false;ball.specialPass=null;
-    startDunk(p,false,0,{alley:true});return;}
+    if(ball.passFromInsideArc&&dist2d(p.pos,rimPos(p.team))<3.1&&
+       Math.hypot(p.vel.x,p.vel.z)>2.2&&vertOf(p).canDunk){
+      ball.flashy=false;if(startDunk(p,false,0,{alley:true}))return;}}
+  if(ball.alleyFor===p&&ball.alleyLegal&&insideArc(p.pos,p.team)){
+    ball.alleyFor=null;ball.alleyLegal=false;ball.flashy=false;ball.specialPass=null;
+    if(startDunk(p,false,0,{alley:true}))return;}
+  ball.alleyFor=null;ball.alleyLegal=false;
   if(wasPass&&ball.specialPass&&from&&from.team===p.team)
     stylePoints(from,ball.specialPass,ball.specialStyle||
       (ball.specialPass==="BACK 2 PAPA!"?STYLE.backboard:
@@ -6896,19 +6926,34 @@ function contestAt(p){ /* 0 open .. 1 smothered */
    pressure, movement/fadeaway, open window and Gamebreaker state.
    The make chance in releaseShot follows this same number, so what
    the disk shows is what the shot does. */
-/* Gamebreaker distance gates — SAME for shots and dunks.
-   Reasonable only within half-court (rim is 11.35 from the line):
-   GB2 guaranteed + unblockable inside it, GB1 95-99 open inside it.
-   Past half-court both can miss and fall off hard with distance, so
-   crazy-range / full-court GBs are a prayer, not OP. */
+/* HARD RANGE CEILING for every jumper: deep shots decay to a
+   prayer and NOTHING (rating, open window, perfect release, dev
+   slider) can push a shot through it. Half-court max ~1.5%
+   (Rain-type sniper wide open + set ~6%), full-court ~0.15%
+   (Rain ~0.8%). Normal threes (<=8m) are untouched. */
+function rangeCeiling(d,rainHeave){
+  if(d<=8)return .90;
+  if(d<=9.5)return lerp(.38,.18,(d-8)/1.5);
+  if(d<=11.35)return lerp(.18,rainHeave?.06:.015,(d-9.5)/1.85);
+  if(d<17)return lerp(rainHeave?.06:.015,rainHeave?.02:.004,(d-11.35)/5.65);
+  if(d<21)return lerp(rainHeave?.02:.004,rainHeave?.008:.0015,(d-17)/4);
+  return rainHeave?.008:.0015;}
+/* Gamebreaker distance gates — SAME arc line as dunks/alleys.
+   Inside the arc: GB2 guaranteed dunk, GB1 near-money dunk taxed
+   by takeoff distance. Past the arc both are jumpers decaying
+   hard with range (GB2 stronger + unblockable, never guaranteed;
+   full-court either level is ~1% or less). */
 function gbProb(lvl,d,contest){
-  if(lvl===2){
-    if(d<=11.35)return 1;
-    if(d<=14)return clamp(.82-(d-11.35)*.075,.62,.82);
-    return clamp(.62-(d-14)*.07,.03,.62);}
-  if(d>11.35)return clamp(.48-(d-11.35)*.05,.015,.48);
-  return contest<.3?.95+.04*(1-contest/.3):
-    clamp(.95-(contest-.3)*.75,.62,.95);}
+  if(d>COURT.arc){const over=d-COURT.arc;
+    /* strong just past the arc, then a second decay past logo range:
+       half-court GB ~6-9%, full-court ~0.2% — a prayer, not a play */
+    const base=(lvl===2?.92:.84)*Math.exp(-over*(lvl===2?.26:.30)
+      -Math.max(0,d-8.5)*.35);
+    return clamp(base*(1-contest*.35),.002,.92);}
+  if(lvl===2)return 1;
+  const distTax=Math.max(0,d-3.5)*.05;
+  return clamp((contest<.3?.95+.04*(1-contest/.3):
+    clamp(.95-(contest-.3)*.75,.62,.95))-distTax,.5,.99);}
 function shotLikelihood(p,opts){
   opts=opts||{};
   const rim=rimPos(p.team),d=dist2d(p.pos,rim),two=beyondArc(p.pos,p.team);
@@ -6949,23 +6994,21 @@ function shotLikelihood(p,opts){
   if(arch.id==="creator"&&(fade||p.openTimer>0)&&d<9.5)prob+=.04;
   if(arch.id==="stretch"&&two&&d<8.5)prob+=.04; /* Floor Spacer, not a heaver */
   if(arch.id==="general"&&p.openTimer>0)prob+=.03;
-  if(d>11.35){                                  /* past half-court: heave gate */
-    const rainHeave=arch.id==="creator"&&p.def.r.shots>=92&&
-      rawContest<.15&&(p.openTimer>0||speed<1.5);
-    /* super low, still possible: half-court ~1%, deep ~0.4%,
-       full-court (d>=21) ~0.15% — Rain types a little better */
-    prob=Math.min(prob,d>=21?(rainHeave?.008:.0015):
-      d>=17?(rainHeave?.02:.004):(rainHeave?.07:.012));
-  }
+  const rainHeave=arch.id==="creator"&&p.def.r.shots>=92&&
+    rawContest<.15&&(p.openTimer>0||speed<1.5);
+  const ceiling=rangeCeiling(d,rainHeave);
+  prob=Math.min(prob,ceiling); /* hard ceiling, see rangeCeiling */
   /* A pocketed Gamebreaker does NOT tint the disk: the floor only
      applies when the GB is actually fired (opts.gbLevel from
      activateGamebreaker). Otherwise regaining the ball with a GB
      ready locked the disk green everywhere. */
   const gbLevel=opts.gbLevel!=null?opts.gbLevel:0;
   if(gbLevel)prob=gbProb(gbLevel,d,contest); /* same gate as GB dunks */
-  prob=clamp(prob*DEV.shot,.001,gbLevel===2&&d<=11.35?1:gbLevel?.99:.90);
+  prob=gbLevel?clamp(prob*Math.min(DEV.shot,1),.001,
+      gbLevel===2&&d<=COURT.arc?1:.92)
+    :Math.min(clamp(prob*DEV.shot,.0005,.90),ceiling);
   const color=prob>=.75?"green":prob>=.35?"yellow":"red";
-  return {prob,color,d,two,fade,contest:rawContest,gbLevel,speed,setFeet,wideOpen,
+  return {prob,color,d,two,fade,contest:rawContest,gbLevel,speed,setFeet,wideOpen,ceiling,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
 }
 function releaseShot(p,quality,earlyLate){
@@ -6975,10 +7018,9 @@ function releaseShot(p,quality,earlyLate){
   const look=shotLikelihood(p,{fade});
   p.openTimer=0;
   /* disk is primary; release feel is only a small secondary nudge */
-  let prob=clamp(look.prob+(quality-.62)*.14,.01,.90); /* release timing nudge */
-  if(look.d>11.35&&archOf(p).id==="creator"&&p.def.r.shots>=92&&
-     quality>.95&&look.contest<.15)
-    prob=Math.min(look.d>=21?.012:look.d>=17?.04:.14,prob+.05); /* Rain heave: rare */
+  /* release timing nudges WITHIN the range ceiling, never through
+     it: a perfect release on a full-court heave is still a prayer */
+  let prob=Math.min(clamp(look.prob+(quality-.62)*.14,.0005,.90),look.ceiling);
   touchBall(p);
   const make=Math.random()<prob;
   const label=fade?(rawContest>.55?"COLD FADE":archOf(p).sigFade):look.label;
@@ -7111,6 +7153,11 @@ function selectFinish(p,opts){
 function startDunk(p,isGB,lvl,opts){
   opts=opts||{};
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
+  /* HARD GATE: no dunk, layup-flight or alley finish may take off
+     from past the three-point line, Gamebreaker included. Callers
+     that legitimately finish are all well inside; a blocked caller
+     simply keeps the ball / falls through to a normal catch. */
+  if(d>COURT.arc)return false;
   let tier=isGB?3:(opts.tier!=null?opts.tier:(p===me()?input.tier:0));
   if(!isGB&&tier>0){const want=tier;tier=affordableTier(p,tier,TURBO_COSTS.dunk);
     if(tier<want&&p===me())showPrompt("Turbo low — finish downgraded!",1.1);
@@ -7136,14 +7183,15 @@ function startDunk(p,isGB,lvl,opts){
     :.84+(p.def.r.dunks-80)*.005+(p.def.r.power-75)*.003
     +(vertOf(p).score-68)*.0035-(vertOf(p).canDunk?0:.1)
     -contest*(tier>=3?.30:.42)*(1.12-p.def.r.power/320)
-    -(tier>=2?.05:tier===1?.03:0)+(fin.kind==="layup"?.04:0)
+    -(tier>=2?.05:tier===1?.03:0)-Math.max(0,d-3.4)*.09
+    +(fin.kind==="layup"?.04:0)
     +(fin.kind==="floater"?.02-contest*.06:0)+(opts.alley?.08:0);
   if(archOf(p).id==="poster"&&fin.kind==="dunk")prob+=.04;
   if(archOf(p).id==="slasher")prob+=.03;
   touchBall(p);
   ball.mode="dunk";ball.owner=null;ball.gbShot=!!isGB;
   players.forEach(q=>q.hasBall=false);
-  ball.shot={team:p.team,make:prob>=1?true:Math.random()<clamp(prob,.18,isGB?.99:.94),two:false,
+  ball.shot={team:p.team,make:prob>=1?true:Math.random()<clamp(prob,.08,isGB?.99:.94),two:false,
     label:fin.name,quality:1,age:0,T:p.dunkDur,shooter:p,dunk:true,resolved:false,
     style:fin.style,tier,contest,kind:fin.kind,alley:!!opts.alley};
   G.lastShotTeam=p.team;
@@ -7203,8 +7251,9 @@ function tryShootRelease(p){
        handler throws it up (pass) — or jump-fakes and feeds mid-air */
     const rimL=rimPos(p.team);
     const mate=teammates(p).filter(m=>vertOf(m).score>=54&&
-      dist2d(m.pos,rimL)<7).sort((a,b)=>vertOf(b).score-vertOf(a).score)[0];
-    if(mate&&dist2d(p.pos,rimL)>3){mate.lobCut=2.4;mate.lobCalled=false;
+      insideArc(m.pos,m.team)).sort((a,b)=>vertOf(b).score-vertOf(a).score)[0];
+    if(mate&&dist2d(p.pos,rimL)>3&&insideArc(p.pos,p.team)){
+      mate.lobCut=2.4;mate.lobCalled=false;
       p.lobWindow=2.0;p.lobMate=mate;
       if(p===me())showPrompt(mate.def.name+" cutting — "+actionBtnName("pass","J")+
         " for the LOB!",1.6);}
@@ -8599,7 +8648,8 @@ function aiThink(p,dt){
        !teammates(p).some(m=>m.screenPhase)&&Math.random()<.14+.09*tier){
       callPick(p);return;}
     const lobMate=teammates(p).find(m=>m.lobCut>0&&dist2d(m.pos,rim)<3.9);
-    if(lobMate&&Math.random()<Math.min(.98,d.passIQ*1.15+.32)){
+    if(lobMate&&insideArc(p.pos,p.team)&&
+       Math.random()<Math.min(.98,d.passIQ*1.15+.32)){
       startPass(p,lobMate.pos.x-p.pos.x,lobMate.pos.z-p.pos.z,true);return;}
     /* CPU throws the lob up on its own read too: cutter at the rim,
        open, handler far enough to float it over the help */
@@ -8607,7 +8657,7 @@ function aiThink(p,dt){
       .filter(m=>dist2d(m.pos,rim)<2.7&&nearestOpp(m).d>1.5&&
         vertOf(m).score>=50)
       .sort((a,b)=>nearestOpp(b).d-nearestOpp(a).d)[0];
-    if(rimMate&&distRim>3.4&&Math.random()<.42+.15*tier+d.passIQ*.25){
+    if(rimMate&&distRim>3.4&&distRim<=COURT.arc&&Math.random()<.42+.15*tier+d.passIQ*.25){
       feed("LOB UP!",rimMate.def.name+" — GO GET IT");
       startPass(p,rimMate.pos.x-p.pos.x,rimMate.pos.z-p.pos.z,true,1,false,
         {type:"lob",alleyFor:rimMate});return;}
@@ -8656,15 +8706,18 @@ function aiThink(p,dt){
     /* lob cuts come often (Vol.2): checked continuously, not just
        on the cut timer, shorter cooldown between calls */
     if(p.lobCd<=0&&p.lobCut<=0&&handler&&handler!==p&&
-       dist2d(handler.pos,rim)>3.0&&vertOf(p).score>=48&&
-       Math.random()<dt*(.10+.07*tier)){
+       dist2d(handler.pos,rim)>3.0&&canAlley(handler,p)&&
+       vertOf(p).score>=48&&Math.random()<dt*(.10+.07*tier)){
       p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}
     if(p.cutTimer<=0){p.cutTimer=rand(3.5,7)/(0.5+d.passIQ);
       if(Math.random()<.35+.16*tier)p.cutting=.9;
       /* lob cut: sprint to the rim, jump and call for it (Vol.2) */
       if(p.lobCd<=0&&handler&&dist2d(handler.pos,rim)>3.0&&
-         vertOf(p).score>=48&&Math.random()<.58+.15*tier){
+         canAlley(handler,p)&&vertOf(p).score>=48&&
+         Math.random()<.58+.15*tier){
         p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}}
+    if(p.lobCut>0&&handler&&beyondArc(handler.pos,handler.team))
+      p.lobCut=0; /* handler drifted past the arc: lob is off */
     if(p.lobCut>0){p.lobCut-=dt;
       p.aiTarget.copy(rim);p.aiTarget.x-=attackDir(p.team)*.7;
       p.aiSprint=true;p.aiSpeedMul=tier===0?.85:1;
@@ -9814,7 +9867,7 @@ function pickPlanFor(mate,handler){
       (arch.id==="stretch"||arch.id==="creator"||arch.id==="general"?2.5:0),
     baseline:1.2+r.handles*.03+(arch.id==="slasher"||arch.id==="twoway"?2:0)+
       (cornerBusy?-2.5:1.5),
-    lob:vert.canDunk&&dist2d(handler.pos,rim)>3.4?1+vert.score*.05:0,
+    lob:vert.canDunk&&dist2d(handler.pos,rim)>3.4&&insideArc(handler.pos,handler.team)?1+vert.score*.05:0,
     slip:1+r.handles*.035+(mate.def.h<1.98?1.6:0)+
       (nearestOpp(handler).d<1.7?1.6:0),
     stay:1+r.power*.045+r.reb*.03+(arch.id==="glass"?2.5:0)+
@@ -9879,7 +9932,10 @@ function updateScreen(p,dt,tier){
   if(p.screenGoT<=0||p.screenT<=-1.2){endScreen(p);return false;}
   const plan=p.screenPlan;
   if(plan==="lob"){
-    endScreen(p);p.lobCut=2.6;p.lobCalled=false;return false; /* lob branch takes over */
+    endScreen(p);
+    if(handler&&canAlley(handler,p)){p.lobCut=2.6;p.lobCalled=false;}
+    else p.cutting=.9; /* past the arc: plain cut, no lob */
+    return false; /* lob/cut branch takes over */
   }
   if(plan==="roll"||plan==="slip"){
     p.aiTarget.set(rim.x-dir*1.05,0,p.screenSideZ*.8);
@@ -10149,7 +10205,7 @@ function specialContext(p){
   const rim=rimPos(p.team),dRim=dist2d(p.pos,rim);
   if(ball.mode==="dunk"&&ball.dunkBy===p&&p.dunkT/p.dunkDur<.78)
     return {id:"hookup",label:"HOOKUP"};
-  if(G.giveAndGo&&ball.owner===G.giveAndGo.receiver&&p===G.giveAndGo.passer&&dRim<6)
+  if(G.giveAndGo&&ball.owner===G.giveAndGo.receiver&&p===G.giveAndGo.passer&&dRim<6&&insideArc(ball.owner.pos,ball.owner.team))
     return {id:"beoop",label:"BE THE OOP"};
   if(ball.mode==="loose"||ball.mode==="dropping"){
     const dBall=dist2d(p.pos,ball.pos);
@@ -10201,7 +10257,7 @@ function doSpecial(p,ctx){
     const target=mate&&dist2d(mate.pos,rim)<4.6?mate:p;
     const ok=startPass(p,0,0,true,1,false,{target,type:"lob",
       via:{x:attackDir(p.team)*(COURT.boardX-.32),y:3.42,z:clamp(p.pos.z*.4,-.7,.7)},
-      alleyFor:target!==p&&dist2d(target.pos,rim)<3.4?target:null,
+      alleyFor:target!==p&&canAlley(p,target)&&dist2d(target.pos,rim)<3.4?target:null,
       special:"BACK 2 PAPA!"});
     if(ok){callout("BACK 2 PAPA!");
       feed("BACK 2 PAPA",target===p?"OFF THE BOARD TO HIMSELF":"OFF THE BOARD TO "+target.def.name);}
@@ -10222,6 +10278,9 @@ function doSpecial(p,ctx){
     return ok;}
   if(ctx.id==="beoop"){
     const receiver=ball.owner;if(!receiver)return false;
+    if(!canAlley(receiver,p)){if(p===me())showPrompt(
+      "No alley-oop from past the arc — both of you inside the line!",1.6);
+      return false;}
     const ok=startPass(receiver,p.pos.x-receiver.pos.x,p.pos.z-receiver.pos.z,
       true,1,false,{target:p,type:"lob",alleyFor:p,special:"BE THE OOP!"});
     if(ok){G.giveAndGo=null;
@@ -10241,7 +10300,7 @@ function doSpecial(p,ctx){
           p.vel.z*.16*DEV.momentum);ball.owner=null;
         ball.spinVel=p.vel.z*2;ball.spinKick={x:p.vel.z*.05,z:-p.vel.x*.05};
         players.forEach(q=>q.hasBall=false);
-        const dunkIt=vertOf(p).canDunk;
+        const dunkIt=vertOf(p).canDunk&&insideArc(p.pos,p.team);
         callout(dunkIt?"PUTBACK!":"TIP-IN!");
         AudioSys.dunk();rimKick(p.team,dunkIt?.9:.45);G.shake=Math.max(G.shake,dunkIt?.3:.15);
         onScore(p.team,1,{dunk:dunkIt,label:dunkIt?"PUTBACK!":"TIP-IN!",stylePts:dunkIt?DUNK_PTS[1]:STYLE.layup,shooter:p});
@@ -10398,7 +10457,7 @@ const MOVES=[
  ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
  ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest","LIVE"],
  ["Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster — pool widens with turbo tier, signature dunk mixes in","Turbo combos (Shift, F, both) + K driving","Dunks rating + speed + contest","LIVE"],
- ["Alley-oop","Turbo flashy pass to cutter at rim","Receiver moving at rim","LIVE"],
+ ["Alley-oop","Turbo flashy pass to cutter at rim","Passer AND cutter inside the arc — no alley-oop from past the three-point line; a deep lob is just a pass, receiver catches and plays it. Same line for dunks: no dunk takeoff past the arc, Gamebreaker included (past the arc a GB is a jumper)","LIVE"],
  ["Alter dunk to layup","Press K again mid-dunk","During dunk flight","LIVE"],
  ["Call pick","Space · TOP (X) · PICK","Teammate sprints to the defender's shoulder and sets a solid screen (running into him plants the defender), then chooses by his profile/spacing: pick & roll, pick & pop/catch, pick → baseline, pick & lob, pick & slip, or pick & seal. His nameplate shows the plan. Teammates also call their own pick sometimes when you're pressured. Top button is Pick/Dive only — it never blocks or steals","LIVE"],
  ["Hang time / vertical","Automatic — by player profile","Slight Vol. 2 hang at the apex of jumpers, fades, layups, finger rolls and dunks — not astronaut gravity. Dunks rating + Power + height + archetype decide who dunks easily: a Curry/Rain type finishes under the rim and rarely dunks, Edwards/Tatum/Wemby types get up, hang, and dunk on a runway. The hang is the block window: time a high jump to meet them at the top","LIVE"],
@@ -10411,8 +10470,8 @@ const MOVES=[
  ["No out of bounds (street rules)","Fence/walls bounce it back","Ball stays live off the fence, chase and save at the edges. My Rules can turn regulation OOB on","LIVE"],
  ["Modes","MODES button in menu","Pick-Up, Practice, My Rules, Trick Challenge, Dunks Only, GB Wins, No GB, NBA/Old School scoring, Street School + Legend Tour (lite)","LIVE"],
  ["Trick Counter steal","Steal (L / LEFT (Y)) right as the trick starts","Timed at trick start in reach = immediate steal, possession flips. Late = normal committed swipe","LIVE"],
- ["Gamebreaker Lv1","G / R or Minus · inside +1/−1, long +2/−1","Pocketed, 30s limited window, blockable and missable — or refill for Lv2, or spend the pocket without the ball to cancel theirs","LIVE"],
- ["Gamebreaker Lv2","Refill meter, G / R or Minus · +2/−3 inside, +2/−4 long","Unblockable cinematic team play. Pocketed Lv1 + refill","LIVE"],
+ ["Gamebreaker Lv1","G / R or Minus · inside arc +1/−1 dunk, past arc +2/−1 jumper","Pocketed, 30s limited window, blockable and missable; past the arc it is a jumper whose chance decays hard with range — or refill for Lv2, or spend the pocket without the ball to cancel theirs","LIVE"],
+ ["Gamebreaker Lv2","Refill meter, G / R or Minus · +2/−3 inside arc, +2/−4 past arc","Inside the arc: guaranteed unblockable dunk. Past the arc: NO dunk — unblockable jumper that range can still make miss, full-court is a prayer. Pocketed Lv1 + refill","LIVE"],
  ["GB Cancel","G / R or Minus without ball when both pocketed","Spend yours to wipe theirs","LIVE"],
  ["Off the Heezay","Shift+F+J · ZL+ZR+Pass · ★ SPECIAL tap","Standing still, defender in front of you: bounce it off his head to a teammate, he is dazed","LIVE"],
  ["Back 2 Papa","Shift+F+J · ZL+ZR+Pass · ★ SPECIAL tap","Moving toward the basket: pass off the backboard to yourself, or hold toward a cutter to feed him","LIVE"],
@@ -10428,7 +10487,7 @@ const MOVES=[
  ["Gamebreaker (Vol. 2 input)","Shift+F+K · ZL+ZR+Shoot · G / R / Minus / GB tap","Both turbos + Shoot with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","No arrow/ring — read the lane yourself","Stick only picks the teammate. Lane defender can intercept, or deflect it along his run/stick direction; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk)","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Poke sends the ball along your swipe/stick + handler momentum — behind poke squirts ahead, side poke goes to that wing. Miss = hanging reach","LIVE"],
- ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","Green ≈75–90% — very likely, NOT 100%. Yellow ≈35–65%. Red = low. Reads distance, Shots rating, defender distance/closeout, moving vs set feet, fadeaway, and low turbo/sprinting. A pocketed Gamebreaker does not tint the disk — only firing it counts; release timing nudges the final roll. By Shots rating: good shooters wide open + set on a normal three are green/borderline green, average shooters high yellow, poor shooters yellow/red; contested, moving, or deep drops everyone; half-court stays rare. Toggle: pause settings → Shot Indicator On/Off (default On)","LIVE"],
+ ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","Green ≈75–90% — very likely, NOT 100%. Yellow ≈35–65%. Red = low. Reads distance, Shots rating, defender distance/closeout, moving vs set feet, fadeaway, and low turbo/sprinting. A pocketed Gamebreaker does not tint the disk — only firing it counts; release timing nudges the final roll. By Shots rating: good shooters wide open + set on a normal three are green/borderline green, average shooters high yellow, poor shooters yellow/red; contested, moving, or deep drops everyone; deep range has a hard ceiling — half/full-court heaves stay near-zero no matter how perfect the release. Toggle: pause settings → Shot Indicator On/Off (default On)","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets","LIVE"],
  ["Player signature trick/dunk assignments","—","Signature pass","NEXT"]];
 const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false};
@@ -11175,7 +11234,7 @@ function startMatch(){
   G.giveAndGo=null;G.gbActive=0;G.pendingPossession=null;G.lastUserTeam=null;
   G.inputGuardUntil=0;G.specialCtx=null;
   ball.target=null;ball.from=null;ball.shot=null;ball.gbShot=false;ball.flashy=false;
-  ball.passVia=null;ball.alleyFor=null;ball.specialPass=null;ball.laneDef=null;ball.dunkBy=null;
+  ball.passVia=null;ball.alleyFor=null;ball.alleyLegal=false;ball.passFromInsideArc=false;ball.specialPass=null;ball.laneDef=null;ball.dunkBy=null;
   for(const k in inputBuffer)delete inputBuffer[k];
   input.pressed={};input.released={};
   REPLAY.buf.length=0;REPLAY.pending=null;REPLAY.offer=null;REPLAY.last=null;REPLAY.playing=false;
@@ -11221,7 +11280,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   G.pendingTakeout=null;G.pendingPossession=null;G.giveAndGo=null;G.gbActive=0;
   G.prompt="";G.promptTimer=0;G.specialCtx=null;
   ball.target=null;ball.from=null;ball.shot=null;ball.gbShot=false;ball.flashy=false;
-  ball.passVia=null;ball.alleyFor=null;ball.specialPass=null;ball.laneDef=null;ball.dunkBy=null;
+  ball.passVia=null;ball.alleyFor=null;ball.alleyLegal=false;ball.passFromInsideArc=false;ball.specialPass=null;ball.laneDef=null;ball.dunkBy=null;
   for(const k in inputBuffer)delete inputBuffer[k];
   input.pressed={};input.released={};
   REPLAY.buf.length=0;REPLAY.pending=null;REPLAY.offer=null;REPLAY.last=null;REPLAY.playing=false;
