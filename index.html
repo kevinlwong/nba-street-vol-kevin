@@ -6689,8 +6689,8 @@ function activateGamebreaker(p){
   showGbSwing(p.team,gbPts,gbMinus);
   if(lvl===2)showGb2Title();
   showMusicCard();
-  G.slowmo=Math.max(G.slowmo||0,gbWinner?1.6:lvl===2?1.35:.9);
-  G.slowScale=gbWinner?.2:lvl===2?.24:.45;
+  G.slowmo=Math.max(G.slowmo||0,gbWinner?2.3:lvl===2?1.35:.9);
+  G.slowScale=gbWinner?.15:lvl===2?.24:.45;
   G.camPush=lvl===2?1.4:1.0;
   if(lvl===2){G.freeze=Math.max(G.freeze,.16);
     spawnSparks(p.pos.x,1.6,p.pos.z,46,SPARK_GOLD,2.2,2.2);}
@@ -8323,11 +8323,11 @@ function onScore(team,pts,shot){
     spawnSparks(rimS.x,rimS.y,rimS.z,presTier===3?230:150,SPARK_GOLD,3.8,3.4);
     spawnSparks(rimS.x,rimS.y+.6,rimS.z,presTier===3?130:80,CONFETTI,3.0,4.2,3.2);
     flashScreen(presTier===3?.9:.65);
-    G.freeze=Math.max(G.freeze,presTier===3?.34:.2);
-    G.slowmo=Math.max(G.slowmo||0,presTier===3?1.5:.9);
-    G.slowScale=presTier===3?.22:.34;
+    G.freeze=Math.max(G.freeze,presTier===3?.42:.28);
+    G.slowmo=Math.max(G.slowmo||0,presTier===3?2.1:1.45);
+    G.slowScale=presTier===3?.16:.24;
     startPresentation(presTier,shot&&shot.shooter,{gb:shot&&shot.gbLevel});
-    AudioSys.duck(1900);AudioSys.cheer(2.4);
+    AudioSys.duck(2600);AudioSys.cheer(2.4);
     if(AudioSys.jingle)AudioSys.jingle(team===0);
     banner(presTier===3?"GAME WINNER — LET'S GOOOOO!":"GAME WINNER!",
       "#ffd23f");
@@ -8383,7 +8383,8 @@ function endMatch(winner){
     if(SET.replay==="auto"){
       G.state="over";REPLAY.offer=null;
       if(startReplay(G.lastWinTier===3?"GB GAME WINNER — LET'S GOOOOO":"GAME WINNER",
-        G.time,()=>showWin(winner),{auto:true,tier:G.lastWinTier||2}))return;}
+        G.time,()=>showWin(winner),{auto:true,tier:G.lastWinTier||2,
+          shooter:G.lastScorerPlayer?G.lastScorerPlayer.idx:null}))return;}
     else if(SET.replay==="manual"){
       REPLAY.offer={label:"GAME WINNER",eventT:G.time,kind:"score",clipStart:null,until:G.time+30};
       REPLAY.last=REPLAY.offer;}}
@@ -10807,7 +10808,7 @@ function startPresentation(tier,focusPlayer,opts){
   const grade=gb?(gb>=2?GB2_GRADE:GB_GRADE):gradeIdx;
   G.pres={tier,t:0,angle:0,grade,shifted:false,gb:gb||0,
     focus:focusPlayer?focusPlayer.idx:null,
-    dur:[1.4,1.7,2.8,4.4][tier]};
+    dur:[1.4,1.7,3.6,5.4][tier]};
   setGrade(tier,grade);
   document.body.classList.toggle("cine",tier>=1); /* letterbox bars */
   return G.pres;}
@@ -10837,7 +10838,7 @@ function updatePres(dtReal){
   updateSparks(dtReal);updateEffects(dtReal);
   const pr=G.pres;if(!pr)return;
   pr.t+=dtReal;
-  const cutEvery=[1.45,.85,.5,.42][pr.tier];
+  const cutEvery=[1.45,.85,.78,.66][pr.tier];
   pr.angle=Math.floor(pr.t/cutEvery);
   /* filter-shift step halfway up the staircase (Lv2+): GB warm
      deepens into GB2 orange; replays rotate to the next grade */
@@ -10846,7 +10847,9 @@ function updatePres(dtReal){
     pr.grade=pr.gb?GB2_GRADE:(pr.grade+1)%GB_GRADE;
     setGrade(pr.tier,pr.grade);}
   if(pr.t>=pr.dur){G.pres=null;document.body.classList.remove("cine");
-    if(G.state!=="replay")clearGrade();}}
+    if(G.state!=="replay"){clearGrade();
+      if(camera.fov!==(G.baseFov||44)){camera.fov=G.baseFov||44;
+        camera.updateProjectionMatrix();}}}}
 function presCamera(){
   const pr=G.pres;
   if(!pr||pr.tier<1||G.state==="menu"||G.state==="replay")return false;
@@ -10857,14 +10860,31 @@ function presCamera(){
   if(!focus)return false;
   const rim=rimPos(focus.team),dir=attackDir(focus.team);
   const fx=focus.pos.x,fz=focus.pos.z;
-  const angles=pr.tier===1?[0,1]:pr.tier===2?[0,1,2,3]:[0,1,2,3,4];
-  const a=angles[pr.angle%angles.length];
+  if(pr.tier>=2){
+    /* Game winner: stay tight on the shooter. Every cut is a
+       close-up (front-side, side, low hero, far-side, endline)
+       with a slow push-in across the cut and a punched-in FOV,
+       instead of the old wide crowd/rim angles. */
+    const aspect=innerWidth/Math.max(1,innerHeight);
+    const ds=aspect<.8?.78:aspect<1.25?.9:1;
+    const cutEvery=pr.tier===3?.66:.78;
+    const push=(1-.16*((pr.t/cutEvery)%1))*ds;
+    const a=pr.angle%(pr.tier===3?5:4);
+    if(a===0)camera.position.set(fx+dir*3.6*push,1.75,fz+4.1*push);
+    else if(a===1)camera.position.set(fx-dir*.8*push,2.15,fz+5.4*push);
+    else if(a===2)camera.position.set(fx-dir*3.5*push,1.35,fz+3.7*push);
+    else if(a===3)camera.position.set(clamp(fx+dir*4.6*push,-13.5,13.5),2.7,fz-4.2*push);
+    else camera.position.set(clamp(fx+dir*5*push,-13.5,13.5),1.9,fz*.45);
+    camera.lookAt(fx*.72+ball.pos.x*.28,1.45+(focus.y||0)*.45,
+      fz*.78+ball.pos.z*.22);
+    const wantFov=Math.max(34,(G.baseFov||44)-7*Math.min(1,pr.t/.8));
+    if(Math.abs(camera.fov-wantFov)>.05){camera.fov=wantFov;
+      camera.updateProjectionMatrix();}
+    return true;}
+  const a=pr.angle%2;
   if(a===0)camera.position.set(fx-dir*4.6,1.7,fz+6.8);          /* low hero */
-  else if(a===1)camera.position.set(clamp(fx*.7,-8,8),3.4,13.5);/* side tracking */
-  else if(a===2)camera.position.set(rim.x-dir*3.6,3.6,4.6);     /* rim close */
-  else if(a===3)camera.position.set(fx+dir*9,7.6,-13);          /* crowd/poster */
-  else camera.position.set(rim.x+dir*5.2,1.9,0);                /* endline low */
-  camera.lookAt(a===2?rim.x:(fx+rim.x)/2,a===2?2.9:1.5,a===2?0:fz*.6);
+  else camera.position.set(clamp(fx*.7,-8,8),3.4,13.5);         /* side tracking */
+  camera.lookAt((fx+rim.x)/2,1.5,fz*.6);
   return true;}
 function willWinSim(team,pts,minus){
   if(currentMode==="gbwins")return false;
@@ -10931,6 +10951,7 @@ function replayAvailable(c){
 function queueReplay(label,delay,kind,clipStart,tier){
   if(SET.replay==="off"||G.mode==="practice"||REPLAY.playing)return;
   const cand={label,eventT:G.time,kind:kind||"live",tier:tier||0,
+    shooter:G.lastScorerPlayer?G.lastScorerPlayer.idx:null,
     clipStart:clipStart==null?null:clipStart};
   REPLAY.last=cand; /* pause-menu viewing candidate */
   if(cand.kind!=="score")return; /* live play: no auto, no offer, no interruption */
@@ -10965,12 +10986,20 @@ function startReplay(label,eventT,onDone,opts){
   if(frames.length<12){if(onDone)onDone();return false;}
   REPLAY.playing=true;REPLAY.pending=null;REPLAY.offer=null;
   REPLAY.tier=opts.tier||0;REPLAY.eventT=eventT;REPLAY.sparked=false;
-  startPresentation(REPLAY.tier,null); /* grade rotates per replay */
+  REPLAY.shooterIdx=opts.shooter!=null?opts.shooter:
+    (G.lastScorerPlayer?G.lastScorerPlayer.idx:null);
+  /* Winner clip carries its own slo-mo (clipDur below); clear the
+     live slow-mo/freeze so playback doesn't start extra-slow and
+     then snap back to full clip speed mid-shot. */
+  if(REPLAY.tier>=2){G.slowmo=0;G.slowScale=1;G.freeze=0;}
+  startPresentation(REPLAY.tier,
+    REPLAY.shooterIdx!=null?players[REPLAY.shooterIdx]:null);
   REPLAY.frames=frames;REPLAY.t=frames[0].t;REPLAY.endT=frames[frames.length-1].t;
   const span=Math.max(.1,REPLAY.endT-REPLAY.t);
-  /* clip length by tier: regular snappy, Lv1 above regular, Lv2
-     longer, GB winner longest — all skippable with any input */
-  const clipDur=[Math.min(3.1,Math.max(1.9,span*.8)),3.5,4.3,5.2][REPLAY.tier];
+  /* clip length by tier: regular snappy, Lv1 above regular, game
+     winner deep slo-mo (~half speed), GB winner deepest — all
+     skippable with any input */
+  const clipDur=[Math.min(3.1,Math.max(1.9,span*.8)),3.5,5.8,6.9][REPLAY.tier];
   REPLAY.speed=span/clipDur;
   REPLAY.live={state:G.state,snap:snapState(),deadTimer:G.deadTimer,
     clock:G.clock,possession:G.possession,controlled:G.controlled,defenseContext:G.defenseContext,
@@ -11025,6 +11054,8 @@ function endReplay(){
     if(live.state==="over"&&!live.winHidden)$("win").hidden=false;}
   $("replayui").hidden=true;
   AudioSys.setReplay(false);
+  if(camera.fov!==(G.baseFov||44)){camera.fov=G.baseFov||44;
+    camera.updateProjectionMatrix();}
   if(!G.pres||G.pres.t>=G.pres.dur){G.pres=null;document.body.classList.remove("cine");clearGrade();}
   if(onDone)onDone();
 }
@@ -11034,21 +11065,45 @@ function stepReplay(dt){
   let f=frames[frames.length-1];
   for(let i=0;i<frames.length;i++){if(frames[i].t>=REPLAY.t){f=frames[i];break;}}
   applySnap(f);
-  players.forEach(q=>animatePlayer(q,dt));
-  /* angle cuts by tier: regular 3 broadcast angles, Lv1 low-hero
-     added, Lv2 rim close + crowd, winner full rotation */
+  /* limbs animate at clip speed too, so the slo-mo reads in the
+     body, not just in court position */
+  players.forEach(q=>animatePlayer(q,dt*Math.min(1,REPLAY.speed||1)));
   const elapsed=(REPLAY.t-frames[0].t)/REPLAY.speed;
-  const cutEvery=[1.45,1.05,.78,.62][REPLAY.tier||0];
-  const angleSet=REPLAY.tier>=3?[0,1,2,3,4]:REPLAY.tier===2?[0,1,2,3]:
-    REPLAY.tier===1?[0,1,2]:[0,1,3];
-  const cut=angleSet[Math.floor(elapsed/cutEvery)%angleSet.length];
-  const bx=f.ball.x,bz=f.ball.z,dir=bx>=0?1:-1;
-  if(cut===0)camera.position.set(clamp(bx*.7,-8,8),7.5,17.5);
-  else if(cut===1)camera.position.set(bx-4.5,2.1,bz+7.5);
-  else if(cut===2)camera.position.set(bx-dir*3.4,3.6,bz+4.4);
-  else if(cut===3)camera.position.set(bx+(bx>0?-9:9),4.6,bz*.4);
-  else camera.position.set(bx+dir*8.5,7.8,-12.5);
-  camera.lookAt(bx,1.5,bz);
+  const bx=f.ball.x,bz=f.ball.z;
+  const sp=(REPLAY.tier>=2&&REPLAY.shooterIdx!=null)?
+    f.players[REPLAY.shooterIdx]:null;
+  if(sp){
+    /* Game-winner clip: close-up of the shooter on every cut,
+       slow push-in within each cut, punched-in FOV. Look target
+       stays weighted to the shooter so the ball/rim read at the
+       edge of frame instead of pulling the shot wide. */
+    const sdir=attackDir(players[REPLAY.shooterIdx].team);
+    const aspect=innerWidth/Math.max(1,innerHeight);
+    const ds=aspect<.8?.78:aspect<1.25?.9:1;
+    const cutEvery=REPLAY.tier===3?1.15:1.3;
+    const push=(1-.16*((elapsed/cutEvery)%1))*ds;
+    const cut=Math.floor(elapsed/cutEvery)%(REPLAY.tier===3?5:4);
+    if(cut===0)camera.position.set(sp.x+sdir*3.6*push,1.75,sp.z+4.1*push);
+    else if(cut===1)camera.position.set(sp.x-sdir*.8*push,2.15,sp.z+5.4*push);
+    else if(cut===2)camera.position.set(sp.x-sdir*3.5*push,1.35,sp.z+3.7*push);
+    else if(cut===3)camera.position.set(clamp(sp.x+sdir*4.6*push,-13.5,13.5),2.7,sp.z-4.2*push);
+    else camera.position.set(clamp(sp.x+sdir*5*push,-13.5,13.5),1.9,sp.z*.45);
+    camera.lookAt(sp.x*.72+bx*.28,1.45+(sp.y||0)*.45,sp.z*.78+bz*.22);
+    const wantFov=Math.max(34,(G.baseFov||44)-7*Math.min(1,elapsed/.8));
+    if(Math.abs(camera.fov-wantFov)>.05){camera.fov=wantFov;
+      camera.updateProjectionMatrix();}
+  }else{
+    /* angle cuts by tier: regular 3 broadcast angles, Lv1 low-hero added */
+    const cutEvery=[1.45,1.05,.78,.62][REPLAY.tier||0];
+    const angleSet=REPLAY.tier===1?[0,1,2]:[0,1,3];
+    const cut=angleSet[Math.floor(elapsed/cutEvery)%angleSet.length];
+    const dir=bx>=0?1:-1;
+    if(cut===0)camera.position.set(clamp(bx*.7,-8,8),7.5,17.5);
+    else if(cut===1)camera.position.set(bx-4.5,2.1,bz+7.5);
+    else if(cut===2)camera.position.set(bx-dir*3.4,3.6,bz+4.4);
+    else camera.position.set(bx+(bx>0?-9:9),4.6,bz*.4);
+    camera.lookAt(bx,1.5,bz);
+  }
   /* winner clip: sparks again as the make lands in the replay */
   if(REPLAY.tier>=2&&!REPLAY.sparked&&REPLAY.t>=REPLAY.eventT-.05){
     REPLAY.sparked=true;
@@ -11062,7 +11117,7 @@ function takeReplayOffer(){
   const o=REPLAY.offer;if(!o)return false;
   if(G.state!=="dead"&&G.state!=="over")return false; /* dead ball only */
   REPLAY.offer=null;$("replayui").hidden=true;
-  return startReplay(o.label,o.eventT,null,{clipStart:o.clipStart,tier:o.tier||0});
+  return startReplay(o.label,o.eventT,null,{clipStart:o.clipStart,tier:o.tier||0,shooter:o.shooter});
 }
 $("replaybtn").onclick=()=>{
   AudioSys.init();
@@ -11071,7 +11126,7 @@ $("pausereplaybtn").onclick=()=>{
   AudioSys.init();
   const c=REPLAY.last;
   if(G.state==="pause"&&c&&replayAvailable(c))
-    startReplay(c.label,c.eventT,null,{clipStart:c.clipStart,tier:c.tier||0});};
+    startReplay(c.label,c.eventT,null,{clipStart:c.clipStart,tier:c.tier||0,shooter:c.shooter});};
 /* ANY input skips a replay: tap/click anywhere, any key, any pad
    button. The skip input is eaten (buffer/held/keys cleared +
    guard window) so it never leaks into loser-ball live play. */
@@ -11485,7 +11540,7 @@ function step(dt){
     /* Dead ball only. If loser-ball/live play already started, the
        replay is skipped outright — flow always wins. */
     if((G.state==="dead"||G.state==="over")&&
-       startReplay(rp.label,rp.eventT,null,{auto:true,clipStart:rp.clipStart,tier:rp.tier||0})){
+       startReplay(rp.label,rp.eventT,null,{auto:true,clipStart:rp.clipStart,tier:rp.tier||0,shooter:rp.shooter})){
       input.pressed={};input.released={};return;}}
   if(REPLAY.offer){
     if(G.state==="play"||G.time>REPLAY.offer.until){
