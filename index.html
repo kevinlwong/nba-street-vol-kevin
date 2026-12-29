@@ -369,6 +369,27 @@
   .plate.handler{border-color:#ffd23f;outline:2px solid rgba(255,210,63,.5);outline-offset:1px}
   #creator,#courtmenu{z-index:14}
   #replayui[hidden]{display:none!important}
+  /* Replay UI lives bottom-right only, stacked, so it never covers the
+     bottom-center move/combo text or prompt. While it is up, the
+     bottom-right controls hint + touch buttons yield the corner and
+     the center text is width-capped clear of it. */
+  #replayui{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:15;display:flex;flex-direction:column;gap:8px;align-items:flex-end;
+    max-width:min(320px,44vw);pointer-events:none}
+  #replaylabel{background:rgba(23,19,14,.88);color:#f2c14e;font-weight:900;
+    letter-spacing:.1em;font-size:12.5px;line-height:1.35;text-align:right;
+    padding:8px 11px;border:2px solid #f3e9d2}
+  #replaybtn{pointer-events:auto;min-height:48px;padding:9px 20px;background:#e8762e;
+    color:#faf3df;border:3px solid #17130e;font-weight:900;letter-spacing:.08em;
+    box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+  body:has(#replayui:not([hidden])) #ctlhud,
+  body:has(#replayui:not([hidden])) #touchbtns{display:none!important}
+  body:has(#replayui:not([hidden])) #combotext,
+  body:has(#replayui:not([hidden])) #prompt{
+    left:calc((100vw - min(320px,44vw) - 24px)/2);
+    max-width:calc(100vw - min(320px,44vw) - 40px);
+    white-space:normal;text-align:center}
   .kitprev{height:86px;position:relative;overflow:hidden;border-bottom:3px solid rgba(23,19,14,.35)}
   .kitprev .wm{position:absolute;top:9px;left:0;right:0;text-align:center;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.22em;font-size:13px}
   .kitprev .num{position:absolute;top:28px;left:0;right:0;text-align:center;font-family:Anton,sans-serif;font-size:34px;line-height:1}
@@ -851,17 +872,18 @@
   #teamselect .ts-body{grid-template-columns:minmax(0,1fr) 148px;gap:8px}
   /* head-and-shoulders portraits (bust snapshot), never full body */
   #teamselect .tslot-main .face,#teamselect .tcard .face{overflow:hidden;
-    background:linear-gradient(180deg,#24365e,#101c3a)}
-  #teamselect .tslot-main .face img,#teamselect .tcard .face img{
-    width:100%;height:auto;display:block;aspect-ratio:260/230;object-fit:cover;object-position:50% 12%}
+    background:linear-gradient(180deg,#24365e,#101c3a);aspect-ratio:260/230}
+  #teamselect .tslot-main .face img,#teamselect .tcard .face img,
+  #teamselect .tslot-main .face svg,#teamselect .tcard .face svg{
+    width:100%;height:100%;display:block;object-fit:cover;object-position:50% 50%}
   #teamselect .tslot-main .who b{font-size:13.5px;line-height:1.1}
   #teamselect .tslot .tierbtn,#teamselect .tslot .youbadge{min-height:34px}
   #teamselect .ts-stats{padding:6px 8px}
   #teamselect .ts-choose{flex:0 0 auto;font-size:18px;margin:7px 2px 0}
   #teamselect .ts-tabs{flex:0 0 auto;margin:6px 0}
   #teamselect .ts-tabs .opt{min-height:40px}
-  #teamselect .ts-cards{flex:1 1 auto;min-height:118px;overflow-y:auto;
-    align-content:start;padding:7px 5px;gap:8px;
+  #teamselect .ts-cards{flex:1 1 auto;min-height:150px;overflow-y:auto;
+    align-content:start;grid-auto-rows:max-content;padding:7px 5px;gap:8px;
     grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
     scrollbar-width:thin;scrollbar-color:#e8762e #0a1122}
   #teamselect .ts-cards::-webkit-scrollbar{width:10px}
@@ -1663,9 +1685,9 @@
   </div>
 </div>
 
-<div id="replayui" hidden style="position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:15;display:flex;gap:10px;align-items:center">
-  <span id="replaylabel" style="background:rgba(23,19,14,.88);color:#f2c14e;font-weight:900;letter-spacing:.14em;padding:9px 14px;border:2px solid #f3e9d2">REPLAY</span>
-  <button id="replaybtn" style="min-height:48px;padding:9px 20px;background:#e8762e;color:#faf3df;border:3px solid #17130e;font-weight:900;letter-spacing:.08em;box-shadow:4px 4px 0 rgba(0,0,0,.5)">SKIP ▸</button>
+<div id="replayui" hidden>
+  <span id="replaylabel">REPLAY</span>
+  <button id="replaybtn">SKIP ▸</button>
 </div>
 <div id="nameplates"></div>
 <div id="err"></div>
@@ -4341,7 +4363,6 @@ function modelShot(def){
       _shotRenderer.toneMappingExposure=1.3;
       _shotScene=new THREE.Scene();
       _shotCam=new THREE.PerspectiveCamera(31,260/230,.1,40);
-      _shotCam.position.set(.34,1.68,1.52);_shotCam.lookAt(0,1.46,0);
       _shotScene.add(new THREE.HemisphereLight(0xffe0b8,0x1a2a44,1.3));
       const k=new THREE.DirectionalLight(0xffd9a8,2.4);
       k.position.set(2.4,3.6,3.2);_shotScene.add(k);
@@ -4352,14 +4373,19 @@ function modelShot(def){
     scene.remove(parts.root);_shotScene.add(parts.root);
     if(parts.blob)parts.blob.visible=false;
     const s=parts.s;
-    parts.hips.position.y=.87*s;parts.hips.rotation.x=.06;
-    parts.root.rotation.y=-.14;
-    parts.headG.rotation.y=.1;
+    /* Frame by the player's own scale so tall heads never crop:
+       straight-on front view, head + shoulders centered, chest at
+       the bottom edge. Head top ~1.95s, frame center 1.56s. */
+    _shotCam.position.set(0,1.62*s,1.78*s);
+    _shotCam.lookAt(0,1.54*s,0);
+    parts.hips.position.y=.92*s;parts.hips.rotation.x=0;
+    parts.root.rotation.y=0;
+    parts.headG.rotation.y=0;parts.headG.rotation.x=0;
     parts.legL.hip.rotation.set(.1,0,-.16);parts.legL.knee.rotation.x=.24;
     parts.legR.hip.rotation.set(-.06,0,.16);parts.legR.knee.rotation.x=.24;
     /* shoulders squared to camera, arms relaxed at the sides of frame */
-    parts.armL.sh.rotation.set(-.12,0,-.34);parts.armL.el.rotation.x=-.38;
-    parts.armR.sh.rotation.set(-.16,0,.30);parts.armR.el.rotation.x=-.3;
+    parts.armL.sh.rotation.set(-.06,0,-.30);parts.armL.el.rotation.x=-.3;
+    parts.armR.sh.rotation.set(-.06,0,.30);parts.armR.el.rotation.x=-.3;
     _shotRenderer.render(_shotScene,_shotCam);
     const url=_shotRenderer.domElement.toDataURL("image/png");
     _shotScene.remove(parts.root);
@@ -7004,10 +7030,22 @@ function selectFinish(p,opts){
   const F=(name,kind,style,extra)=>Object.assign({name,kind,style,spin:0,curve:0,side},extra||{});
   if(opts.gb===2)return F("LEVEL 2 "+archOf(p).sigGB,"dunk",620,{spin:1,arm:archOf(p).sigArm});
   if(opts.gb===1)return F(archOf(p).sigGB,"dunk",520,{arm:archOf(p).sigArm,curve:side*.8});
-  if(tier>=2&&p.def.r.dunks>=70&&d<3.4)
+  /* Signature dunk is flavor, not every finish: ~1 in 3, else the
+     wider pool below decides (was cradle/tomahawk nearly every time). */
+  if(tier>=2&&p.def.r.dunks>=70&&d<3.4&&Math.random()<.34)
     return F(archOf(p).sigDunk,vert.canDunk&&p.def.r.dunks>=72?"dunk":"layup",470,
       {arm:archOf(p).sigArm,curve:side*.7,spin:archOf(p).id==="twoway"?1:0});
-  if(opts.alley)return vert.canDunk?F("ALLEY-OOP","dunk",420,{arm:"tomahawk"})
+  const pickDunk=pool=>{let c=pool[Math.floor(Math.random()*pool.length)];
+    if(c.arm===p.lastDunkArm&&pool.length>1)
+      c=pool[(pool.indexOf(c)+1)%pool.length];   /* never same dunk twice */
+    p.lastDunkArm=c.arm;
+    return F(c.name,"dunk",c.style||4000,
+      {arm:c.arm,curve:(c.curve||0)*side,spin:c.spin||0});};
+  if(opts.alley)return vert.canDunk?pickDunk([
+      {name:"ALLEY-OOP",arm:"tomahawk",style:420},
+      {name:"ALLEY-OOP",arm:"twohand",style:420},
+      {name:"ALLEY-OOP",arm:"statue",style:420},
+      {name:"ALLEY-OOP",arm:"cuff",style:420}])
     :F("ALLEY LAYUP","layup",300,{arm:"finger"}); /* small guards finish the lob under the rim */
   /* floater family: small/high-handles, contested, a step out */
   if(d>2.15&&d<3.6&&(small||p.def.r.handles>86)&&contest>.3&&tier<2)
@@ -7017,9 +7055,14 @@ function selectFinish(p,opts){
   if((p.pos.x-rim.x)*attackDir(p.team)>.25||(Math.abs(lat)>.4&&tier>=1&&d<2.2))
     return F(tier>=2&&vert.canDunk?"REVERSE DUNK":"REVERSE LAYUP",
       tier>=2&&vert.canDunk?"dunk":"layup",340,{arm:"reverse",curve:-side*.7});
-  if(tier>=3&&vert.fancy)
-    return F(contest>.35?"POSTER DUNK":"360 DUNK","dunk",6000,
-      {spin:contest>.35?0:1,arm:"tomahawk"});
+  if(tier>=3&&vert.fancy){
+    if(contest>.35)return F("POSTER DUNK","dunk",6000,{arm:"tomahawk"});
+    return pickDunk([
+      {name:"360 DUNK",arm:"tomahawk",style:6000,spin:1},
+      {name:"BETWEEN-THE-LEGS",arm:"betweenlegs",style:6000},
+      {name:"BEHIND-THE-BACK DUNK",arm:"behindback",style:6000},
+      {name:"360 WINDMILL",arm:"windmill",style:6000,spin:1},
+      {name:"ROCK THE BABY",arm:"rockbaby",style:6000}]);}
   if(d<2.6&&Math.abs(p.pos.z)>2.1&&vert.canDunk)
     return F("UNDER-RIM DUNK","dunk",3500,{arm:"underrim",curve:-side*.9});
   if(tier>=2&&vert.fancy&&speed>3.4&&p.def.r.handles>80&&contest<.4&&d>1.8)
@@ -7027,19 +7070,43 @@ function selectFinish(p,opts){
   if(tier>=1&&Math.abs(lat)>.6&&d>1.7&&p.def.r.handles>74)
     return F("SIDE-STEP LAYUP","layup",1250,{arm:"sidestep",curve:(lat>0?1:-1)*1.3});
   if(tier===2&&vert.canDunk){
-    if(p.def.r.handles>84)return F("CRADLE DUNK","dunk",4000,{arm:"cradle",curve:side*.9});
-    if(big)return F("DOUBLE-CLUTCH DUNK","dunk",4000,{arm:"clutch"});
-    return F("WINDMILL","dunk",4250,{arm:"windmill"});}
+    if(p.def.r.handles>84)return pickDunk([
+      {name:"CRADLE DUNK",arm:"cradle",curve:.9},
+      {name:"ROCK THE BABY",arm:"rockbaby"},
+      {name:"BEHIND-THE-BACK DUNK",arm:"behindback"},
+      {name:"WINDMILL",arm:"windmill",style:4250},
+      {name:"CUFF DUNK",arm:"cuff"}]);
+    if(big)return pickDunk([
+      {name:"DOUBLE-CLUTCH DUNK",arm:"clutch"},
+      {name:"TWO-HAND POWER",arm:"twohand"},
+      {name:"STATUE OF LIBERTY",arm:"statue"},
+      {name:"DOUBLE-PUMP DUNK",arm:"doublepump"}]);
+    return pickDunk([
+      {name:"WINDMILL",arm:"windmill",style:4250},
+      {name:"STATUE OF LIBERTY",arm:"statue"},
+      {name:"CUFF DUNK",arm:"cuff"},
+      {name:"ROCK THE BABY",arm:"rockbaby"},
+      {name:"CRADLE DUNK",arm:"cradle",curve:.9}]);}
   if(tier===1&&vert.canDunk&&speed>2.4)
-    return F(big?"TWO-HAND POWER":"ONE-HAND TOMAHAWK","dunk",2500,{arm:big?"twohand":"tomahawk"});
+    return pickDunk(big?[
+      {name:"TWO-HAND POWER",arm:"twohand",style:2500},
+      {name:"STATUE OF LIBERTY",arm:"statue",style:2500},
+      {name:"DOUBLE-PUMP DUNK",arm:"doublepump",style:2500}]:[
+      {name:"ONE-HAND TOMAHAWK",arm:"tomahawk",style:2500},
+      {name:"STATUE OF LIBERTY",arm:"statue",style:2500},
+      {name:"CUFF DUNK",arm:"cuff",style:2500},
+      {name:"TWO-HAND POWER",arm:"twohand",style:2500}]);
   if(contest>.5&&big&&d<2.1)return F("UP-AND-UNDER","layup",1250,{arm:"under",curve:side*.6});
   if(d<1.55&&speed<2.2)return F(big?"BANK LAYUP":"FINGER ROLL","layup",750,{arm:big?"bank":"finger"});
   if(small&&d<2.0&&speed<3)return F("FINGER ROLL","layup",850,{arm:"finger"});
   if(small)return F("SCOOP LAYUP","layup",850,{arm:"scoop"});
   if(Math.abs(p.pos.z)>1.6)return F("HIGH-GLASS FINISH","layup",900,{arm:"bank"});
   const runwayDunk=(vert.easy&&speed>3)||(vert.canDunk&&speed>3.6&&contest<.35);
-  return F(runwayDunk?"TOMAHAWK":"BASIC LAYUP",
-    runwayDunk?"dunk":"layup",runwayDunk?2000:700,{arm:"tomahawk"});
+  if(runwayDunk)return pickDunk([
+    {name:"TOMAHAWK",arm:"tomahawk",style:2000},
+    {name:"STATUE OF LIBERTY",arm:"statue",style:2000},
+    {name:"TWO-HAND POWER",arm:"twohand",style:2000}]);
+  return F("BASIC LAYUP","layup",700,{arm:"tomahawk"});
 }
 function startDunk(p,isGB,lvl,opts){
   opts=opts||{};
@@ -9069,6 +9136,20 @@ function animatePlayer(p,dt){
     else if(arm==="underrim"){aR={x:-2.6,z:.85,e:-.3};aL={x:-.5,z:.9,e:-.7};}
     else if(arm==="sidestep"){aR={x:-2.1,z:-.95,e:-.4};aL={x:-.3,z:.95,e:-.8};}
     else if(arm==="finger"){aR={x:-2.35,z:-.1,e:-.15};aL={x:.5,z:.8,e:-.6};}
+    else if(arm==="statue"){aR={x:-3.18,z:-.05,e:-.02};aL={x:.9,z:1.0,e:-.3};}
+    else if(arm==="cuff"){aR={x:-2.85,z:-.55,e:-1.35};aL={x:.6,z:.9,e:-.5};
+      if(dt2>.8)aR={x:-3.12,z:-.2,e:-.05};}
+    else if(arm==="rockbaby"){const rock=Math.sin(dt2*Math.PI*2);
+      aR={x:-2.1+rock*.35,z:-.85,e:-1.25};aL={x:-1.7-rock*.35,z:.75,e:-1.25};}
+    else if(arm==="behindback"){const sw=Math.sin(Math.min(1,dt2*1.5)*Math.PI);
+      aR={x:-2.6+sw*2.2,z:-.4,e:-.5-sw*.6};aL={x:.7,z:.9,e:-.4};
+      if(dt2>.78)aR={x:-3.15,z:-.2,e:-.05};}
+    else if(arm==="betweenlegs"){const dip=Math.sin(Math.min(1,dt2*1.4)*Math.PI);
+      aR={x:-2.7+dip*2.5,z:-.15,e:-.3};aL={x:.8,z:1.0,e:-.4};
+      if(dt2>.78)aR={x:-3.15,z:-.2,e:-.05};
+      lHip=-.9;lKnee=.5;rHip=.9;rKnee=.5;lHipZ=.5;rHipZ=-.5;}
+    else if(arm==="doublepump"){const dip=Math.abs(Math.sin(dt2*Math.PI*2));
+      aR={x:-3.0+dip*1.3,z:-.3,e:-.2-dip*.8};aL={x:-2.9+dip*1.3,z:.3,e:-.2-dip*.8};}
     else{aR={x:-3.0,z:-.25,e:-.15};aL={x:.7,z:.9,e:-.4};}        /* tomahawk */
     if(p.finish.name==="ALLEY-OOP"&&dt2>.35&&dt2<.9)aR={x:-3.18,z:-.1,e:0};
     if(dt2>.86&&p.finish.kind==="dunk"){aR={x:-3.12,z:-.2,e:-.02};
@@ -9382,6 +9463,12 @@ function updateBall(dt){
     else if(arm==="floater"){by=p.y+1.9+Math.sin(t*Math.PI)*1.15;
       bx=lerp(p.dunkFrom.x,rim.x,t);bz=lerp(p.dunkFrom.z,rim.z,t);}
     else if(arm==="scoop"||arm==="under"){by=p.y+1.15+t*1.5;}
+    else if(arm==="behindback"){const sw=Math.sin(Math.min(1,t*1.5)*Math.PI);
+      bx-=fx*sw*.55;bz-=fz*sw*.55;by-=sw*.8;}
+    else if(arm==="betweenlegs"){by-=Math.sin(Math.min(1,t*1.4)*Math.PI)*1.15;}
+    else if(arm==="rockbaby"){bx+=fz*Math.sin(t*Math.PI*2)*.4;
+      bz-=fx*Math.sin(t*Math.PI*2)*.4;by-=Math.sin(t*Math.PI)*.35;}
+    else if(arm==="doublepump"){by-=Math.abs(Math.sin(t*Math.PI*2))*.6;}
     ball.pos.set(bx,by,bz);
     if(p.finish&&p.finish.name==="ALLEY-OOP"&&t>.4&&t<.86)
       ball.pos.y=Math.max(ball.pos.y,rim.y+.48);   /* hand over the rim */
@@ -10309,7 +10396,7 @@ const MOVES=[
  ["Fadeaway","K then pull stick away from basket","Close defense; +style over contest","LIVE"],
  ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
  ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest","LIVE"],
- ["Tomahawk / Two-hand / Windmill / 360 / Cradle / Double-clutch / Poster","Turbo combos (Shift, F, both) + K driving","Dunks rating + speed + contest","LIVE"],
+ ["Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster — pool widens with turbo tier, signature dunk mixes in","Turbo combos (Shift, F, both) + K driving","Dunks rating + speed + contest","LIVE"],
  ["Alley-oop","Turbo flashy pass to cutter at rim","Receiver moving at rim","LIVE"],
  ["Alter dunk to layup","Press K again mid-dunk","During dunk flight","LIVE"],
  ["Call pick","Space · TOP (X) · PICK","Teammate sprints to the defender's shoulder and sets a solid screen (running into him plants the defender), then chooses by his profile/spacing: pick & roll, pick & pop/catch, pick → baseline, pick & lob, pick & slip, or pick & seal. His nameplate shows the plan. Teammates also call their own pick sometimes when you're pressured. Top button is Pick/Dive only — it never blocks or steals","LIVE"],
@@ -10900,7 +10987,8 @@ function startReplay(label,eventT,onDone,opts){
   $("replaylabel").textContent="◉ REPLAY — "+label+" · ANY BUTTON SKIPS";
   $("replaybtn").textContent="SKIP ▸";
   AudioSys.setReplay(true);
-  banner("REPLAY","#22d3ee");
+  /* No center REPLAY banner: the bottom-right label already says it,
+     and the big text covered the play / move text. */
   return true;
 }
 function applySnap(f){
