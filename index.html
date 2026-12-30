@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Barlow+Semi+Condensed:wght@500;700;900&family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Rubik+Spray+Paint&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Barlow+Semi+Condensed:wght@500;700;900&family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Rubik+Spray+Paint&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;700;900&family=Oswald:wght@500;600;700&family=Permanent+Marker&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;700;900&family=Oswald:wght@500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet"></noscript>
 <title>Streetball MVP</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -485,7 +485,7 @@
   .kicker{color:var(--teal);font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.32em;font-size:12px;
     display:flex;align-items:center;gap:12px}
   .kicker:after{content:"";flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 20px)}
-  h1{font-family:"Alfa Slab One",Anton,serif;color:var(--ink);letter-spacing:.01em;
+  h1{font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;color:var(--ink);letter-spacing:.01em;
     text-shadow:3px 3px 0 var(--gold),6px 6px 0 rgba(232,118,46,.85)}
   h1 .alt{color:var(--brick);text-shadow:3px 3px 0 var(--gold),6px 6px 0 rgba(20,102,110,.8)}
   .sub{color:#3d3428}.sub b{color:var(--brick)}
@@ -603,7 +603,7 @@
   .intro-face{width:54px;height:54px;flex:0 0 auto;overflow:hidden;
     border:2.5px solid #0a0f1e;background:#0a0f1e}
   .intro-face svg{width:100%;height:100%;display:block}
-  .fp-bignum{position:absolute;right:-8px;top:-26px;font-family:"Alfa Slab One",Anton,serif;
+  .fp-bignum{position:absolute;right:-8px;top:-26px;font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;
     font-size:150px;line-height:1;color:rgba(243,233,210,.16);pointer-events:none}
   #fp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
   .fp-bignum{z-index:0}.fp-ovr,.fp-nav{z-index:3}
@@ -1838,7 +1838,8 @@
     body.stage-rotated .unibox{bottom:190px}
   }
 </style>
-<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script></head>
+<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script>
+</head>
 <body>
 <div id="stage">
 <button id="backarrow" aria-label="Back" hidden>←</button>
@@ -1871,8 +1872,9 @@
   </div>
   <div id="topmid">
     <div id="feed"></div>
-    <div id="sb-mid"><span id="sb-clock">24</span><span id="sb-target">FIRST TO 21 · WIN BY 2</span></div>
+    <div id="sb-mid"></div>
   </div>
+  <div id="sb-clock" aria-hidden="true">24</div>
   <div id="padstatus">⌨️ <b>Click the game</b> to enable keyboard</div>
   <div id="controlled">JETT</div>
   <div id="topbtns">
@@ -2058,7 +2060,7 @@
 <div class="overlay" id="teamselect" hidden>
   <div class="panel">
     <div class="ts-head">
-      <h1 class="ts-title">Choose <span class="alt">Players</span></h1>
+      <h1 class="ts-title">CHOOSE <span class="alt">PLAYERS</span></h1>
       <span class="ts-playto" id="ts-playto"></span>
     </div>
     <div class="ts-teams">
@@ -2433,11 +2435,11 @@
     text-align:center;transform:rotate(-2.5deg);z-index:3;pointer-events:none}
   .ls-nba{display:block;font-family:Anton,sans-serif;font-size:clamp(20px,calc(4.5 * var(--vw)),34px);
     letter-spacing:.55em;color:#fff;text-shadow:3px 3px 0 #123a7a,-1px -1px 0 #123a7a}
-  .ls-street{display:block;font-family:"Alfa Slab One",Anton,serif;line-height:.9;
+  .ls-street{display:block;font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;line-height:.9;
     font-size:clamp(58px,calc(13.5 * var(--vw)),132px);color:#fff;letter-spacing:.01em;
     text-shadow:4px 4px 0 #1d5fc4,8px 8px 0 #123a7a,12px 12px 0 rgba(10,20,40,.45)}
   .ls-vol{display:inline-block;margin-top:2px;background:#ffd23f;color:#17130e;
-    font-family:"Alfa Slab One",Anton,serif;font-size:clamp(26px,calc(6 * var(--vw)),52px);
+    font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;font-size:clamp(26px,calc(6 * var(--vw)),52px);
     padding:0 18px 4px;transform:rotate(2deg) skewX(-8deg);
     border:4px solid #17130e;box-shadow:6px 6px 0 #a83226}
   .ls-vol b{color:#a83226}
@@ -3362,7 +3364,7 @@
      never a serif). */
   #loadscreen .ls-nba{font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;
     letter-spacing:.34em;transform:rotate(-1deg)}
-  #loadscreen .ls-street{font-family:"Rubik Spray Paint","Permanent Marker",Anton,"Arial Black",sans-serif;
+  #loadscreen .ls-street{font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;
     font-weight:900;font-style:italic;letter-spacing:.005em;color:#fff;
     -webkit-text-stroke:2px #0d2a5c;
     text-shadow:4px 4px 0 #1d5fc4,8px 8px 0 #0d2a5c,12px 12px 0 rgba(6,10,22,.5)}
@@ -3375,7 +3377,7 @@
   #loadscreen .ls-street i:nth-child(6){transform:rotate(4deg) translateY(-.05em) scale(1.06)}
   #loadscreen .ls-vol{font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;
     font-style:italic;letter-spacing:.01em}
-  #menu h1{font-family:"Rubik Spray Paint","Permanent Marker",Anton,"Arial Black",sans-serif;
+  #menu h1{font-family:"Permanent Marker",Anton,"Arial Black",sans-serif;
     font-weight:900;font-style:italic;-webkit-text-stroke:1.5px #0d2a5c;
     text-shadow:3px 3px 0 #1d5fc4,6px 6px 0 rgba(6,10,22,.7)}
 
@@ -3572,6 +3574,217 @@
     #teamselect #teamstart{flex:1 1 auto}
   }
 
+  /* ================================================================
+     Choose Players PC fix pass (authoritative; last wins)
+     Plain name + height/weight only (Vol.2: no nickname, no
+     signature moves), stats column can never overlap the bust
+     grid, REBOUNDS fits its label, each half scrolls on its own
+     (mouse wheel on PC), busts are never cropped, Rotate never
+     shows on a mouse PC.
+     ================================================================ */
+  body.desktop #rotatebtn,body.desktop #rotatehint{display:none!important}
+  @media(hover:hover) and (pointer:fine){
+    body:not(.phone) #rotatebtn,body:not(.phone) #rotatehint{
+      display:none!important}}
+  #teamselect .ts-teams{min-height:0}
+  #teamselect .ts-team{min-height:0;min-width:0}
+  #teamselect .ts-info{display:block;flex:0 0 auto;min-height:56px;
+    padding:4px 2px 2px;overflow:visible;pointer-events:none;
+    text-align:left}
+  #teamselect .ts-team.home .ts-info{text-align:left}
+  #teamselect .ts-info b{display:block;
+    font-size:clamp(20px,calc(2 * var(--vw)),27px);line-height:1.08;
+    white-space:normal;overflow:visible;text-overflow:clip}
+  #teamselect .ts-info span{display:block;font-size:13px;margin-top:2px;
+    white-space:normal;overflow:visible;text-overflow:clip}
+  #teamselect .ts-body{flex:1 1 auto;min-height:0;min-width:0;
+    display:grid;gap:10px;overflow:hidden}
+  #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(0,1fr) 176px}
+  #teamselect .ts-team.home .ts-body{
+    grid-template-columns:176px minmax(0,1fr)}
+  #teamselect .ts-slots{height:auto;min-height:0;min-width:0;
+    align-content:start;grid-auto-rows:auto;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    scrollbar-gutter:stable;padding:2px 6px 10px 2px}
+  #teamselect .ts-slots:focus-visible{outline:3px solid #fff;
+    outline-offset:-3px}
+  #teamselect .ts-bust{height:auto;min-height:0;aspect-ratio:4/3}
+  #teamselect .ts-bust img,#teamselect .ts-bust .modelshot-empty{
+    object-fit:contain;object-position:50% 50%}
+  #teamselect .ts-bust:hover img,
+  #teamselect .ts-bust:hover .modelshot-empty{
+    filter:brightness(1.06) saturate(1.05)}
+  #teamselect .ts-stats{pointer-events:none;min-width:0;overflow:hidden;
+    grid-template-rows:repeat(7,19px);align-self:start}
+  #teamselect .ts-stats .srow{overflow:visible;
+    grid-template-columns:66px minmax(0,1fr);column-gap:6px}
+  #teamselect .ts-stats .lab{font-size:10.5px;letter-spacing:.02em;
+    white-space:nowrap;overflow:visible}
+  #teamselect .ts-stats .segs{min-width:0}
+  #teamselect .ts-promptbar{position:relative;z-index:3;
+    background:rgba(6,13,36,.98)}
+  @container stage (max-width:900px){
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(0,1fr) 140px}
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:140px minmax(0,1fr)}
+    #teamselect .ts-stats .srow{grid-template-columns:58px minmax(0,1fr)}
+    #teamselect .ts-stats .lab{font-size:9.5px}}
+  @container stage (max-width:700px){
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(0,1fr) 104px}
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:104px minmax(0,1fr)}
+    #teamselect .ts-bust{aspect-ratio:1/1}
+    #teamselect .ts-info{min-height:50px}
+    #teamselect .ts-info b{font-size:16px}
+    #teamselect .ts-info span{font-size:11px}
+    #teamselect .ts-stats{grid-template-rows:repeat(7,16px)}
+    #teamselect .ts-stats .srow{grid-template-columns:50px minmax(0,1fr);
+      column-gap:4px}
+    #teamselect .ts-stats .lab{font-size:8.5px;letter-spacing:0}}
+  body.desktop #touch{display:none!important}
+  @media(hover:hover) and (pointer:fine){
+    body:not(.phone) #touch{display:none!important}}
+  #focushint{top:auto;
+    bottom:calc(134px + max(var(--safe-bottom),var(--host-bottom)))}
+
+
+  /* ================================================================
+     KEVIN'S LOCKED FONTS — DO NOT CHANGE (Dec 29, 2026)
+     Kevin picked these and said stop changing them:
+     - Menu / screen titles: Permanent Marker italic, white with
+       yellow second word and blue hard shadow — the CHOOSE
+       PLAYERS look from his screenshot.
+     - In-game callouts (PICK + POP, SHOVE): the same Permanent
+       Marker, orange with yellow sub-line.
+     No spray-paint, no slab serif, no new display faces. If a
+     title needs work, change size/spacing only, never the face.
+     ================================================================ */
+  :root{--font-locked:"Permanent Marker",Anton,"Arial Black",sans-serif}
+  .overlay h1,#menu h1,#teamselect .ts-title,.kicker,
+  #loadscreen .ls-nba,#loadscreen .ls-street,#loadscreen .ls-vol,
+  #banner,.feeditem,#callout,#combotext,#shotfb,
+  #teamselect .ts-choose,.ts-choose{
+    font-family:var(--font-locked)!important;font-style:italic}
+  .overlay h1,#menu h1,#teamselect .ts-title{
+    color:#fff;letter-spacing:.01em;
+    text-shadow:3px 3px 0 #1d5fc4,6px 6px 0 rgba(6,10,22,.7);
+    -webkit-text-stroke:0}
+  .overlay h1 .alt,#menu h1 .alt,#teamselect .ts-title .alt{
+    color:#f2c14e;text-shadow:3px 3px 0 #1d5fc4,6px 6px 0 rgba(6,10,22,.7)}
+  #loadscreen .ls-street{color:#fff;-webkit-text-stroke:0;
+    text-shadow:4px 4px 0 #1d5fc4,8px 8px 0 rgba(6,10,22,.55)}
+  /* in-game callouts: orange marker on a dark pill so they read
+     against any court (SHOVE was washing out) */
+  .feeditem{color:#f2762e;background:rgba(6,10,24,.62);
+    border:none;border-radius:10px;padding:3px 16px 5px;
+    display:inline-block;opacity:1;
+    text-shadow:2.5px 2.5px 0 #0a0f1e,4px 4px 0 rgba(0,0,0,.55)}
+  .feeditem small{color:#ffd23f;text-shadow:2px 2px 0 #0a0f1e}
+  #banner{color:#f2c14e;
+    text-shadow:4px 4px 0 #a83c14,8px 8px 0 rgba(0,0,0,.6)}
+
+  /* Shot clock: hidden until the last 10 seconds, then big red
+     in the middle of the screen. No rules text beside it. */
+  #sb-clock{display:none;position:fixed;left:50%;top:48%;
+    transform:translate(-50%,-50%);z-index:7;pointer-events:none;
+    font-family:Anton,"Arial Black",sans-serif;font-weight:400;
+    font-size:clamp(46px,calc(9 * var(--vh)),88px);line-height:1;
+    color:#ff2a2a;font-variant-numeric:tabular-nums;
+    text-shadow:3px 3px 0 #2b0505,6px 6px 0 rgba(0,0,0,.55)}
+  #sb-clock.show{display:block}
+  #sb-clock.low{animation:clockpulse .5s infinite alternate}
+  @keyframes clockpulse{from{transform:translate(-50%,-50%) scale(1)}
+    to{transform:translate(-50%,-50%) scale(1.12)}}
+  #sb-target{display:none!important}
+  #sb-mid{display:none}
+
+  /* ================================================================
+     Choose Players scrolling (authoritative; last wins)
+     Each half is its own scroll box: wheel, touch swipe, and
+     mouse drag all scroll it. The flex/grid chain uses basis 0
+     + min-height:0 so the halves can never grow past the panel
+     and swallow the overflow instead of scrolling it.
+     ================================================================ */
+  #teamselect .panel{min-height:0}
+  #teamselect .ts-teams{flex:1 1 0;min-height:0}
+  #teamselect .ts-team{min-height:0;min-width:0}
+  #teamselect .ts-body{flex:1 1 0;min-height:0;min-width:0}
+  #teamselect .ts-slots{
+    height:100%;max-height:100%;min-height:0;min-width:0;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    touch-action:pan-y!important;pointer-events:auto;
+    position:relative;z-index:2;align-self:stretch;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:auto;scrollbar-color:#e8762e #0a1122}
+  #teamselect .ts-slots::-webkit-scrollbar{width:11px}
+  #teamselect .ts-slots::-webkit-scrollbar-thumb{background:#e8762e;
+    border:2px solid #0a1122;border-radius:6px}
+  #teamselect .ts-slots::-webkit-scrollbar-track{background:#0a1122}
+  #teamselect .ts-bust{touch-action:pan-y!important;
+    -webkit-user-select:none;user-select:none}
+  #teamselect .ts-bust img{pointer-events:none;
+    -webkit-user-drag:none}
+
+  /* ================================================================
+     Rotated phone Choose Players (authoritative; last wins)
+     Kevin's screenshot: title cropped under the app bottom bar,
+     PLAY TO 21 pill still showing, second bust row cropped,
+     stat labels too small to read sideways, prompt bar eating
+     the logical height, COURT covered by the app tab bar.
+     The tab-bar reserve itself is in syncViewport(); this block
+     reclaims the logical height so both bust rows fit whole.
+     ================================================================ */
+  /* no rules pill on Choose Players — player knows */
+  #teamselect .ts-playto{display:none!important}
+  body.stage-rotated #teamselect{
+    padding-top:calc(46px + var(--safe-top));
+    padding-bottom:calc(6px + var(--phone-bottom,10px))}
+  body.stage-rotated #teamselect .panel{padding:4px 8px 6px}
+  body.stage-rotated #teamselect .ts-head{min-height:0;gap:8px}
+  body.stage-rotated #teamselect .ts-title{
+    font-size:23px;line-height:1;white-space:nowrap;
+    flex:0 1 auto;min-width:0}
+  body.stage-rotated #teamselect .ts-teams{gap:8px;margin-top:4px}
+  body.stage-rotated #teamselect .ts-team{padding:4px 6px 6px}
+  body.stage-rotated #teamselect .ts-team h2{
+    font-size:13px;padding:1px 0}
+  body.stage-rotated #teamselect .ts-info{
+    min-height:40px;padding:2px 1px 0}
+  body.stage-rotated #teamselect .ts-info b{font-size:17px}
+  body.stage-rotated #teamselect .ts-info span{
+    font-size:11px;margin-top:0}
+  /* stats get a fixed, wider column and bigger labels so they
+     read sideways; busts take what is left, never overlapped */
+  body.stage-rotated #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(0,1fr) 148px;gap:7px}
+  body.stage-rotated #teamselect .ts-team.home .ts-body{
+    grid-template-columns:148px minmax(0,1fr);gap:7px}
+  body.stage-rotated #teamselect .ts-stats{
+    grid-template-rows:repeat(7,18px);gap:1px;padding:1px 0}
+  body.stage-rotated #teamselect .ts-stats .srow{
+    grid-template-columns:64px minmax(0,1fr);column-gap:5px}
+  body.stage-rotated #teamselect .ts-stats .lab{
+    font-size:11px;font-weight:700;letter-spacing:.04em}
+  body.stage-rotated #teamselect .ts-stats .segs i{height:7px}
+  /* shorter bust tiles: both rows fit the body height whole
+     instead of the second row cropping against the footer */
+  body.stage-rotated #teamselect .ts-slots{
+    gap:6px;padding:2px 6px 6px 2px}
+  body.stage-rotated #teamselect .ts-bust{aspect-ratio:3/2}
+  body.stage-rotated #teamselect .ts-group{
+    font-size:11px;padding:4px 2px 0}
+  /* prompt text goes in rotated mode; the bar is buttons only */
+  body.stage-rotated #teamselect .ts-choose{display:none!important}
+  body.stage-rotated #teamselect .ts-promptbar{
+    gap:6px;padding-top:5px}
+  body.stage-rotated #teamselect .ts-promptbar button{
+    min-height:40px;padding:5px 12px;font-size:12.5px}
+  body.stage-rotated #teamselect #teamstart{
+    flex:0 0 min(200px,30%);font-size:16px}
+
 </style>
 
 
@@ -3638,8 +3851,20 @@ function syncViewport(){
   const p=physicalViewport();
   VIEW.physicalW=p.w;VIEW.physicalH=p.h;
   VIEW.rotated=forcedLandscape&&p.h>p.w;
-  VIEW.hostReserve=VIEW.rotated&&EMBEDDED&&
-    document.body.classList.contains("phone")?96:0;
+  /* Reserve the host app's bottom tab bar in rotated mode. The
+     app webview is top-level (not an iframe), so gating this on
+     EMBEDDED left the reserve at 0 and the tab bar covered the
+     logical right end of the stage: the end of the CHOOSE
+     PLAYERS title and the COURT button. Any rotated phone
+     reserves it; --bottom-padding wins when the host sets it. */
+  const bp=Math.max(
+    parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue("--bottom-padding"))||0,
+    parseFloat(getComputedStyle(document.body)
+      .getPropertyValue("--bottom-padding"))||0);
+  VIEW.hostReserve=VIEW.rotated&&
+    document.body.classList.contains("phone")?
+    Math.max(104,bp+16):0;
   VIEW.w=VIEW.rotated?p.h-VIEW.hostReserve:p.w;
   VIEW.h=VIEW.rotated?p.w:p.h;
   const b=document.body;
@@ -4163,8 +4388,8 @@ const THEMES=[
   muralSub:"ROOFTOP RUN",titleColor:"#f3e9d2",crowd:.55,fence:true,bleachers:false,
   board:0xdcecf5,rim:0xe4572e,ambient:"wind",sw:"linear-gradient(180deg,#f2994a,#a84a5e 55%,#3d4148)"},
  {id:"uptown",name:"Uptown Concrete",desc:"Daylight concrete, chain-link, brick wall, dome and trees behind the fence.",
-  skyTop:"#7aa8c9",skyMid:"#b8cdd8",skyLow:"#e8e2d4",fog:0xb8c4c9,sun:0xfff2d8,sunI:1.85,
-  hemiSky:0xd8e8f5,hemiGround:0x5e5a50,floor:"#8f9296",zoneA:"#31556e",zoneB:"#7a3a2e",
+  skyTop:"#7aa8c9",skyMid:"#b8cdd8",skyLow:"#e8e2d4",fog:0xb8c4c9,sun:0xfff2d8,sunI:1.5,
+  hemiSky:0xd8e8f5,hemiGround:0x5e5a50,floor:"#7e8286",zoneA:"#31556e",zoneB:"#7a3a2e",
   line:"#f7efdc",accent:"#c94a20",courtText:"UPTOWN",mural1:"#7a4a38",mural2:"#5e3828",
   splashA:"#31556e",splashB:"#7a3a2e",splashC:"#e8e2d4",muralTitle:"UPTOWN",
   muralSub:"CONCRETE RUN",titleColor:"#f7efdc",crowd:.75,fence:true,bleachers:false,
@@ -4177,8 +4402,8 @@ const THEMES=[
   muralSub:"EST. FOREVER",titleColor:"#f7efdc",crowd:.8,fence:false,bleachers:true,
   board:0xf3e9d2,rim:0xd84a20,ambient:"gym",sw:"linear-gradient(180deg,#8f6b45,#9a6b3f 60%,#5e4632)"},
  {id:"oakland",name:"Oakland Blacktop",desc:"Warm noon sun, cracked concrete, gritty chain-link on every side, brick and skyline behind the fence.",
-  skyTop:"#2f7fc4",skyMid:"#8fc3e4",skyLow:"#f2d8a0",fog:0xc4d4dc,sun:0xffe8c0,sunI:2.05,
-  hemiSky:0xd8ecfa,hemiGround:0x6e5a44,floor:"#7d7f7c",zoneA:"#2456a8",zoneB:"#b03a2a",
+  skyTop:"#2f7fc4",skyMid:"#8fc3e4",skyLow:"#f2d8a0",fog:0xc4d4dc,sun:0xffe8c0,sunI:1.55,
+  hemiSky:0xd8ecfa,hemiGround:0x6e5a44,floor:"#6f716e",zoneA:"#2456a8",zoneB:"#b03a2a",
   line:"#f3e9d2",accent:"#f2a03d",courtText:"BLACKTOP",mural1:"#5e5648",mural2:"#403a30",
   splashA:"#2e6b5e",splashB:"#c96a2e",splashC:"#f2c14e",muralTitle:"BLACKTOP",
   muralSub:"NOON RUN",titleColor:"#f3e9d2",crowd:.7,fence:true,bleachers:false,
@@ -4539,7 +4764,7 @@ renderer.setSize(VIEW.w,VIEW.h);
 renderer.shadowMap.enabled=!SOFTWARE_GL;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 renderer.domElement.tabIndex=0;$("game").appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x2a1a4e);
@@ -4555,8 +4780,9 @@ sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=16;s
 scene.add(sun);
 const rimLight=new THREE.DirectionalLight(0x9fd8ff,.72);
 rimLight.position.set(14,9,16);scene.add(rimLight); /* cool rim from camera side */
-[[-11,-7],[11,-7]].forEach(p=>{
-  const l=new THREE.PointLight(0xffe2b0,70,38,1.8);l.position.set(p[0],8.5,p[1]);scene.add(l);});
+const floodLights=[[-11,-7],[11,-7]].map(p=>{
+  const l=new THREE.PointLight(0xffe2b0,70,38,1.8);l.position.set(p[0],8.5,p[1]);scene.add(l);return l;});
+let hemiBase=.75; /* per-court ambient, set in applyCourt */
 
 function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;
   draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);
@@ -4723,12 +4949,7 @@ function drawMural(g,W,H,th){
   const grime=g.createLinearGradient(0,H-120,0,H);
   grime.addColorStop(0,"rgba(0,0,0,0)");grime.addColorStop(1,"rgba(0,0,0,.55)");
   g.fillStyle=grime;g.fillRect(0,H-120,W,120);
-  /* crowd shadows pressed against the fence line */
-  g.fillStyle="rgba(3,5,10,.88)";
-  for(let x=26;x<W;x+=46+((x*37)%23)){
-    const hh=44+((x*53)%30);
-    g.beginPath();g.arc(x,H-hh,13,0,7);g.fill();
-    g.fillRect(x-17,H-hh+8,34,hh);}
+  /* no painted crowd: a few real groups watch from outside */
 }
 const muralTex=canvasTex(1600,420,(g,W,H)=>drawMural(g,W,H,THEMES[0]));
 const mural=new THREE.Mesh(new THREE.BoxGeometry(38,9.5,.6),
@@ -4845,9 +5066,12 @@ for(let i=0;i<26;i++){const h=rand(7,24),w=rand(3.5,7);
     depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));
   glow.scale.set(5.2,5.2,1);glow.position.copy(head.position);scene.add(glow);});
 
-/* crowd behind far fence: tapered torsos, heads with hair, arms and
-   legs — people at a distance, not capsule icons */
-const CROWD=72;
+/* A few small groups (3-5) watching from outside the far fence —
+   not a full crowd. They stay put all game: frustumCulled is off
+   (the instanced bounds sit at the origin, so the whole crowd
+   used to vanish whenever the camera panned after a score). */
+const CROWD_GROUPS=[[-11,4],[-4,5],[3.5,3],[10.5,4]];
+const CROWD=CROWD_GROUPS.reduce((a,g)=>a+g[1],0);
 const crowdTorsoGeo=new THREE.LatheGeometry(
   [[.001,-.34],[.15,-.33],[.175,-.2],[.155,-.02],[.185,.16],[.21,.3],
    [.2,.4],[.13,.47],[.05,.5],[.001,.51]]
@@ -4871,8 +5095,12 @@ const crowdData=[];
  const pants=[0x2a2e3a,0x3a3226,0x22344e,0x4a3a2a,0x1d2126,0x5c4a3a];
  const skins=[0xf0c8a0,0x8a5a3b,0x5d3a22,0xc98a5a,0x3d2617,0xe8b48a];
  const hairs=[0x17110c,0x2a1a0e,0x0d0d0f,0x4a2e16,0x6e5a3a,0x22242e];
- for(let i=0;i<CROWD;i++){crowdData.push({x:rand(-14.5,14.5),z:rand(-10.6,-8.9),
-   ph:rand(0,7),s:rand(.88,1.08),w:rand(.85,1.22),arm:rand(.1,.3),
+ const spots=[];
+ CROWD_GROUPS.forEach(([gx,n])=>{for(let k=0;k<n;k++)
+   spots.push({x:gx+(k-(n-1)/2)*.58+rand(-.09,.09),
+     z:-10.15+rand(-.22,.22)+(k%2)*.3});});
+ for(let i=0;i<CROWD;i++){crowdData.push({x:spots[i].x,z:spots[i].z,
+   ph:rand(0,7),s:rand(.9,1.06),w:rand(.88,1.18),arm:rand(.1,.3),
    fr:rand(.78,1.28),lean:rand(-.07,.07),armPh:rand(0,7)});
   crowdBody.setColorAt(i,new THREE.Color(cols[i%cols.length]));
   crowdLegs.setColorAt(i,new THREE.Color(pants[i%pants.length]));
@@ -4880,7 +5108,7 @@ const crowdData=[];
   crowdArmR.setColorAt(i,new THREE.Color(cols[i%cols.length]));
   crowdHead.setColorAt(i,new THREE.Color(skins[i%skins.length]));
   crowdHair.setColorAt(i,new THREE.Color(hairs[i%hairs.length]));}}
-crowdParts.forEach(m=>scene.add(m));
+crowdParts.forEach(m=>{m.frustumCulled=false;scene.add(m);});
 const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=V3(1,1,1),_p=V3();
 const _e=new THREE.Euler();
 function updateCrowd(t,excite){
@@ -4939,17 +5167,21 @@ function applyCourt(id){
   scene.background.set(th.skyMid);scene.fog.color.set(th.fog);
   sun.color.set(th.sun);sun.intensity=th.sunI;
   hemi.color.set(th.hemiSky);hemi.groundColor.set(th.hemiGround);
+  /* daylight courts: floodlights off, ambient down, or the floor
+     and skin blow out to white */
+  hemiBase=th.sunI>1.35?.5:.75;hemi.intensity=hemiBase;
+  floodLights.forEach(l=>l.intensity=th.sunI>1.35?8:70);
   let c=courtTex.image;drawCourt(c.getContext("2d"),c.width,c.height,th);courtTex.needsUpdate=true;
   c=muralTex.image;drawMural(c.getContext("2d"),c.width,c.height,th);muralTex.needsUpdate=true;
   fenceEnabled=!!th.fence;
   FENCES.forEach(f=>f.visible=fenceEnabled);
   updateFenceVisibility();
-  bleachers.visible=th.bleachers;
+  bleachers.visible=false; /* no bleacher crowd */
   uptownBackdrop.visible=(th.id==="uptown"||th.id==="oakland");
   uptownBackdrop.traverse(o=>{if(o.name==="dome")o.visible=th.id==="uptown";});
   mural.scale.y=th.id==="uptown"?.62:.8;
   mural.position.y=th.id==="uptown"?2.95:3.8;
-  const n=Math.round(CROWD*th.crowd);crowdParts.forEach(m=>m.count=n);
+  crowdParts.forEach(m=>m.count=CROWD); /* same few groups, every court */
   for(const k in HOOPS){HOOPS[k].board.material.color.set(th.board);
     HOOPS[k].rim.material.color.set(th.rim);}
   document.querySelectorAll("#courtcards .pickcard").forEach(el=>
@@ -5534,51 +5766,51 @@ function buildPlayerMesh(def){
   const hairM=mat(def.hair,.95);
   const hairCap=(r,cover,tilt)=>{const a=new THREE.Mesh(
       new THREE.SphereGeometry(r,28,18,0,Math.PI*2,0,Math.PI*cover),hairM);
-    a.position.set(0,.104*s,-.01*s);a.rotation.x=tilt||-.38;
-    a.scale.set(1.0,.97,1.02);headG.add(a);return a;};
-  if(def.hairStyle==="afro"){const a=new THREE.Mesh(new THREE.SphereGeometry(.152*s,32,24),hairM);
-    a.position.set(0,.18*s,-.018*s);a.scale.set(.96,.84,.96);headG.add(a);}
-  else if(def.hairStyle==="mohawk"){hairCap(.126*s,.4);
-    const a=new THREE.Mesh(new THREE.CapsuleGeometry(.028*s,.18*s,6,14),hairM);
-    a.scale.set(.5,1,1.8);a.rotation.x=Math.PI/2;a.position.set(0,.245*s,-.01*s);headG.add(a);}
-  else if(def.hairStyle==="pony"){hairCap(.13*s,.52);
-    const tail=limb(.036*s,.28*s,def.hair);tail.position.set(0,.16*s,-.12*s);tail.rotation.x=.5;headG.add(tail);}
-  else if(def.hairStyle==="braids"){hairCap(.129*s,.5);
-    [-.09,-.06,-.03,0,.03,.06,.09].forEach(x=>{const b=limb(.016*s,.34*s,def.hair,.85);
-      b.position.set(x*s,.145*s,-.108*s);b.rotation.x=.22;headG.add(b);});
-    [-1,1].forEach(sd=>{const b=limb(.015*s,.28*s,def.hair,.85);
-      b.position.set(sd*.117*s,.125*s,-.028*s);b.rotation.x=.1;headG.add(b);});}
-  else if(def.hairStyle==="buzz"){hairCap(.123*s,.42,-.28);}
-  else if(def.hairStyle==="waves"){hairCap(.131*s,.48);
-    [.185,.16,.137].forEach((y,i)=>{const wave=new THREE.Mesh(
-        new THREE.TorusGeometry((.112-i*.008)*s,.011*s,8,32),hairM);
-      wave.rotation.x=Math.PI/2-.32;wave.position.y=y*s;headG.add(wave);});}
-  else if(def.hairStyle==="crop"){hairCap(.13*s,.5);
-    const fringe=new THREE.Mesh(new THREE.CapsuleGeometry(.026*s,.1*s,4,12),hairM);fringe.rotation.z=Math.PI/2;fringe.scale.set(1,1,.8);
-    fringe.position.set(0,.185*s,.095*s);fringe.rotation.x=.25;headG.add(fringe);}
-  else if(def.hairStyle==="flattop"){hairCap(.128*s,.44,-.3);
-    const top=new THREE.Mesh(new THREE.CylinderGeometry(.082*s,.088*s,.07*s,24),hairM);top.scale.set(1,1,1.08);
-    top.position.set(0,.212*s,-.01*s);headG.add(top);}
+    a.position.set(0,.108*s,-.008*s);a.rotation.x=tilt||-.16;
+    a.scale.set(.95,.93,.99);headG.add(a);return a;};
+  if(def.hairStyle==="afro"){const a=new THREE.Mesh(new THREE.SphereGeometry(.14*s,32,24),hairM);
+    a.position.set(0,.17*s,-.014*s);a.scale.set(.95,.82,.95);headG.add(a);}
+  else if(def.hairStyle==="mohawk"){hairCap(.118*s,.38);
+    const a=new THREE.Mesh(new THREE.CapsuleGeometry(.024*s,.16*s,6,14),hairM);
+    a.scale.set(.5,1,1.8);a.rotation.x=Math.PI/2;a.position.set(0,.235*s,-.01*s);headG.add(a);}
+  else if(def.hairStyle==="pony"){hairCap(.121*s,.46);
+    const tail=limb(.032*s,.26*s,def.hair);tail.position.set(0,.16*s,-.11*s);tail.rotation.x=.5;headG.add(tail);}
+  else if(def.hairStyle==="braids"){hairCap(.12*s,.46);
+    [-.082,-.055,-.028,0,.028,.055,.082].forEach(x=>{const b=limb(.013*s,.32*s,def.hair,.85);
+      b.position.set(x*s,.14*s,-.10*s);b.rotation.x=.22;headG.add(b);});
+    [-1,1].forEach(sd=>{const b=limb(.012*s,.26*s,def.hair,.85);
+      b.position.set(sd*.11*s,.12*s,-.026*s);b.rotation.x=.1;headG.add(b);});}
+  else if(def.hairStyle==="buzz"){hairCap(.117*s,.40,-.14);}
+  else if(def.hairStyle==="waves"){hairCap(.121*s,.46);
+    [.178,.156,.136].forEach((y,i)=>{const wave=new THREE.Mesh(
+        new THREE.TorusGeometry((.104-i*.007)*s,.008*s,8,32),hairM);
+      wave.rotation.x=Math.PI/2-.16;wave.position.y=y*s;headG.add(wave);});}
+  else if(def.hairStyle==="crop"){hairCap(.121*s,.46);
+    const fringe=new THREE.Mesh(new THREE.CapsuleGeometry(.02*s,.09*s,4,12),hairM);fringe.rotation.z=Math.PI/2;fringe.scale.set(1,1,.8);
+    fringe.position.set(0,.176*s,.088*s);fringe.rotation.x=.2;headG.add(fringe);}
+  else if(def.hairStyle==="flattop"){hairCap(.119*s,.42,-.16);
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(.074*s,.08*s,.056*s,24),hairM);top.scale.set(1,1,1.08);
+    top.position.set(0,.202*s,-.01*s);headG.add(top);}
   /* bald: no cap */
   /* facial hair shaped to the jaw, mouth stays visible: stubble is
      a light shadow, beard follows the jawline, goatee is small */
   const facial=def.facialHair||(def.face==="beard"?"beard":"none");
   const stubbleM=mat(mixColor(def.hair,def.skin,.45),.95);
   if(facial==="mustache"||facial==="goatee"){
-    const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.013*s,.06*s,4,12),hairM);
-    mo.rotation.z=Math.PI/2;mo.position.set(0,.047*s,.115*s);headG.add(mo);}
+    const mo=new THREE.Mesh(new THREE.CapsuleGeometry(.01*s,.05*s,4,12),hairM);
+    mo.rotation.z=Math.PI/2;mo.position.set(0,.044*s,.11*s);headG.add(mo);}
   if(facial==="goatee"){
-    const gt=new THREE.Mesh(new THREE.SphereGeometry(.062*s,24,18),hairM);
-    gt.scale.set(.72,.95,.62);gt.position.set(0,-.018*s,.082*s);headG.add(gt);}
+    const gt=new THREE.Mesh(new THREE.SphereGeometry(.05*s,24,18),hairM);
+    gt.scale.set(.68,.85,.56);gt.position.set(0,-.01*s,.072*s);headG.add(gt);}
   else if(facial!=="none"&&facial!=="mustache"){
-    const fh=new THREE.Mesh(new THREE.SphereGeometry(.104*s,30,22),
+    const fh=new THREE.Mesh(new THREE.SphereGeometry(.09*s,30,22),
       facial==="stubble"?stubbleM:hairM);
-    fh.scale.set(.9,facial==="stubble"?.48:facial==="fullbeard"?.98:.78,.68);
-    fh.position.set(0,facial==="fullbeard"? -.032*s:facial==="stubble"? -.006*s:-.014*s,.032*s);
+    fh.scale.set(.8,facial==="stubble"?.38:facial==="fullbeard"?.72:.56,.54);
+    fh.position.set(0,facial==="fullbeard"? -.02*s:facial==="stubble"? .004*s:-.004*s,.026*s);
     headG.add(fh);
     if(facial==="fullbeard"||facial==="beard"){
-      const chin=new THREE.Mesh(new THREE.SphereGeometry(.055*s,22,16),hairM);
-      chin.scale.set(.85,1.05,.7);chin.position.set(0,-.075*s,.055*s);
+      const chin=new THREE.Mesh(new THREE.SphereGeometry(.046*s,22,16),hairM);
+      chin.scale.set(.8,.92,.62);chin.position.set(0,-.062*s,.048*s);
       headG.add(chin);}}
   if(def.face==="grin"&&facial==="none"){
     const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075*s,.022,.02),mat(0xf7efdc,.4));
@@ -5592,14 +5824,14 @@ function buildPlayerMesh(def){
       roughness:.2,metalness:.3,transparent:true,opacity:.88});
     const lens=new THREE.Mesh(new THREE.BoxGeometry(.23*s,glasses==="goggles"?.095*s:.06*s,.035),lensM);
     lens.position.set(0,.12*s,.13*s);headG.add(lens);
-    const strap=new THREE.Mesh(new THREE.TorusGeometry(.142*s,.016*s,10,32),mat(def.trim));
+    const strap=new THREE.Mesh(new THREE.TorusGeometry(.124*s,.01*s,10,32),mat(def.trim));
     strap.rotation.x=Math.PI/2-.12;strap.position.y=.12*s;headG.add(strap);}
   if(def.accessory==="headband"||accs.includes("headband")){ /* signature only */
-    const band=new THREE.Mesh(new THREE.TorusGeometry(.14*s,.026*s,12,32),trimM);
-    band.rotation.x=Math.PI/2-.18;band.position.y=.155*s;headG.add(band);
-    const bandStripe=new THREE.Mesh(new THREE.TorusGeometry(.142*s,.009*s,10,32),
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.12*s,.012*s,12,32),trimM);
+    band.rotation.x=Math.PI/2-.12;band.position.y=.152*s;band.scale.set(.96,1,1);headG.add(band);
+    const bandStripe=new THREE.Mesh(new THREE.TorusGeometry(.121*s,.004*s,10,32),
       mat(mixColor(def.trim,0x000000,.35),.85));
-    bandStripe.rotation.x=Math.PI/2-.18;bandStripe.position.y=.155*s;
+    bandStripe.rotation.x=Math.PI/2-.12;bandStripe.position.y=.152*s;bandStripe.scale.set(.96,1,1);
     headG.add(bandStripe);}
   if(def.accessory==="chain"){
     const chain=new THREE.Mesh(new THREE.TorusGeometry(.145*wEff,.02,10,36),
@@ -6513,8 +6745,8 @@ function modelShot(def){
     _shotScene.add(model.root);
     poseQuaternius(model,"idle",.9,false);
     const s=def.h/1.81;
-    _shotCam.position.set(0,1.60*s,1.30*s);
-    _shotCam.lookAt(0,1.52*s,0);
+    _shotCam.position.set(0,1.58*s,1.44*s);
+    _shotCam.lookAt(0,1.50*s,0);
     _shotRenderer.render(_shotScene,_shotCam);
     const url=_shotRenderer.domElement.toDataURL("image/png");
     _shotScene.remove(model.root);disposeQuaternius(model.root);
@@ -7627,11 +7859,11 @@ function tsShowStats(info,side){
   if(!info)return;
   if(info._pick)tsCursor[side]=info._pick;
   const inf=$("ts-info-"+side),stats=$("ts-stats-"+side);
-  const sig=(info.def&&info.def.sig)||"";
-  if(inf)inf.innerHTML="<b>"+escHtml(info.label)+"</b><span>"+
-    fmtHeight(info.h)+" \u00b7 "+tsWeight(info)+" lbs \u00b7 "+
-    escHtml(info.arch.name)+"</span>"+
-    (sig?'<span class="ts-sig">'+escHtml(sig)+"</span>":"");
+  /* Vol.2 select info: plain name, height and weight only.
+     No nickname in quotes, no archetype, no signature moves. */
+  const plain=(info.def&&info.def.fullName)||info.label;
+  if(inf)inf.innerHTML="<b>"+escHtml(plain)+"</b><span>"+
+    fmtHeight(info.h)+" \u00b7 "+tsWeight(info)+" lbs</span>";
   if(stats)stats.innerHTML=tsStatsHTML(info);
   tsPaintSide(side);}
 function tsPaintSide(side){
@@ -7674,6 +7906,32 @@ function tsTap(side,pick){
 function buildTeamGrid(){
   [["away",3],["home",0]].forEach(([side,base])=>{
     const wrap=$("ts-"+side);wrap.innerHTML="";
+    wrap.tabIndex=0;
+    if(!wrap._tsWheel){wrap._tsWheel=true;
+      /* each half scrolls on its own: mouse wheel, touch swipe
+         (native pan-y), and click-drag with a mouse */
+      wrap.addEventListener("wheel",e=>{
+        if(!e.deltaY)return;
+        const unit=e.deltaMode===1?16:e.deltaMode===2?wrap.clientHeight:1;
+        const before=wrap.scrollTop;
+        wrap.scrollTop+=e.deltaY*unit;
+        if(wrap.scrollTop!==before){e.preventDefault();e.stopPropagation();}
+      },{passive:false});
+      let drag=null;
+      wrap.addEventListener("pointerdown",e=>{
+        if(e.pointerType==="touch")return;
+        drag={y:e.clientY,top:wrap.scrollTop,moved:false};});
+      wrap.addEventListener("pointermove",e=>{
+        if(!drag)return;
+        const dy=drag.y-e.clientY;
+        if(!drag.moved&&Math.abs(dy)<7)return;
+        drag.moved=true;wrap.scrollTop=drag.top+dy;});
+      const endDrag=()=>{if(drag&&drag.moved)wrap._tsDragged=true;
+        drag=null;setTimeout(()=>{wrap._tsDragged=false;},80);};
+      wrap.addEventListener("pointerup",endDrag);
+      wrap.addEventListener("pointercancel",endDrag);
+      wrap.addEventListener("click",e=>{
+        if(wrap._tsDragged){e.preventDefault();e.stopPropagation();}},true);}
     if(!tsCursor[side])tsCursor[side]=tsDefaultCursor(side);
     tsAllGroups().forEach(group=>{
       const div=document.createElement("div");
@@ -7685,7 +7943,7 @@ function buildTeamGrid(){
         bust.type="button";bust.className="ts-bust";
         bust.dataset.fkey="bust-"+side+"-"+pick.tab+(pick.idx!=null?pick.idx:"");
         bust.dataset.side=side;
-        bust.setAttribute("aria-label",info.label+", "+fmtHeight(info.h)+
+        bust.setAttribute("aria-label",((info.def&&info.def.fullName)||info.label)+", "+fmtHeight(info.h)+
           ", "+tsWeight(info)+" lbs. Tap to look, tap again to lock in for "+
           side.toUpperCase()+".");
         /* bust shots lazy-load as tiles scroll into view: building
@@ -7696,10 +7954,16 @@ function buildTeamGrid(){
           hexCss(info.def.trim||0xffd23f)+'">'+
           (info.def.number!=null?info.def.number:"")+"</div></span>";
         bust._tsInfo=info;bust._tsPick=pick;bust._tsDef=info.def;
-        bust.addEventListener("mouseenter",()=>{
-          if(lastInput==="touch")return;
+        bust.addEventListener("pointerenter",e=>{
+          if(e.pointerType==="touch")return;
+          if(lastInput==="touch")setLastInput("keyboard");
           tsCursor[side]=pick;tsShowStats(info,side);});
         bust.addEventListener("focus",()=>{
+          /* keyboard/pad focus looks at the player; a tap/click
+             focus must not pre-set the cursor, or the first tap
+             would lock instead of look */
+          let fv=false;try{fv=bust.matches(":focus-visible");}catch(_){}
+          if(!fv&&lastInput!=="controller")return;
           tsCursor[side]=pick;tsShowStats(info,side);
           if(lastInput==="keyboard"||lastInput==="controller")
             AudioSys.selectTick();});
@@ -8177,8 +8441,11 @@ function detectDeviceLayout(){
   const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
   const hoverNone=!!(window.matchMedia&&matchMedia("(hover:none)").matches);
   const touchPoints=navigator.maxTouchPoints||0;
-  const touchy=coarse||hoverNone||touchPoints>0;
-  const detected=touchy&&minDim<=540&&maxDim<=980?"phone":
+  const fineHover=!!(window.matchMedia&&
+    matchMedia("(hover:hover) and (pointer:fine)").matches);
+  const touchy=(coarse||hoverNone)&&!fineHover;
+  const detected=fineHover?"desktop":
+    touchy&&minDim<=540&&maxDim<=980?"phone":
     touchy&&minDim<=900&&maxDim<=1400?"tablet":"desktop";
   const override=(typeof SET!=="undefined"&&SET.layoutOverride)||"auto";
   const kind=override==="phone"?"phone":override==="pc"?"desktop":detected;
@@ -8195,7 +8462,7 @@ function detectDeviceLayout(){
   /* override wins over capability: PHONE always shows touch
      controls, PC never does; keyboard/controller stay live either way */
   if(override==="phone")b.classList.add("touch");
-  else if(override==="pc")b.classList.remove("touch");
+  else if(override==="pc"||fineHover)b.classList.remove("touch");
   else if(kind!=="desktop"||_touchUsed)b.classList.add("touch");
   else if(!coarse)b.classList.remove("touch");
   if(kind!=="desktop"&&lastInput==="keyboard"&&!kbFocus)
@@ -8847,8 +9114,8 @@ function feed(text,sub){
   const f=$("feed");const d=document.createElement("div");d.className="feeditem";
   d.innerHTML=text+(sub?"<small>"+sub+"</small>":"");
   f.prepend(d);while(f.children.length>1)f.lastChild.remove();
-  setTimeout(()=>{d.style.opacity="0";d.style.transition="opacity .4s";
-    setTimeout(()=>d.remove(),420);},1750);
+  setTimeout(()=>{d.style.opacity="0";d.style.transition="opacity .35s";
+    setTimeout(()=>d.remove(),380);},2600);
 }
 function banner(text,color){const b=$("banner");b.textContent=text;
   b.style.color=color||"#ffd23f";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
@@ -8912,7 +9179,7 @@ function updateGbReady(dt){
       "saturate(1.16) contrast(1.05) brightness(1.03) hue-rotate(-2deg)":
       "saturate(1.09) contrast(1.03) brightness(1.02) hue-rotate(-1deg)";
     AudioSys.setGbIntensity(Math.max(lvl,active));}
-  renderer.toneMappingExposure=1.12+(G.gbGlow||0)*.055;}
+  renderer.toneMappingExposure=1.02+(G.gbGlow||0)*.055;}
 /* GB charge: 50,000 style points fills the meter, both sides,
    Lv2 refill costs the same 50k again. Calibrated against the
    Vol. 2 point values below plus the combo multiplier bonus: a
@@ -10631,16 +10898,18 @@ function introCount(n){
   el.textContent=n==null?"":String(n);
   el.classList.remove("show");
   if(n!=null){void el.offsetWidth;el.classList.add("show");}}
-/* Block Party montage intro — Kevin's sequence, one continuous
-   in-frame camera: dribble feint, drive right, layup; pick it up,
-   lob to the second cutter; pick it up, pass out top, swish three;
-   whip to midcourt, graffiti 3-2-1, jump ball. No standing shots:
-   every player is dribbling, cutting, sliding, contesting,
-   celebrating or running into the circle. Any button skips. */
+/* Home-team intro shootaround — Kevin's sequence, one continuous
+   in-frame camera, ONLY the 3 home players on court (away team is
+   hidden until the jump ball; this is an introduction, not game
+   play, nobody is guarding anybody): dribble feint, drive right,
+   layup; pick it up, lob to the second cutter; pick it up, pass
+   out top, swish three; then both teams run in, graffiti 3-2-1,
+   jump ball. Cool and unrushed — aura, not a montage sprint.
+   Any button skips. */
 function beginIntro(quick){
   const reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   G.reducedMotion=reduced;
-  const k=reduced?.62:quick?.7:1;      /* duration scale */
+  const k=reduced?.75:quick?.95:1.3;   /* duration scale: unrushed */
   G.state="intro";
   $("intro").hidden=false;$("intro").classList.add("scene");
   $("hud").hidden=true;$("touch").style.visibility="hidden";
@@ -10663,7 +10932,10 @@ function beginIntro(quick){
   const j0=tallest(0),j1=tallest(1);
   const tosser=home.find(q=>q!==j0)||A;
   G.introJumpers=[j0,j1];G.introTallest=tallest;
-  const jumpAt=8.0,jumpReady=.95;
+  /* shootaround is home-only: away stays off court until the
+     jump-ball cut brings both teams into the circle */
+  away.forEach(q=>{q.mesh.root.visible=false;});
+  const jumpAt=8.3,jumpReady=1.1;
   G.introJumpAt=jumpAt*k;G.introJumpReady=false;G.introJumpPress=null;
 
   /* --- path / camera sampling (times are base seconds) --- */
@@ -10793,12 +11065,11 @@ function beginIntro(quick){
 
   /* --- Kevin's sequence --- */
   at(0,()=>{ball.pos.set(A.pos.x+.35,1.05,A.pos.z+.25);hold(A);A.ballSide=1;
-    caption("BLOCK PARTY",currentTheme.name+" ★ "+(currentTheme.muralSub||""));});
+    caption("HOME TEAM",home.map(q=>q.def.name).join(" · "));});
   at(.45,()=>{A.anim.trick=.46*k;A.trickKind="inandout";A.ballSide=1;
-    D1.plant=Math.max(D1.plant,.3);caption("FEINT.","DRIVE RIGHT");
+    caption("FEINT.","DRIVE RIGHT");
     AudioSys.whoosh&&AudioSys.whoosh();});
-  at(.9,()=>{A.anim.trick=.5*k;A.trickKind="crossover";A.ballSide=1;
-    D1.plant=Math.max(D1.plant,.24);});
+  at(.9,()=>{A.anim.trick=.5*k;A.trickKind="crossover";A.ballSide=1;});
   at(1.92,()=>{finish(A,"INTRO LAYUP","finger");
     flight(rim.x,rim.y+.17,rim.z,.3,.34);});
   at(2.22,()=>{A.finish=null;ball.dunkBy=null;A.celebrate=.7;
@@ -10830,14 +11101,14 @@ function beginIntro(quick){
     flight(rim.x,rim.y+.13,rim.z,.62,1.85);});
   at(6.12,()=>{AudioSys.swish&&AudioSys.swish();rimKick(0,.5);
     A.celebrate=1.0;B.celebrate=1.1;C.celebrate=.9;
-    D1.emote={kind:"slap",t:0,dur:1.1};D3.emote={kind:"clap",t:0,dur:1.0};
     flight(11.05,.19,.18,.34,0);});
   /* --- whip to midcourt: graffiti countdown, run into the circle --- */
-  at(6.35,()=>{ball.pos.set(tosser.pos.x+.3,1.15,tosser.pos.z+.2);hold(tosser);tosser.ballSide=1;
+  at(6.35,()=>{players.forEach(q=>{q.mesh.root.visible=true;});
+    ball.pos.set(tosser.pos.x+.3,1.15,tosser.pos.z+.2);hold(tosser);tosser.ballSide=1;
     caption("JUMP BALL","");introCount(3);
     AudioSys.whoosh&&AudioSys.whoosh();});
-  at(6.9,()=>introCount(2));
-  at(7.45,()=>introCount(1));
+  at(7.0,()=>introCount(2));
+  at(7.65,()=>introCount(1));
   at(jumpAt,()=>{
     introCount(null);G.introJumpReady=true;
     introSceneText("","<b>JUMP BALL</b><br>GET READY — PRESS <b>"+
@@ -10887,10 +11158,10 @@ function beginIntro(quick){
     const c=sampleKeys(camKeys,t);
     const aspect=VIEW.w/Math.max(1,VIEW.h);
     const pull=aspect<.75?1.16:aspect<1.1?1.08:1;
-    const sway=reduced?0:Math.sin(elapsed*2.1)*.045;
+    const sway=reduced?0:Math.sin(elapsed*1.3)*.04;
     camera.position.set(c.p[0]+sway,
       c.p[1]+(aspect<.75?.45:aspect<1.1?.25:0)+
-        (reduced?0:Math.sin(elapsed*1.7)*.035),
+        (reduced?0:Math.sin(elapsed*1.05)*.03),
       c.p[2]*pull);
     camera.fov=(c.fov||48)+(aspect<.75?7:aspect<1.1?3:0);
     camera.updateProjectionMatrix();
@@ -10907,7 +11178,7 @@ function endIntro(){
   camera.fov=G.baseFov||50;camera.updateProjectionMatrix();
   players.forEach(q=>{q.celebrate=0;q.anim={};q.y=0;q.vy=0;q.emote=null;
     q.finish=null;q.hasBall=false;q.speedNow=0;q.vel.set(0,0,0);
-    q._introFreeY=false;q.pickupGather=0;});
+    q._introFreeY=false;q.pickupGather=0;q.mesh.root.visible=true;});
   ball.dunkBy=null;
   if(G.chargeBy&&players.includes(G.chargeBy)){
     G.chargeBy=null;G.shotCharge=-1;}
@@ -11151,8 +11422,7 @@ function updateScorebug(popTeam){
   $("score-home").textContent=G.score[0];$("score-away").textContent=G.score[1];
   if(popTeam!=null){const el=$(popTeam===0?"gbwrap":"cpugbwrap");
     el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}
-  $("sb-target").textContent=currentMode==="trick"?"TRICK PTS "+G.stylePts.toLocaleString()+" / 15,000":
-    modeRuleLabel();
+  /* no rules text in the HUD — the player knows */
 }
 
 /* ---------------- AI ---------------- */
@@ -15536,52 +15806,57 @@ function mcKitShells(def,bones){
     add(new THREE.Mesh(new THREE.SphereGeometry(.0026,10,8),
       new THREE.MeshBasicMaterial({color:0xffffff})),sd*.024+.0035,1.703,.086);});
   if(def.hairStyle!=="bald"){
-    const capR=def.hairStyle==="buzz"?.119:def.hairStyle==="afro"?.146:.124;
+    /* hair hugs the skull: smaller cap, shallow tilt, edge tucked
+       into the head so it reads as hair, not a cap/beret */
+    const capR=def.hairStyle==="buzz"?.114:def.hairStyle==="afro"?.138:.118;
     const hair=add(new THREE.Mesh(
       new THREE.SphereGeometry(capR,30,20,0,Math.PI*2,0,
-        Math.PI*(def.hairStyle==="buzz"?.42:.5)),hairM),
-      0,def.hairStyle==="afro"?1.745:1.725,-.018);
-    hair.scale.set(.97,.95,1.0);hair.rotation.x=-.32;
-    if(def.hairStyle==="afro")hair.scale.set(1.08,1.0,1.08);
-    if(def.hairStyle==="braids")[-.085,-.057,-.028,0,.028,.057,.085].forEach(x=>{
-      const br=add(new THREE.Mesh(new THREE.CapsuleGeometry(.015,.32,4,10),hairM),
-        x,1.56,-.108);br.rotation.x=.22;});
-    if(def.hairStyle==="waves")[1.762,1.74,1.72].forEach((y,i)=>{
-      const wave=add(new THREE.Mesh(new THREE.TorusGeometry(.106-i*.007,.01,8,32),hairM),
-        0,y,-.01);wave.rotation.x=Math.PI/2-.32;});
+        Math.PI*(def.hairStyle==="buzz"?.40:.46)),hairM),
+      0,def.hairStyle==="afro"?1.745:1.732,-.014);
+    hair.scale.set(.94,.92,.98);hair.rotation.x=-.16;
+    if(def.hairStyle==="afro")hair.scale.set(1.02,.94,1.02);
+    if(def.hairStyle==="braids")[-.08,-.053,-.027,0,.027,.053,.08].forEach(x=>{
+      const br=add(new THREE.Mesh(new THREE.CapsuleGeometry(.012,.30,4,10),hairM),
+        x,1.57,-.10);br.rotation.x=.22;});
+    if(def.hairStyle==="waves")[1.752,1.734,1.718].forEach((y,i)=>{
+      const wave=add(new THREE.Mesh(new THREE.TorusGeometry(.098-i*.006,.007,8,32),hairM),
+        0,y,-.008);wave.rotation.x=Math.PI/2-.16;});
     if(def.hairStyle==="crop"){
-      const fringe=add(new THREE.Mesh(new THREE.CapsuleGeometry(.024,.095,4,12),hairM),
-        0,1.778,.088);fringe.rotation.z=Math.PI/2;fringe.scale.set(1,1,.8);}
+      const fringe=add(new THREE.Mesh(new THREE.CapsuleGeometry(.018,.085,4,12),hairM),
+        0,1.766,.082);fringe.rotation.z=Math.PI/2;fringe.scale.set(1,1,.8);}
     if(def.hairStyle==="flattop"){
-      const ft=add(new THREE.Mesh(new THREE.CylinderGeometry(.078,.084,.066,24),hairM),0,1.8,-.01);ft.scale.set(1,1,1.08);}
+      const ft=add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.076,.05,24),hairM),0,1.79,-.01);ft.scale.set(1,1,1.08);}
     if(def.hairStyle==="pony"){
-      const tail=add(new THREE.Mesh(new THREE.CapsuleGeometry(.034,.26,4,10),hairM),
-        0,1.62,-.13);tail.rotation.x=.45;}
+      const tail=add(new THREE.Mesh(new THREE.CapsuleGeometry(.03,.24,4,10),hairM),
+        0,1.63,-.12);tail.rotation.x=.45;}
     if(def.hairStyle==="mohawk"){
-      const mo=add(new THREE.Mesh(new THREE.CapsuleGeometry(.026,.17,6,14),hairM),
-        0,1.83,-.01);mo.scale.set(.5,1,1.8);mo.rotation.x=Math.PI/2;}}
+      const mo=add(new THREE.Mesh(new THREE.CapsuleGeometry(.022,.16,6,14),hairM),
+        0,1.82,-.01);mo.scale.set(.5,1,1.8);mo.rotation.x=Math.PI/2;}}
   const facial=def.facialHair||"none";
+  /* facial hair follows the jaw, mouth and chin stay readable:
+     a close shell, not a blob covering the lower face */
   if(facial==="mustache"||facial==="goatee"){
-    const mo=add(new THREE.Mesh(new THREE.CapsuleGeometry(.012,.056,4,12),hairM),
-      0,1.662,.108);mo.rotation.z=Math.PI/2;}
+    const mo=add(new THREE.Mesh(new THREE.CapsuleGeometry(.009,.046,4,12),hairM),
+      0,1.66,.102);mo.rotation.z=Math.PI/2;}
   if(facial==="goatee"){
-    const gt=add(new THREE.Mesh(new THREE.SphereGeometry(.058,24,18),hairM),
-      0,1.6,.076);gt.scale.set(.72,.95,.62);}
+    const gt=add(new THREE.Mesh(new THREE.SphereGeometry(.046,24,18),hairM),
+      0,1.608,.068);gt.scale.set(.66,.82,.55);}
   else if(facial!=="none"&&facial!=="mustache"){
-    const fh=add(new THREE.Mesh(new THREE.SphereGeometry(.105,28,20),
+    const fh=add(new THREE.Mesh(new THREE.SphereGeometry(.088,28,20),
       facial==="stubble"?mat(mixColor(def.hair,def.skin,.45),.95):hairM),
-      0,facial==="fullbeard"?1.592:facial==="stubble"?1.618:1.61,.03);
-    fh.scale.set(.84,facial==="stubble"?.44:facial==="fullbeard"?.82:.66,.60);
+      0,facial==="fullbeard"?1.602:facial==="stubble"?1.622:1.612,.026);
+    fh.scale.set(.78,facial==="stubble"?.36:facial==="fullbeard"?.68:.54,.52);
     if(facial==="fullbeard"||facial==="beard"){
-      const chin=add(new THREE.Mesh(new THREE.SphereGeometry(.052,22,16),hairM),
-        0,1.552,.05);chin.scale.set(.85,1.05,.7);}}
+      const chin=add(new THREE.Mesh(new THREE.SphereGeometry(.042,22,16),hairM),
+        0,1.566,.044);chin.scale.set(.8,.9,.62);}}
   if(def.accessory==="headband"||(def.accessories||[]).includes("headband")){
-    const band=add(new THREE.Mesh(new THREE.TorusGeometry(.116,.017,12,32),trimM),
-      0,1.715,-.01);
-    band.rotation.x=Math.PI/2-.18;
-    const stripe=add(new THREE.Mesh(new THREE.TorusGeometry(.118,.006,10,32),
-      mat(mixColor(def.trim,0x000000,.35),.85)),0,1.715,-.01);
-    stripe.rotation.x=Math.PI/2-.18;}
+    /* snug band on the forehead, not a saucer around the head */
+    const band=add(new THREE.Mesh(new THREE.TorusGeometry(.104,.011,12,32),trimM),
+      0,1.72,-.008);
+    band.rotation.x=Math.PI/2-.12;band.scale.set(.96,1,1);
+    const stripe=add(new THREE.Mesh(new THREE.TorusGeometry(.105,.004,10,32),
+      mat(mixColor(def.trim,0x000000,.35),.85)),0,1.72,-.008);
+    stripe.rotation.x=Math.PI/2-.12;stripe.scale.set(.96,1,1);}
   /* chunky shoes at the posed feet (socks are printed on the calf) */
   ["foot_l","foot_r"].forEach(name=>{
     const side=name.endsWith("_l")?"L":"R";setPart("foot"+side);
@@ -16070,9 +16345,12 @@ function updateCtlHud(){
     " · <b>"+b[2]+"</b> "+lab[2]+" · <b>"+b[3]+"</b> "+lab[3]+
     "<br><b>"+spec+"</b> SPECIAL/GB · <b>"+(pad?padShort(PADMAP.pause):"P")+"</b> pause";}
 function updateHUD(dt){
-  const c=G.mode==="practice"?"∞":Math.max(0,Math.ceil(G.clock));
-  const clockEl=$("sb-clock");clockEl.textContent=c;
-  clockEl.classList.toggle("low",G.clock<=5&&G.state==="play");
+  const clockEl=$("sb-clock");
+  const showClock=G.mode!=="practice"&&G.state==="play"&&
+    modeRules().clock>0&&G.clock<=10&&G.clock>0;
+  clockEl.textContent=Math.max(0,Math.ceil(G.clock));
+  clockEl.classList.toggle("show",showClock);
+  clockEl.classList.toggle("low",showClock&&G.clock<=5);
   $("turbofill").style.width=G.turbo+"%";
   $("cputurbofill").style.width=(G.cpuTurbo==null?100:G.cpuTurbo)+"%";
   const gbPct=G.gbLevel===2?100:G.gb;
@@ -16144,8 +16422,8 @@ const camTarget=V3(0,0,0);
    wider lens/higher eye so the half-court still reads on a phone. */
 const CAM_ANCHORS=[
   {a:.46, fov:52,hMid:6.0,hHoop:5.6,dMid:11.6,dHoop:11.0,fc0:.62,fc1:.23,frame:1.9,eye:6.4},
-  {a:1.333,fov:40,hMid:4.4,hHoop:4.1,dMid:10.1,dHoop:9.7,fc0:.44,fc1:.24,frame:1.7,eye:4.4},
-  {a:1.78, fov:36.6,hMid:3.85,hHoop:3.66,dMid:9.45,dHoop:9.14,fc0:.36,fc1:.24,frame:1.52,eye:3.3}];
+  {a:1.333,fov:42,hMid:4.5,hHoop:4.2,dMid:10.4,dHoop:10.0,fc0:.50,fc1:.28,frame:1.6,eye:4.8},
+  {a:1.78, fov:39,hMid:4.0,hHoop:3.8,dMid:10.1,dHoop:9.7,fc0:.46,fc1:.30,frame:1.45,eye:4.6}];
 function camProfile(aspect){
   const A=CAM_ANCHORS;
   if(aspect<=A[0].a)return A[0];
@@ -16271,6 +16549,19 @@ function updateCamera(dt){
     height*=1+.07*shotB;
     frame*=1-.5*shotB;
     shotLookY=clamp((ball.pos.y+rim.y)/2,1.45,2.65);}
+  /* spread framing: when the handler, the controlled man and the
+     ball stretch across the court, pull back and center on their
+     centroid instead of cropping play off both edges */
+  const keyPts=[ball.pos.x];
+  if(ball.owner)keyPts.push(ball.owner.pos.x);
+  if(me())keyPts.push(me().pos.x);
+  const spreadX=Math.max.apply(null,keyPts)-Math.min.apply(null,keyPts);
+  if(spreadX>8){
+    const pull=clamp((spreadX-8)/26,0,.34);
+    depth*=1+pull;height*=1+pull*.55;
+    const cenX=keyPts.reduce((a,b)=>a+b,0)/keyPts.length;
+    focusX=lerp(focusX,cenX*.86,clamp((spreadX-8)/10,0,.6));
+    frame*=1-clamp((spreadX-8)/14,0,.6);}
   /* safe frame: pull back + rise near the bottom corners, pan a
      little toward the subject, ease the hoop offset so the
      dribbler and ball stay inside the frame with court around them */
@@ -16291,7 +16582,7 @@ function updateCamera(dt){
     tx=lerp(tx,cen-3.4*ldir,lobB);
     lookX=lerp(lookX,cen-.35*ldir,lobB);}
   const ballSpeed=ball.owner?ball.owner.speedNow:Math.hypot(ball.vel.x,ball.vel.z);
-  const kx=1-Math.pow(ballSpeed>5?.008:.03,dt);       /* lag, but never loses a break */
+  const kx=1-Math.pow(ballSpeed>5?.004:.012,dt);       /* lag, but never loses a break */
   const ky=1-Math.pow(.03,dt);
   camera.position.x=lerp(camera.position.x,tx,kx);
   camera.position.y=lerp(camera.position.y,ty,ky);
@@ -16320,7 +16611,8 @@ function updateCamera(dt){
     if(subj){pts.push({x:subj.pos.x,y:subj.y+.05,z:subj.pos.z},
       {x:subj.pos.x,y:subj.y+subj.def.h,z:subj.pos.z});}
     const meP=me();
-    if(meP&&meP!==subj)pts.push({x:meP.pos.x,y:meP.y+.05,z:meP.pos.z});
+    if(meP&&meP!==subj)pts.push({x:meP.pos.x,y:meP.y+.05,z:meP.pos.z},
+      {x:meP.pos.x,y:meP.y+meP.def.h,z:meP.pos.z});
     let worstX=0,worstY=0,worstTop=0;
     const v=new THREE.Vector3();
     for(const pt of pts){
@@ -16329,12 +16621,15 @@ function updateCamera(dt){
       if(Math.abs(v.x)>Math.abs(worstX))worstX=v.x;
       if(v.y<worstY)worstY=v.y;
       if(v.y>worstTop)worstTop=v.y;}
-    const xLim=aspect<.9?.82:.8;
+    const xLim=aspect<.9?.8:.74;
     const yLim=VIEW.w<680?-.6:-.7;
     let corrected=false;
     if(Math.abs(worstX)>xLim){
-      const shift=(Math.abs(worstX)-xLim)*tz*.5*Math.sign(worstX);
-      camera.position.x+=shift;camTarget.x+=shift;corrected=true;}
+      const over=Math.abs(worstX)-xLim;
+      const shift=over*tz*.9*Math.sign(worstX);
+      camera.position.x+=shift;camTarget.x+=shift;
+      camera.position.z+=over*3.2;camera.position.y+=over*1.1;
+      corrected=true;}
     if(worstY<yLim){
       const over=yLim-worstY;
       camera.position.z+=over*2.4;camera.position.y+=over*.9;
@@ -16458,7 +16753,7 @@ function step(dt){
     G.excite=Math.max(0,G.excite-dt*.45);
     G.gbFlash=Math.max(0,(G.gbFlash||0)-dt*1.4);
     updateGbReady(dt);updateEmotes(dt);
-    hemi.intensity=1.1+(G.gbFlash||0)*.9+(G.gbGlow||0)*.14;
+    hemi.intensity=hemiBase+(G.gbFlash||0)*.9+(G.gbGlow||0)*.14;
     sun.intensity=currentTheme.sunI+(G.gbFlash||0)*1.2+(G.gbGlow||0)*.18;
     if(G.giveAndGo){G.giveAndGo.t-=dt;if(G.giveAndGo.t<=0)G.giveAndGo=null;}
     if(G.gbLevel===1&&G.gbWindow>0){G.gbWindow-=dt;
