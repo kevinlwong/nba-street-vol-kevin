@@ -1867,12 +1867,14 @@
   <!-- Vol. 2 HUD: team GB + turbo bars top corners, yellow score under
        the bars, trick/dunk name top-middle with its points underneath -->
   <div class="teamhud" id="gbwrap">
+    <div class="th-logo" id="logo-home" aria-hidden="true"></div>
     <div class="th-name">HOME <span id="gblabel">GB</span></div>
     <div class="th-bar gb"><i id="gbfill"></i></div>
     <div class="th-bar turbo"><i id="turbofill"></i></div>
     <div class="th-score" id="score-home">0</div>
   </div>
   <div class="teamhud away" id="cpugbwrap">
+    <div class="th-logo" id="logo-away" aria-hidden="true"></div>
     <div class="th-name"><span id="cpugblabel">GB</span> AWAY</div>
     <div class="th-bar gb"><i id="cpugbfill"></i></div>
     <div class="th-bar turbo"><i id="cputurbofill"></i></div>
@@ -2021,7 +2023,7 @@
         <div class="ctlrow"><b>ZL / ZR</b><span>Turbos · both + a button = special</span></div>
         <div class="ctlrow"><b>RIGHT STICK</b><span>Flick = directional pass · menus scroll</span></div>
         <div class="ctlrow"><b>R / − · +</b><span>Special / Gamebreaker · Pause</span></div>
-        <div class="ctlrow"><b>MENUS</b><span>BOTTOM or RIGHT select · LEFT or − back</span></div>
+        <div class="ctlrow"><b>MENUS</b><span>RIGHT = yes / accept · BOTTOM or − = back</span></div>
         <h3 class="ctl-device">⌨️ PC</h3>
         <div class="ctlrow"><b>WASD / ARROWS</b><span>Move · aim passes, steals and blocks</span></div>
         <div class="ctlrow"><b>J</b><span>Pass · Switch · Dive for a loose ball</span></div>
@@ -2188,7 +2190,7 @@
       <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
       <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker / Shove</span></div>
       <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
-      <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · BOTTOM (B) or RIGHT (A) select · LEFT (Y) or − back · right stick scrolls / adjusts sliders</span></div>
+      <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · RIGHT (A) yes/accept · BOTTOM (B) or − back · right stick scrolls / adjusts sliders</span></div>
       <div id="pausepad" style="font-weight:900;margin-top:8px">Click the game to enable keyboard</div>
     </div>
     <div class="box controls" style="margin-top:12px">
@@ -2196,7 +2198,7 @@
       <div id="inputtest" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">input: —</div>
       <h2 style="margin-top:12px">CONTROLLER MAPPING</h2>
       <div id="padlive" style="font-family:monospace;font-size:12px;color:#aee6ff;white-space:pre-wrap">controller: —</div>
-      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: left stick/D-pad moves the orange hover, BOTTOM/RIGHT selects, LEFT/Minus goes back, right stick scrolls menus / adjusts sliders; in game right-stick flick = give-and-go player lock, R3 click = call pick, double-click = double pick. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
+      <div style="color:#9d92d8;font-size:12px;margin:6px 0">Labels are by <b>position</b> on the VOYEE S08 (Nintendo letters): <b>BOTTOM (B) = Pass/Switch/Dive, RIGHT (A) = Shoot/Block, LEFT (Y) = Trick/Steal, TOP (X) = Pick/Dive</b>. Steal and Block are <b>separate physical buttons</b> (left vs right); top never blocks or steals. <b>ZL/L + ZR</b> are the turbos, <b>R or Minus</b> is Special/Gamebreaker, <b>Plus</b> pauses. Menus: left stick/D-pad moves the orange hover, RIGHT selects (yes), BOTTOM/Minus goes back, right stick scrolls menus / adjusts sliders; in game right-stick flick = give-and-go player lock, R3 click = call pick, double-click = double pick. Back M1/M2 paddles mirror other buttons in hardware and may not appear separately. Remapping swaps with whatever held that button; pressing the same button keeps it, Esc cancels. Mapping rides along in your exported build code.</div>
       <div style="color:#f2c14e;font-size:12px;font-weight:700;margin:6px 0">DEV FLOW — controller needs standalone HTML or localhost (iframe permissions block it in embedded frames). Keep one streetball-mvp.html in your VS Code folder, overwrite that same file each export, Live Server auto-refreshes.</div>
       <div id="padmaprows"></div>
       <div class="rowbtns" style="margin-top:8px"><button id="padmapreset">RESET CONTROLLER MAP</button></div>
@@ -2262,8 +2264,8 @@
 <div class="overlay" id="courtmenu" hidden>
   <div class="panel">
     <div class="kicker" id="court-kicker">YOUR COURT · YOUR SOUNDTRACK</div>
-    <h1 style="font-size:clamp(36px,calc(7 * var(--vw)),60px)">CHOOSE <span class="alt">COURT</span></h1>
-    <div class="box"><h2>COURT</h2><div class="cardgrid" id="courtcards"></div></div>
+    <h1 class="ts-title court-title">CHOOSE <span class="alt">COURT</span></h1>
+    <div class="box court-box"><div class="cardgrid" id="courtcards"></div></div>
     <div class="rowbtns flow-foot">
       <button id="courtdone">◂ BACK</button>
       <button id="courtrules" hidden>MY RULES ▸</button>
@@ -2322,6 +2324,7 @@
     <div id="intro-scene-title"></div>
     <div id="intro-count" aria-hidden="true"></div>
     <div id="intro-scene-list"></div>
+    <div id="intro-roster" aria-hidden="true"></div>
     <div id="intro-scene-skip">TAP / ANY BUTTON TO SKIP ▸</div>
   </div>
   <div class="intro-poster">
@@ -2517,6 +2520,18 @@
     border:3px solid #2e6bff;color:#f3e9d2;padding:10px 16px;font-family:Oswald,sans-serif;
     font-size:clamp(15px,calc(3.4 * var(--vw)),21px);line-height:1.35;min-width:min(320px,calc(72 * var(--vw)))}
   #intro-scene-list b{color:#9fc2ff;font-weight:600}
+  #intro-roster{position:absolute;left:calc(4 * var(--vw));bottom:calc(7 * var(--vh));
+    background:rgba(5,10,28,.88);border:2px solid #2e6bc2;padding:7px 12px 8px;
+    font-family:Oswald,sans-serif;color:#f3e9d2;line-height:1.3;max-width:min(380px,78vw)}
+  #intro-roster .ir-team{font-family:"Permanent Marker",sans-serif;font-style:italic;
+    font-size:13px;letter-spacing:.06em}
+  #intro-roster .ir-team.home{color:#ffd23f}
+  #intro-roster .ir-team.away{color:#ff8ab5;margin-top:4px}
+  #intro-roster .ir-names{font-size:12.5px;font-weight:700;letter-spacing:.03em;
+    white-space:normal;line-height:1.35}
+  #intro.scene #intro-scene-title{bottom:calc(16 * var(--vh) + 96px)}
+  #intro.scene #intro-scene-list{bottom:calc(9 * var(--vh) + 96px)}
+  #intro.scene #intro-scene-skip{bottom:calc(7 * var(--vh) + 104px)}
   #intro-scene-skip{position:absolute;right:calc(4 * var(--vw));bottom:calc(8 * var(--vh));font-family:Oswald,sans-serif;
     font-weight:700;letter-spacing:.18em;font-size:12px;color:rgba(255,255,255,.85);
     text-shadow:1.5px 1.5px 0 rgba(0,0,0,.7)}
@@ -4163,6 +4178,204 @@
   body.stage-rotated #courtmenu .box{padding:5px 8px}
   body.stage-rotated #courtmenu .box h2{display:none}
 
+  /* ================================================================
+     Kevin pass Dec 30 (authoritative; last wins)
+     1 Choose Players blank grid: .ts-teams carried align-items:start
+       from the old layout and .ts-body flex-basis:0, so each team
+       box sized to content and the body collapsed to 0 height —
+       headers/info/footer painted, busts+stats clipped. Stretch
+       the teams, give the body a real basis + floor.
+     2 Choose Court: title is the exact CHOOSE PLAYERS title
+       (Permanent Marker italic, clamp(26px,4.6vh,40px), white +
+       #f2c14e second word, #1d5fc4 hard shadow); cards show a
+       drawn court preview, one Vol.2-style line, whole card is
+       the button, no PLAY HERE, no orange COURT label.
+     3 Bottom controls bar: smaller, faded, one line.
+     4 Marker fonts: Permanent Marker only ships weight 400, so
+       weight:900+italic made the browser pick Barlow 900 italic
+       for moves/combo. Marker text is weight 400 italic (synthetic
+       oblique) in Vol.2 orange with a yellow sub-line — feed,
+       callout, combo, prompt, banner, Gamebreaker, score.
+     5 Scores sit close to the middle top (Vol.2 3|4) in blue-
+       outline dark boxes so the score is always in view; GB bars
+       run outward from center, feed lane drops below the scores.
+     ================================================================ */
+  /* --- 1 Choose Players --- */
+  #teamselect .ts-teams{align-items:stretch}
+  #teamselect .ts-team{height:100%}
+  #teamselect .ts-body{flex:1 1 auto;min-height:170px}
+  #teamselect .ts-slots{height:auto;align-self:stretch}
+  #teamselect .ts-bust{min-height:74px}
+  #teamselect .ts-stats .srow{grid-template-columns:42px minmax(0,1fr) 16px;
+    grid-template-areas:"lab segs num";column-gap:5px}
+  body.phone:not(.stage-rotated) #teamselect .ts-teams{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(2,minmax(0,1fr))}
+  body.phone:not(.stage-rotated) #teamselect .ts-body{min-height:0}
+  body.phone:not(.stage-rotated) #teamselect .ts-bust{
+    min-height:52px;aspect-ratio:16/10}
+  body.stage-rotated #teamselect .ts-body{min-height:0}
+  /* --- 2 Choose Court --- */
+  #courtmenu .court-title{font-family:var(--font-locked)!important;
+    font-style:italic;font-weight:400;
+    font-size:clamp(26px,calc(4.6 * var(--vh)),40px);line-height:1;
+    margin:0;color:#fff;letter-spacing:.01em;
+    text-shadow:3px 3px 0 #1d5fc4,6px 6px 0 rgba(6,10,22,.7)}
+  #courtmenu .court-title .alt{color:#f2c14e;
+    text-shadow:3px 3px 0 #1d5fc4,6px 6px 0 rgba(6,10,22,.7)}
+  body.stage-rotated #courtmenu .court-title{font-size:20px}
+  #courtmenu .court-box{margin-top:8px}
+  #courtcards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  #courtcards .courtcard{position:relative;display:block;width:100%;
+    text-align:left;padding:0;overflow:hidden;cursor:pointer;
+    background:#0d1830;color:#e8dcc0;border:3px solid #2e4a7a;
+    font-family:inherit}
+  #courtcards .courtcard:hover{border-color:#7ab8e8}
+  #courtcards .courtcard.on{border-color:#e8762e;
+    box-shadow:4px 4px 0 #c95e1e;background:#14244a}
+  #courtcards .courtcard:focus-visible{outline:3px solid #fff;
+    outline-offset:-3px}
+  #courtcards .courtpreview{display:block;width:100%;height:auto;
+    aspect-ratio:9/5;object-fit:cover;background:#0a1122}
+  #courtcards .courtcard .body{padding:7px 10px 9px}
+  #courtcards .courtcard b{display:block;font-size:16px;
+    letter-spacing:.04em;color:#f3e9d2}
+  #courtcards .courtcard span{display:block;font-size:12px;
+    line-height:1.35;color:#93a5c4;margin-top:2px}
+  #courtcards .courtcheck{position:absolute;right:7px;top:7px;
+    width:24px;height:24px;border-radius:50%;display:grid;
+    place-items:center;background:#e8762e;color:#fff3df;
+    border:2px solid #17130e;font-weight:900;font-size:14px;
+    box-shadow:0 0 10px rgba(232,118,46,.8)}
+  body.stage-rotated #courtcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.stage-rotated #courtcards .courtcard .body{padding:4px 7px 6px}
+  body.stage-rotated #courtcards .courtcard b{font-size:12.5px}
+  body.stage-rotated #courtcards .courtcard span{font-size:10px}
+  /* --- 3 bottom controls bar --- */
+  #acceptbar,#padnavhint{font-size:10.5px;padding:3px 10px;
+    letter-spacing:.04em;opacity:.52;max-width:min(680px,calc(92 * var(--vw)));
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    bottom:calc(5px + max(var(--safe-bottom),var(--host-bottom)));
+    border-width:1.5px;box-shadow:none}
+  /* --- 4 marker fonts (weight 400 or the browser swaps faces) --- */
+  .feeditem,#callout,#combotext,#prompt,#banner,#swing,#shotfb,
+  .feeditem small{
+    font-family:var(--font-locked)!important;font-style:italic;
+    font-weight:400!important}
+  .feeditem{color:#f2762e;
+    text-shadow:2.5px 2.5px 0 #0a0f1e,4px 4px 0 rgba(0,0,0,.55)}
+  .feeditem small{color:#ffd23f;letter-spacing:.05em;
+    font-size:clamp(11px,calc(1.9 * var(--vw)),15px)}
+  #callout{color:#f2762e!important;
+    text-shadow:3px 3px 0 #0a0f1e,6px 6px 0 rgba(0,0,0,.55)!important}
+  #combotext{color:#f2762e;font-size:clamp(15px,calc(2.6 * var(--vw)),21px);
+    text-shadow:2.5px 2.5px 0 #0a0f1e,4px 4px 0 rgba(0,0,0,.55)}
+  #prompt{color:#ffd23f;font-size:clamp(13px,calc(2.4 * var(--vw)),17px);
+    letter-spacing:.03em}
+  #banner,#swing{color:#f2762e}
+  /* Gamebreaker + score: clean HUD type, marker is for moves */
+  #gbtitle b,#gbswing b{font-family:Anton,sans-serif;font-weight:400;
+    font-style:normal;color:#f2762e;letter-spacing:.04em}
+  #gbswing small{font-family:Oswald,sans-serif;font-weight:700;
+    color:#ffd23f;letter-spacing:.14em}
+  .th-score{font-family:Anton,sans-serif;font-weight:400;font-style:normal}
+  .th-name span{font-family:Oswald,sans-serif;font-weight:700;
+    color:#f2762e;letter-spacing:.1em}
+  /* --- 5 scores close to the middle, blue outline, dark inside --- */
+  .teamhud{--hudw:min(242px,calc(34 * var(--vw)));width:var(--hudw);
+    top:calc(8px + var(--safe-top));left:calc(50% - var(--hudw) - 6px);
+    right:auto;display:grid;align-items:center;column-gap:8px;row-gap:2px;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"name score" "gb gb" "turbo turbo";
+    padding:5px 9px 6px;background:rgba(4,8,20,.9);
+    border:2.5px solid #2e6bc2;outline:none;
+    box-shadow:4px 4px 0 rgba(0,0,0,.55)}
+  .teamhud.away{left:calc(50% + 6px);right:auto;text-align:left;
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"score name" "gb gb" "turbo turbo"}
+  .th-name{grid-area:name}
+  .teamhud.away .th-name{justify-content:flex-end}
+  .th-bar.gb{grid-area:gb}.th-bar.turbo{grid-area:turbo}
+  .th-score{grid-area:score;font-size:30px;line-height:1;color:#ffd23f;
+    background:#050a18;border:2px solid #2e6bc2;padding:1px 9px 3px;
+    text-shadow:2px 2px 0 #7a2e16}
+  #topmid{top:calc(88px + var(--safe-top))}
+  body.phone .teamhud{--hudw:min(152px,calc(38 * var(--vw)));
+    padding:4px 7px 5px}
+  body.phone .th-score{font-size:20px;padding:0 6px 2px}
+  body.phone.playing #topmid{top:calc(72px + var(--safe-top))}
+  body.phone.playing #prompt{top:calc(118px + var(--safe-top))}
+  body.stage-rotated.playing #topmid{top:calc(72px + var(--safe-top))}
+
+  /* portrait footer: prompt text yields so COURT is never cropped */
+  body.phone:not(.stage-rotated) #teamselect .ts-choose,
+  body.phone:not(.stage-rotated) #teamselect .ts-scrollhint{display:none}
+  body.phone:not(.stage-rotated) #teamselect .ts-promptbar button{
+    flex:1 1 0;min-width:0;padding:6px 4px}
+  body.phone:not(.stage-rotated) #teamselect #teamstart{flex:1.3 1 0}
+
+  /* team logos on the outer sides of the score boxes (Vol.2):
+     original basketball badge in each captain's kit colors */
+  .teamhud{grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"logo name score" "logo gb gb" "logo turbo turbo"}
+  .teamhud.away{grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"score name logo" "gb gb logo" "turbo turbo logo"}
+  .th-logo{grid-area:logo;width:42px;height:42px;align-self:center}
+  .th-logo svg{display:block;width:100%;height:100%;
+    filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
+  body.phone .th-logo{width:30px;height:30px}
+
+  body.phone:not(.stage-rotated) #courtcards{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body.phone:not(.stage-rotated) #courtcards .courtcard b{font-size:13.5px}
+  body.phone:not(.stage-rotated) #courtcards .courtcard span{font-size:10.5px}
+  /* phone HUD: older body.phone grid areas outranked the logo
+     layout and auto-placed logos into a tall empty row */
+  body.phone .teamhud,body.phone.playing .teamhud{
+    width:var(--hudw);grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"logo name score" "logo gb gb" "logo turbo turbo"}
+  body.phone .teamhud.away,body.phone.playing .teamhud.away{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"score name logo" "gb gb logo" "turbo turbo logo"}
+  body.phone .th-name{min-width:0}
+  body.phone .th-logo{width:28px;height:28px}
+  /* --- speech-bubble prompt, bottom-left (video-game style) --- */
+  #controlled{display:none!important}
+  #prompt{left:14px;right:auto;transform:none;text-align:left;
+    bottom:calc(16px + max(var(--safe-bottom),var(--host-bottom)));
+    top:auto;max-width:min(420px,calc(44 * var(--vw)));
+    background:#ffd23f;color:#17130e;border:3px solid #17130e;
+    border-radius:18px 18px 18px 5px;padding:8px 15px 10px;
+    box-shadow:5px 5px 0 #a83226,8px 8px 0 rgba(0,0,0,.45);
+    text-shadow:none;transform:rotate(-1.4deg);pointer-events:none}
+  #prompt:empty{display:none}
+  #prompt:after{content:"";position:absolute;left:28px;bottom:-12px;
+    width:17px;height:17px;background:#ffd23f;
+    border-right:3px solid #17130e;border-bottom:3px solid #17130e;
+    transform:rotate(45deg) skew(14deg,14deg)}
+  /* phone: bubble style, but stay in the top lane clear of thumbs */
+  body.phone.playing #prompt{left:10px;right:auto;
+    max-width:min(300px,calc(58 * var(--vw)));text-align:left;
+    top:auto;bottom:calc(152px + var(--phone-bottom,10px));
+    font-size:14px;padding:7px 12px 8px;
+    background:#ffd23f;color:#17130e;border:3px solid #17130e;
+    border-radius:18px 18px 18px 5px;
+    box-shadow:5px 5px 0 #a83226,8px 8px 0 rgba(0,0,0,.45);
+    transform:rotate(-1.4deg);z-index:8}
+  /* --- static main-controls, bottom-right, non-mobile only:
+     same footprint as the old bottom-left bar, quieter --- */
+  #ctlhud{right:12px;left:auto;
+    bottom:calc(10px + max(var(--safe-bottom),var(--host-bottom)));
+    opacity:.48;background:rgba(6,10,24,.72);
+    border:1.5px solid rgba(243,233,210,.35);border-radius:10px;
+    color:#e8dcc0;padding:4px 11px;font-size:11px;font-weight:700;
+    line-height:1.45;letter-spacing:.05em;text-align:right;
+    max-width:min(540px,calc(52 * var(--vw)));white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #ctlhud b{color:#ffd23f}
+  body.phone #ctlhud,body.touch #ctlhud{display:none!important}
+  body.phone:not(.stage-rotated) #courtcards .courtcard .body{padding:5px 8px 7px}
+
 </style>
 
 
@@ -4714,6 +4927,35 @@ function applyTeamKits(){
   });
   TEAM_KITS.resolved={home:{jersey:home.jersey,trim:home.trim},
     away:{jersey:away.jersey,trim:away.trim}};
+  /* score-box team logos (Vol.2 sides): HOME = crown, AWAY =
+     shooting star, original badge art in each team's kit colors */
+  try{[["logo-home",home,"crown"],["logo-away",away,"star"]]
+    .forEach(([id,c,kind])=>{
+      const el=document.getElementById(id);if(!el)return;
+      const j=hexCss(c.jersey),t=hexCss(c.trim);
+      const art=kind==="crown"
+        ?'<path d="M10 34 L7 16 L17 24 L24 10 L31 24 L41 16 L38 34 Z"'+
+         ' fill="'+t+'" stroke="rgba(0,0,0,.55)" stroke-width="1.6"'+
+         ' stroke-linejoin="round"/>'+
+         '<rect x="10" y="35" width="28" height="4.5" rx="1.5" fill="'+t+
+         '" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/>'+
+         '<circle cx="7" cy="13" r="3" fill="'+t+'"/>'+
+         '<circle cx="24" cy="7" r="3.4" fill="'+t+'"/>'+
+         '<circle cx="41" cy="13" r="3" fill="'+t+'"/>'
+        :'<path d="M35 7 L38.2 16.5 L48 16.8 L40.2 22.8 L43 32.5 L35 27'+
+         ' L27 32.5 L29.8 22.8 L22 16.8 L31.8 16.5 Z" fill="'+t+
+         '" stroke="rgba(0,0,0,.55)" stroke-width="1.6"'+
+         ' stroke-linejoin="round" transform="translate(-4,2) scale(.92)"/>'+
+         '<path d="M6 40 L24 26 M4 33 L20 22 M10 45 L27 31" fill="none"'+
+         ' stroke="'+t+'" stroke-width="3.4" stroke-linecap="round"/>'+
+         '<path d="M6 40 L24 26" fill="none" stroke="rgba(0,0,0,.35)"'+
+         ' stroke-width="1.2" stroke-linecap="round"/>';
+      el.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+
+        '<circle cx="24" cy="24" r="21" fill="'+j+
+        '" stroke="'+t+'" stroke-width="3.5"/>'+
+        '<path d="M3 24h42M24 3v42" fill="none" stroke="'+t+
+        '" stroke-width="1.6" opacity=".4"/>'+art+'</svg>';});
+  }catch(e){/* HUD not built yet */}
   try{muralContext.home=hexCss(home.trim);muralContext.away=hexCss(away.trim);
     refreshMural();}catch(e){/* mural not built yet */}
 }
@@ -4761,6 +5003,7 @@ function renderKitPicker(){
 /* ---------------- court themes (original fictional courts) ---------------- */
 const THEMES=[
  {id:"dusk",name:"Dusk Mural",desc:"Dark blue night, orange floodlights, graffiti mural, chain-link. The home court.",
+  blurb:"Under the lights. Nobody calls fouls.",
   skyTop:"#05080f",skyMid:"#0d1830",skyLow:"#8a3c16",fog:0x0b1220,sun:0xff8a3d,sunI:1.45,
   hemiSky:0x8aa8d8,hemiGround:0x141a24,floor:"#22262e",zoneA:"#12365c",zoneB:"#6e2a14",
   line:"#d8c9a3",accent:"#e8762e",courtText:"STREETBALL",mural1:"#131c30",mural2:"#070b16",
@@ -4768,6 +5011,7 @@ const THEMES=[
   muralSub:"HOME COURT",titleColor:"#f2a03d",crowd:1,fence:true,bleachers:false,
   board:0xb8c8d4,rim:0xe4572e,ambient:"city",sw:"linear-gradient(180deg,#0d1830,#8a3c16 60%,#141a24)"},
  {id:"rooftop",name:"Uptown Rooftop",desc:"Sunset over the skyline, wind off the water tower.",
+  blurb:"Top of the city. Wind takes weak jumpers.",
   skyTop:"#2c2a55",skyMid:"#a84a5e",skyLow:"#f2994a",fog:0x5e3a52,sun:0xffb37a,sunI:1.6,
   hemiSky:0xffc79a,hemiGround:0x333a44,floor:"#3d4148",zoneA:"#2e5c6e",zoneB:"#96502e",
   line:"#f3e9d2",accent:"#f2c14e",courtText:"UPTOWN",mural1:"#3a3350",mural2:"#262040",
@@ -4775,6 +5019,7 @@ const THEMES=[
   muralSub:"ROOFTOP RUN",titleColor:"#f3e9d2",crowd:.55,fence:true,bleachers:false,
   board:0xdcecf5,rim:0xe4572e,ambient:"wind",sw:"linear-gradient(180deg,#f2994a,#a84a5e 55%,#3d4148)"},
  {id:"uptown",name:"Uptown Concrete",desc:"Daylight concrete, chain-link, brick wall, dome and trees behind the fence.",
+  blurb:"Concrete jungle. Earn every bucket.",
   skyTop:"#7aa8c9",skyMid:"#b8cdd8",skyLow:"#e8e2d4",fog:0xb8c4c9,sun:0xfff2d8,sunI:1.5,
   hemiSky:0xd8e8f5,hemiGround:0x5e5a50,floor:"#7e8286",zoneA:"#31556e",zoneB:"#7a3a2e",
   line:"#f7efdc",accent:"#c94a20",courtText:"UPTOWN",mural1:"#7a4a38",mural2:"#5e3828",
@@ -4782,6 +5027,7 @@ const THEMES=[
   muralSub:"CONCRETE RUN",titleColor:"#f7efdc",crowd:.75,fence:true,bleachers:false,
   board:0xe8e2d4,rim:0xc94a20,ambient:"birds",sw:"linear-gradient(180deg,#b8cdd8,#8f9296 55%,#5e3828)"},
  {id:"gym",name:"Indoor Gym",desc:"Warm wood, bleachers, squeaky shoes, banners.",
+  blurb:"Squeaky floors. Home-court cooking.",
   skyTop:"#3a2c22",skyMid:"#5e4632",skyLow:"#8f6b45",fog:0x4a3828,sun:0xffd9a0,sunI:1.25,
   hemiSky:0xffe2b0,hemiGround:0x4a3828,floor:"#9a6b3f",zoneA:"#14666e",zoneB:"#8f3a2a",
   line:"#f7efdc",accent:"#f2a03d",courtText:"HOME GYM",mural1:"#5e4632",mural2:"#40301f",
@@ -4789,6 +5035,7 @@ const THEMES=[
   muralSub:"EST. FOREVER",titleColor:"#f7efdc",crowd:.8,fence:false,bleachers:true,
   board:0xf3e9d2,rim:0xd84a20,ambient:"gym",sw:"linear-gradient(180deg,#8f6b45,#9a6b3f 60%,#5e4632)"},
  {id:"oakland",name:"Oakland Blacktop",desc:"Warm noon sun, cracked concrete, gritty chain-link on every side, brick and skyline behind the fence.",
+  blurb:"Noon sun, cracked blacktop. Bring your game.",
   skyTop:"#2f7fc4",skyMid:"#8fc3e4",skyLow:"#f2d8a0",fog:0xc4d4dc,sun:0xffe8c0,sunI:1.55,
   hemiSky:0xd8ecfa,hemiGround:0x6e5a44,floor:"#6f716e",zoneA:"#2456a8",zoneB:"#b03a2a",
   line:"#f3e9d2",accent:"#f2a03d",courtText:"BLACKTOP",mural1:"#5e5648",mural2:"#403a30",
@@ -4796,6 +5043,7 @@ const THEMES=[
   muralSub:"NOON RUN",titleColor:"#f3e9d2",crowd:.7,fence:true,bleachers:false,
   board:0xe8e2d4,rim:0xe4572e,ambient:"birds",sw:"linear-gradient(180deg,#6ea8c9,#d8e4e0 55%,#3c4046)"},
  {id:"venice",name:"Venice Beach",desc:"Ocean breeze, palm shadows, boardwalk crowd.",
+  blurb:"Boardwalk crowd. Show out or sit down.",
   skyTop:"#2a6b8f",skyMid:"#e88a5e",skyLow:"#f7c873",fog:0xc98a6e,sun:0xffc79a,sunI:1.7,
   hemiSky:0xffd9a0,hemiGround:0x3a5a5e,floor:"#2e6b72",zoneA:"#e8762e",zoneB:"#14666e",
   line:"#f7efdc",accent:"#f7c873",courtText:"VENICE",mural1:"#2e5c6e",mural2:"#1e4050",
@@ -4803,6 +5051,7 @@ const THEMES=[
   muralSub:"BEACH RUN",titleColor:"#f7efdc",crowd:1,fence:false,bleachers:true,
   board:0xdcecf5,rim:0xe4572e,ambient:"ocean",sw:"linear-gradient(180deg,#f7c873,#e88a5e 50%,#2e6b72)"},
  {id:"neon",name:"Night Neon",desc:"Controlled neon: teal and amber on dark asphalt.",
+  blurb:"After dark. The whole city watches.",
   skyTop:"#0d1226",skyMid:"#1c2a44",skyLow:"#3a4a5e",fog:0x141c30,sun:0xaee6ff,sunI:.8,
   hemiSky:0x7ab8d8,hemiGround:0x141c26,floor:"#232a33",zoneA:"#0f4a52",zoneB:"#6e2a22",
   line:"#e8e2d4",accent:"#f2a03d",courtText:"NIGHT RUN",mural1:"#141c30",mural2:"#0d1226",
@@ -4810,6 +5059,7 @@ const THEMES=[
   muralSub:"AFTER DARK",titleColor:"#7ad8e0",crowd:.6,fence:true,bleachers:false,
   board:0xcfe0ea,rim:0xf2762e,ambient:"neon",sw:"linear-gradient(180deg,#0d1226,#1c2a44 55%,#0f6b72)"},
  {id:"retro",name:"Retro 1978",desc:"Cream, rust and olive. Short shorts energy, big fundamentals.",
+  blurb:"Short shorts. Big fundamentals.",
   skyTop:"#6e5a44",skyMid:"#c98a5e",skyLow:"#f2d8a0",fog:0xb88a62,sun:0xffd9a0,sunI:1.45,
   hemiSky:0xf7e2b8,hemiGround:0x5e5040,floor:"#7a6b52",zoneA:"#5c6650",zoneB:"#96502e",
   line:"#f7efdc",accent:"#c96a2e",courtText:"EST. 1978",mural1:"#6e5a44",mural2:"#4a3d2c",
@@ -7263,10 +7513,20 @@ function scheduleShotQueue(){
   if(_shotTimer)return;
   _shotTimer=setTimeout(()=>{
     _shotTimer=0;
-    const key=Object.keys(_shotQueue)[0];
+    /* chosen/cursor busts render first: number placeholders on
+       locked-in players read as broken faces */
+    let key=Object.keys(_shotQueue)[0];
+    document.querySelectorAll(
+      ".ts-bust.chosen .modelshot-empty[data-shot-key],"+
+      ".ts-bust.cursor .modelshot-empty[data-shot-key]")
+      .forEach(el=>{if(_shotQueue[el.dataset.shotKey])
+        key=el.dataset.shotKey;});
     if(!key)return;
     const def=_shotQueue[key];delete _shotQueue[key];
     const url=modelShot(def);
+    if(!url&&(def._shotTries=(def._shotTries||0)+1)<14){
+      _shotQueue[key]=def; /* GLB may still be loading: retry */
+      setTimeout(scheduleShotQueue,420);}
     if(url)document.querySelectorAll(".modelshot-empty[data-shot-key]")
       .forEach(el=>{if(el.dataset.shotKey===key){
         const img=document.createElement("img");
@@ -7582,19 +7842,91 @@ function buildCreator(){
     }catch(e){$("codemsg").textContent="That code didn't parse — check and retry.";}};
 }
 /* court + music picker */
+/* Court preview: one small cached canvas per court, drawn from the
+   court's own sky/wall/floor/zone colors — sky, mural wall, fence
+   or bleachers, painted court in perspective, both hoops. No 3D
+   render, no per-frame cost; drawn once, reused every open. */
+const _courtPreviewCache={};
+function courtPreviewURL(th){
+  if(_courtPreviewCache[th.id])return _courtPreviewCache[th.id];
+  const W=360,H=200,c=document.createElement("canvas");
+  c.width=W;c.height=H;const g=c.getContext("2d");
+  const sky=g.createLinearGradient(0,0,0,112);
+  sky.addColorStop(0,th.skyTop);sky.addColorStop(.55,th.skyMid);
+  sky.addColorStop(1,th.skyLow);g.fillStyle=sky;g.fillRect(0,0,W,112);
+  g.globalAlpha=.5;g.fillStyle=th.skyLow;
+  g.beginPath();g.arc(292,34,17,0,7);g.fill();g.globalAlpha=1;
+  const wall=g.createLinearGradient(0,52,0,112);
+  wall.addColorStop(0,th.mural1);wall.addColorStop(1,th.mural2);
+  g.fillStyle=wall;g.fillRect(0,52,W,60);
+  g.strokeStyle="rgba(0,0,0,.3)";g.lineWidth=1;
+  for(let y=62;y<112;y+=10){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  g.fillStyle=th.titleColor;g.globalAlpha=.85;g.textAlign="center";
+  g.font="italic 21px 'Permanent Marker',Arial,sans-serif";
+  g.fillText(th.muralTitle,W/2,88);g.globalAlpha=1;
+  if(th.bleachers){for(let r=0;r<3;r++){
+    g.fillStyle=r%2?"#7a5a38":"#8f6b45";
+    g.fillRect(24,96+r*6,W-48,4);}}
+  /* court in perspective: x[-13,13] z[-7,7] -> trapezoid */
+  const P=(x,z)=>{const t=(z+7)/14;
+    return[180+(x/13)*(112+62*t),112+82*t];};
+  const poly=(pts,fill)=>{g.fillStyle=fill;g.beginPath();
+    pts.forEach((q,i)=>{const r=P(q[0],q[1]);
+      i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]);});
+    g.closePath();g.fill();};
+  const line=(pts,style,w)=>{g.strokeStyle=style;g.lineWidth=w;
+    g.beginPath();pts.forEach((q,i)=>{const r=P(q[0],q[1]);
+      i?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1]);});g.stroke();};
+  poly([[-13,-7],[13,-7],[13,7],[-13,7]],th.floor);
+  poly([[-13,-2.45],[-7.6,-2.45],[-7.6,2.45],[-13,2.45]],th.zoneA);
+  poly([[7.6,-2.45],[13,-2.45],[13,2.45],[7.6,2.45]],th.zoneB);
+  g.strokeStyle=th.line;g.lineWidth=2;
+  const cc0=P(0,0);g.beginPath();
+  g.ellipse(cc0[0],cc0[1],24,8,0,0,7);g.stroke();
+  line([[0,-7],[0,7]],th.line,2);
+  line([[-13,-7],[13,-7],[13,7],[-13,7],[-13,-7]],th.line,2.5);
+  [-1,1].forEach(sd=>{
+    line([[sd*13,-2.45],[sd*7.6,-2.45],[sd*7.6,2.45],[sd*13,2.45]],
+      th.line,2);
+    g.strokeStyle=th.accent;g.lineWidth=2.5;g.beginPath();
+    for(let a=-1.15;a<=1.15;a+=.12){
+      const r=P(sd*11.35-Math.cos(a)*6.1*sd,Math.sin(a)*6.1);
+      a===-1.15?g.moveTo(r[0],r[1]):g.lineTo(r[0],r[1]);}
+    g.stroke();
+    /* hoop: pole, board, rim */
+    const base=P(sd*12.6,0),bx=base[0]-sd*7;
+    g.strokeStyle="#2e3444";g.lineWidth=3;
+    g.beginPath();g.moveTo(base[0],base[1]);g.lineTo(base[0],62);g.stroke();
+    g.fillStyle="rgba(220,240,255,.85)";
+    g.fillRect(bx-13,44,26,17);
+    g.strokeStyle="#fff";g.lineWidth=2;g.strokeRect(bx-13,44,26,17);
+    g.strokeStyle="#e4572e";g.lineWidth=2.5;
+    g.beginPath();g.ellipse(bx-sd*4,64,7,2.6,0,0,7);g.stroke();});
+  if(th.fence){g.strokeStyle="rgba(190,205,225,.4)";g.lineWidth=1;
+    for(let x=-H;x<W;x+=11){
+      g.beginPath();g.moveTo(x,112);g.lineTo(x+34,52);g.stroke();
+      g.beginPath();g.moveTo(x,52);g.lineTo(x+34,112);g.stroke();}}
+  const url=c.toDataURL("image/png");
+  _courtPreviewCache[th.id]=url;return url;}
 function renderCourtMenu(){
   const cc=$("courtcards");cc.innerHTML="";
   THEMES.forEach(th=>{
-    const card=document.createElement("div");
-    card.className="pickcard"+(currentTheme.id===th.id?" on":"");
+    const on=currentTheme.id===th.id;
+    const card=document.createElement("button");
+    card.type="button";
+    card.className="pickcard courtcard"+(on?" on":"");
     card.dataset.court=th.id;
-    card.innerHTML='<div class="swatch" style="background:'+th.sw+'"></div>'+
-      '<div class="body"><b>'+th.name+'</b><span>'+th.desc+'</span></div>';
-    const acts=document.createElement("div");acts.className="acts";
-    const b=document.createElement("button");b.textContent=currentTheme.id===th.id?"✓ PLAYING HERE":"PLAY HERE";
-    b.classList.toggle("on",currentTheme.id===th.id);
-    b.onclick=()=>{AudioSys.init();applyCourt(th.id);renderCourtMenu();};
-    acts.appendChild(b);card.appendChild(acts);cc.appendChild(card);});
+    card.setAttribute("aria-pressed",String(on));
+    card.setAttribute("aria-label",th.name+". "+(th.blurb||"")+
+      (on?" Selected.":" Tap to play here."));
+    card.innerHTML='<img class="courtpreview" alt="" src="'+
+      courtPreviewURL(th)+'">'+(on?'<span class="courtcheck">✓</span>':"")+
+      '<span class="body"><b>'+th.name+'</b><span>'+
+      (th.blurb||th.desc)+'</span></span>';
+    card.onclick=()=>{AudioSys.init();applyCourt(th.id);renderCourtMenu();
+      const el=cc.querySelector('[data-court="'+th.id+'"]');
+      if(el)try{el.focus({preventScroll:true});}catch(_){}};
+    cc.appendChild(card);});
   const kc=$("kitcards");kc.innerHTML="";
   TRACKS.forEach(tr=>{
     const card=document.createElement("div");card.dataset.track=tr.id;
@@ -7654,6 +7986,8 @@ function openCourtMenu(from){
   $("courtdone").textContent=flow?"◂ PLAYERS":"◂ BACK";
   $("courtmenu").hidden=false;renderCourtMenu();
   try{$(flow?"courtplay":"courtdone").focus({preventScroll:true});}catch(_){}
+  const sel=$("courtmenu").querySelector('.courtcard[aria-pressed="true"]');
+  if(sel)try{sel.scrollIntoView({block:"nearest"});}catch(_){}
 }
 function updateNowPlaying(){
   const np=$("nowplaying"),cur=AudioSys.cur&&TRACK_BY_ID[AudioSys.cur.id];
@@ -8126,7 +8460,9 @@ function showLoadScreen(era){
     lsCam.position.set(Math.sin(t*.42)*.42,
       1.55+Math.sin(t*.63)*.12,baseZ+Math.sin(t*.5)*.24);
     lsCam.lookAt(Math.sin(t*.42)*-.12,1.08,0);
-    const fill=Math.min(1,(performance.now()-lsStart)/1700);
+    const modelsReady=typeof QBUF!=="undefined"&&!!QBUF;
+    const fill=(modelsReady||performance.now()-lsStart>6000)?1:
+      Math.min(.86,(performance.now()-lsStart)/1700);
     $("ls-fill").style.width=Math.round(fill*100)+"%";
     if(fill>=1&&!lsReady){lsReady=true;
       const pr3=$("ls-press");pr3.textContent="PRESS START · TAP TO PLAY";
@@ -8437,13 +8773,14 @@ function buildTeamGrid(){
       let drag=null;
       wrap.addEventListener("pointerdown",e=>{
         drag={id:e.pointerId,x:e.clientX,y:e.clientY,
-          top:wrap.scrollTop,moved:false};
-        try{wrap.setPointerCapture(e.pointerId);}catch(_){}});
+          top:wrap.scrollTop,moved:false};});
       wrap.addEventListener("pointermove",e=>{
         if(!drag||e.pointerId!==drag.id)return;
         const d=logicalDelta(e.clientX-drag.x,e.clientY-drag.y);
         if(!drag.moved&&Math.hypot(d.x,d.y)<8)return;
-        drag.moved=true;wrap.classList.add("dragging");
+        if(!drag.moved){drag.moved=true;
+          try{wrap.setPointerCapture(e.pointerId);}catch(_){}}
+        wrap.classList.add("dragging");
         wrap.scrollTop=drag.top-d.y;});
       const endDrag=e=>{if(drag&&drag.moved)wrap._tsDragged=true;
         drag=null;wrap.classList.remove("dragging");
@@ -8562,8 +8899,10 @@ function openTeamSelect(){
   tsCursor.away=tsDefaultCursor("away");
   renderTeamSelect();
   ["away","home"].forEach(side=>{
-    const el=document.querySelector("#ts-"+side+" .ts-bust.cursor");
-    if(el)el.scrollIntoView({block:"center"});});}
+    const wrap=$("ts-"+side);
+    const el=wrap&&wrap.querySelector(".ts-bust.cursor");
+    if(wrap&&el)wrap.scrollTop=Math.max(0,
+      el.offsetTop-wrap.clientHeight/2+el.offsetHeight/2);});}
 function closeTeamSelect(){
   $("teamselect").hidden=true;$("menu").hidden=false;
   buildSetup();menuPose();
@@ -8868,7 +9207,9 @@ addEventListener("keydown",e=>{
   if(typeof lsOpen!=="undefined"&&lsOpen){ /* any key skips loading */
     e.preventDefault();AudioSys.init();hideLoadScreen();return;}
   if(G.state==="intro"){ /* any key skips intro, before menu nav */
-    e.preventDefault();keys[e.code]=true;AudioSys.init();skipIntro();return;}
+    e.preventDefault();if(e.repeat)return;
+    if(KEYMAP[e.code]==="shoot")return; /* K = jump ball, not skip */
+    keys[e.code]=true;AudioSys.init();skipIntro();return;}
   if(typingTarget(e))return;
   const tsEl=$("teamselect");
   if(tsEl&&!tsEl.hidden){
@@ -9168,8 +9509,14 @@ function padNavCandidates(ov){
 }
 function menuScroller(ov){
   if(!ov)return null;
-  if(ov.id==="teamselect"&&ov.scrollHeight>ov.clientHeight+4)return ov;
-  const sels=[".ts-cards",".panel",".controls","#roster","#practice","#movelist"];
+  if(ov.id==="teamselect"){
+    const cur=document.activeElement;
+    const slots=cur&&cur.closest?cur.closest(".ts-slots"):null;
+    if(slots)return slots;
+    const all=ov.querySelectorAll(".ts-slots");
+    for(const el of all)if(el.scrollHeight>el.clientHeight+4)return el;
+    return null;}
+  const sels=["#courtcards",".panel",".controls","#roster","#practice","#movelist"];
   for(const sel of sels){const el=ov.matches&&ov.matches(sel)?ov:ov.querySelector(sel);
     if(el&&el.scrollHeight>el.clientHeight+4)return el;}
   return ov.scrollHeight>ov.clientHeight+4?ov:null;}
@@ -9225,8 +9572,8 @@ function updateAcceptBar(){
   if(!anyMenu||(ov&&(ov.id==="teamselect"||ov.id==="modelcheck"))){h.hidden=true;return;}
   const panel=ov&&ov.id==="practice";
   h.innerHTML=panel
-    ?"🎮 <b>BOTTOM / RIGHT</b> ACCEPT &nbsp;·&nbsp; <span class=\"bk\"><b>LEFT / −</b> BACK TO COURT</span> &nbsp;·&nbsp; STICK MOVE"
-    :"🎮 <b>BOTTOM / RIGHT</b> ACCEPT &nbsp;·&nbsp; <span class=\"bk\"><b>LEFT / −</b> BACK</span> &nbsp;·&nbsp; D-PAD / STICK MOVE · R-STICK SCROLL";
+    ?"🎮 <b>RIGHT</b> YES &nbsp;·&nbsp; <span class=\"bk\"><b>BOTTOM / −</b> BACK TO COURT</span> &nbsp;·&nbsp; STICK MOVE"
+    :"🎮 <b>RIGHT</b> YES &nbsp;·&nbsp; <span class=\"bk\"><b>BOTTOM / −</b> BACK</span> &nbsp;·&nbsp; D-PAD / STICK MOVE · R-STICK SCROLL";
   h.hidden=false;
 }
 function clearPadFocus(){
@@ -9313,7 +9660,13 @@ function padNavMove(ov,dir){
      nearest edge gap wins, then cross-axis alignment. */
   const r=logicalRect(cur),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const horiz=dir==="left"||dir==="right";
-  let best=null,bestTier=9,bestScore=1e18;
+  /* intuitive spatial nav, no skipping/teleporting:
+     left/right only ever lands on a same-row control (real
+     vertical overlap), nearest edge first; if the row ends,
+     focus stays. Up/down only lands in the nearest row band,
+     closest column inside it. Right-up-right-down zigzags and
+     diagonal leaps across the screen cannot happen. */
+  const cands=[];
   for(const e of padNavCandidates(ov)){
     if(e===cur||e.id==="rotatebtn")continue;
     const q=logicalRect(e);
@@ -9321,7 +9674,7 @@ function padNavMove(ov,dir){
     const qx=q.left+q.width/2,qy=q.top+q.height/2;
     const dx=qx-cx,dy=qy-cy;
     const alongC=horiz?(dir==="right"?dx:-dx):(dir==="down"?dy:-dy);
-    if(alongC<6)continue; /* center must lie in the pressed direction */
+    if(alongC<6)continue;
     const gap=dir==="right"?q.left-r.right:dir==="left"?r.left-q.right:
       dir==="down"?q.top-r.bottom:r.top-q.bottom;
     const overlap=horiz?
@@ -9330,15 +9683,23 @@ function padNavMove(ov,dir){
     const minCross=horiz?Math.min(r.height,q.height):Math.min(r.width,q.width);
     const sameLine=overlap>minCross*.45;
     const cross=Math.abs(horiz?dy:dx);
-    /* left/right: same row always wins. up/down: nearest row in
-       order wins, closest column inside that row. */
-    const tier=horiz?(sameLine?0:1):0;
-    const score=horiz?
-      Math.max(gap,-24)*1.6+cross*(sameLine?.6:2.6)+Math.max(0,-gap)*1.2:
-      Math.max(gap,-24)*2.4+cross*1.15+Math.max(0,-gap)*1.2;
-    if(tier<bestTier||(tier===bestTier&&score<bestScore)){
-      bestTier=tier;bestScore=score;best=e;}
+    cands.push({e,gap,overlap,sameLine,cross});}
+  let pool;
+  if(horiz){
+    pool=cands.filter(c=>c.sameLine);
+    if(!pool.length)return; /* row ended: stay put */
+    pool.sort((a,b)=>(Math.max(a.gap,-24)-Math.max(b.gap,-24))||
+      (a.cross-b.cross));
+  }else{
+    pool=cands.filter(c=>c.overlap>0||c.cross<Math.max(r.width,90));
+    if(!pool.length)pool=cands;
+    if(!pool.length)return;
+    const minGap=Math.min(...pool.map(c=>Math.max(c.gap,-24)));
+    pool=pool.filter(c=>Math.max(c.gap,-24)<=minGap+36);
+    pool.sort((a,b)=>(a.cross-b.cross)||
+      (Math.max(a.gap,-24)-Math.max(b.gap,-24)));
   }
+  const best=pool[0]&&pool[0].e;
   if(best){padFocusEl(best);try{AudioSys.ui();}catch(_){}}
 }
 /* right stick in menus: vertical scrolls the menu; horizontal
@@ -9412,8 +9773,10 @@ function padNavBack(ov){
 /* returns true when a confirm/back press was consumed by a menu,
    so the same press never also fires a gameplay action */
 function padMenuNav(pad,btnDown){
-  const confirm=btnDown(PADMAP.pass)||btnDown(PADMAP.shoot);
-  const back=btnDown(PADMAP.trick)||btnDown(8);
+  /* menus: RIGHT face = yes/accept, BOTTOM face = back.
+     (Gameplay mapping is untouched: bottom=pass, right=shoot.) */
+  const confirm=btnDown(PADMAP.shoot);
+  const back=btnDown(PADMAP.pass)||btnDown(8);
   let dir="";
   if(btnDown(12))dir="up";else if(btnDown(13))dir="down";
   else if(btnDown(14))dir="left";else if(btnDown(15))dir="right";
@@ -10199,9 +10562,13 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
   ball.flashy=false;ball.giveAndGo=null;ball.specialPass=null;ball.laneDef=null;
 }
 function contestAt(p){ /* 0 open .. 1 smothered */
+  const rimC=rimPos(p.team);
+  const ax=rimC.x-p.pos.x,az=rimC.z-p.pos.z;
+  const aLen=Math.hypot(ax,az)||1,ux=ax/aLen,uz=az/aLen;
   let c=0;opponents(p).forEach(q=>{const d=dist2d(p.pos,q.pos);
     const range=archOf(q).id==="lockdown"?2.35:2.05;
-    if(d<range){let v=(1-d/range)*.78;
+    let v=0;
+    if(d<range){v=(1-d/range)*.78;
       /* Pump-fake / whiff rule: a defender who bit (or whose
          block didn't hit the ball) is committed in the air. His
          body still has SOME contesting effect on the shooter —
@@ -10214,8 +10581,26 @@ function contestAt(p){ /* 0 open .. 1 smothered */
       else if(q.land>.12)v*=.25;                    /* landing recovery */
       else if(q.y>.35)v*=.55;
       if(q.stun>0||q.reachRecover>0)v*=.25;
-      if(archOf(q).id==="lockdown"&&!(q.bitFake>0))v*=1.18;
-      c=Math.max(c,v);}});
+      if(archOf(q).id==="lockdown"&&!(q.bitFake>0))v*=1.18;}
+      /* hand up BETWEEN ball and hoop contests a little even
+         from a step away: aligned with the shot line + hand up
+         (block jump / airborne) = small contest floor. Behind
+         the shooter his hand is not in the line, so body
+         pressure counts for less. Pump-fake bite / landing
+         still kills it — he committed, disk opens. */
+      const rx=q.pos.x-p.pos.x,rz=q.pos.z-p.pos.z;
+      const along=rx*ux+rz*uz;
+      const lateral=Math.abs(rx*uz-rz*ux);
+      const handUp=q.blockAir||q.y>.12||(q.anim&&q.anim.block>0);
+      if(handUp&&along>.2&&along<aLen-.2&&lateral<.62){
+        let hand=.30*(1-lateral/.62)*(q.y>.35?1:.72)*
+          clamp(1.18-along/3.4,.42,1);
+        if(q.bitFake>0||q.land>.12)hand*=.28;
+        else if(q.blockAir&&q.y>.12&&q.vy<=0)hand*=.55;
+        if(q.stun>0||q.reachRecover>0)hand*=.25;
+        v=Math.max(v,hand);}
+      else if(along<0)v*=.8;
+      c=Math.max(c,v);});
   return clamp(c,0,1);
 }
 /* Vol. 2 shot likelihood — the disk read. Range, Shots rating, defender
@@ -10256,7 +10641,18 @@ function shotLikelihood(p,opts){
   const fade=opts.fade!=null?opts.fade:
     (!!p.fadeDir&&(G.chargeBy===p||p.cpuShootIn>0||p.anim.charge));
   const rawContest=contestAt(p);
-  const contest=fade?rawContest*.42:rawContest; /* fade creates separation */
+  /* fade separation is directional, no blanket discount: fading
+     AWAY from the nearest defender drops his contest hard,
+     sideways helps a little, fading INTO him helps not at all */
+  let fadeMul=1;
+  if(fade&&p.fadeDir){
+    const nd=nearestOpp(p);
+    if(nd.who){
+      const dx=p.pos.x-nd.who.pos.x,dz=p.pos.z-nd.who.pos.z;
+      const L=Math.hypot(dx,dz)||1;
+      const away=(p.fadeDir.x*dx+p.fadeDir.z*dz)/L;
+      fadeMul=away>.35?.42:away>-.1?.72:1;}}
+  const contest=fade?rawContest*fadeMul:rawContest;
   const speed=Math.hypot(p.vel.x,p.vel.z);
   const arch=archOf(p);
   /* steep range curve: inside looks are real, normal deep 2s are
@@ -10616,7 +11012,7 @@ function tryShootRelease(p){
     /* Vol.2 lob sequence: fake sends a mate cutting; he jumps himself,
        handler throws it up (pass) — or jump-fakes and feeds mid-air */
     const rimL=rimPos(p.team);
-    const mate=teammates(p).filter(m=>vertOf(m).score>=54&&
+    const mate=teammates(p).filter(m=>lobEligible(m)&&vertOf(m).score>=54&&
       insideArc(m.pos,m.team)).sort((a,b)=>vertOf(b).score-vertOf(a).score)[0];
     if(mate&&dist2d(p.pos,rimL)>3&&insideArc(p.pos,p.team)){
       mate.lobCut=2.4;mate.lobCalled=false;
@@ -11707,7 +12103,8 @@ function beginIntro(quick){
   const reduced=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   G.reducedMotion=reduced;
   const k=reduced?.75:quick?.95:1.3;   /* duration scale: unrushed */
-  G.state="intro";
+  G.state="intro";G.introStartAt=performance.now();
+  input.pressed={};input.released={};input.padFresh=false;
   $("intro").hidden=false;$("intro").classList.add("scene");
   $("hud").hidden=true;$("touch").style.visibility="hidden";
   ring.visible=false;shotDiskGroup.visible=false;
@@ -11722,6 +12119,13 @@ function beginIntro(quick){
   introCount(null);
   const home=players.filter(q=>q.team===0).sort((a,b)=>a.idx-b.idx);
   const away=players.filter(q=>q.team===1).sort((a,b)=>a.idx-b.idx);
+  /* chosen rosters, bottom-left, for the whole intro/loading beat */
+  const rosterEl=$("intro-roster");
+  if(rosterEl)rosterEl.innerHTML=
+    '<div class="ir-team home">HOME</div><div class="ir-names">'+
+    home.map(q=>escHtml(q.def.name)).join(" · ")+'</div>'+
+    '<div class="ir-team away">AWAY</div><div class="ir-names">'+
+    away.map(q=>escHtml(q.def.name)).join(" · ")+'</div>';
   const A=home[0],B=home[1],C=home[2],D1=away[0],D2=away[1],D3=away[2];
   const rim=rimPos(0);
   const tallest=team=>players.filter(q=>q.team===team)
@@ -12061,6 +12465,9 @@ function endIntro(){
 }
 function skipIntro(){
   if(G.state!=="intro")return;
+  /* grace beat: the tap/Enter that started the game (and key
+     repeat from holding it) must not skip the intro instantly */
+  if(G.introStartAt&&performance.now()-G.introStartAt<750)return;
   endIntro(); /* any button/key/tap: one press, straight to play */}
 function introJumpPress(){
   if(G.state!=="intro"||!G.introJumpReady||G.introJumpPress!=null)return false;
@@ -12297,10 +12704,51 @@ function updateScorebug(popTeam){
 }
 
 /* ---------------- AI ---------------- */
+/* Off-ball spacing roles, by stats — nobody is a headless chicken:
+   LINE  shooter (Shots 80+): wing/corner ON the arc, weak side.
+         Curry/Acuff types live here and do NOT run lobs.
+   BIG   power/size without a jumper (Shaq type): dunker spot /
+         short corner on the baseline, NEVER hanging by the 3.
+         Picks, rolls, baseline runs, lob runups.
+   POINT handle guard: top reset outlet so the handler can swing
+         it back out and re-attack.
+   SLASH everyone else: wing inside the arc, baseline cuts. */
+function spacingRole(p){
+  const r=p.def.r;
+  if((r.power>=84||p.def.h>=2.06)&&r.shots<78)return "big";
+  if(r.shots>=80)return "line";
+  if(r.handles>=86)return "point";
+  return "slash";}
+function lobEligible(p){
+  const r=p.def.r;
+  if(vertOf(p).score<48||r.dunks<62)return false;
+  /* elite shooting guards space the floor, they don't run lobs */
+  if(r.shots>=86&&r.handles>=84&&r.dunks<88)return false;
+  if(p.def.h<1.88&&r.dunks<80)return false;
+  return true;}
 function spacingSpot(p){
-  const d=attackDir(p.team),idx=players.filter(q=>q.team===p.team).indexOf(p);
-  const spots=[[d*3.2,0],[d*8.8,-5.1],[d*9.6,4.6]];
-  const s=spots[idx];
+  const d=attackDir(p.team),handler=ball.owner;
+  const role=spacingRole(p);
+  const rim=rimPos(p.team);
+  /* weak side: opposite the handler, so help has to travel */
+  let side=handler&&handler.pos.z>.8?-1:
+    handler&&handler.pos.z<-.8?1:(p.idx%2?1:-1);
+  const clockLow=modeRules().clock>0&&G.clock<=7&&!G.clockFrozen;
+  let s;
+  if(role==="line"){
+    /* handler deep = corner three; handler up top = wing line.
+       Low clock: sprint to the corner, get open NOW. */
+    s=(clockLow||(handler&&dist2d(handler.pos,rim)<6))?
+      [d*10.3,side*6.15]:[d*6.3,side*5.7];}
+  else if(role==="big")
+    s=clockLow?[d*10.45,-side*2.5]:[d*10.15,-side*3.35];
+  else if(role==="point")
+    s=[d*3.3,side*1.7];
+  else
+    s=clockLow?[d*9.4,side*4.4]:[d*8.6,side*4.9];
+  /* never stack on the other off-ball teammate: flip sides */
+  const mate=players.find(q=>q.team===p.team&&q!==p&&q!==handler);
+  if(mate&&Math.hypot(mate.pos.x-s[0],mate.pos.z-s[1])<2.3)s[1]*=-1;
   /* drift to stay open: away from nearest defender */
   const nd=nearestOpp(p);
   let x=s[0],z=s[1];
@@ -12522,26 +12970,39 @@ function aiThink(p,dt){
   }
   if(myBall){ /* off-ball offense: spacing, cuts, get open */
     if(p.screenPhase){if(updateScreen(p,dt,tier))return;}
+    /* ONE team action at a time: if a teammate already claimed a
+       pick / cut / baseline run / lob, this man holds spacing */
+    const actionBusy=players.some(q=>q.team===p.team&&q!==p&&
+      q!==handler&&(q.screenPhase||q.lobCut>0||q.cutting>0||q.baseRun>0));
     /* teammates call their own pick sometimes: handler pressured,
        beyond the arc, nobody screening yet — tier sets how often */
     if(handler&&handler!==p&&p.pickCd<=0&&G.mode!=="practice"&&
-       !teammates(p).some(q=>q.screenPhase)&&
+       !actionBusy&&
        dist2d(handler.pos,rim)>3.6&&nearestOpp(handler).d<2.7&&
        Math.random()<dt*(handler===me()?
-         .035+.045*tier:.02+.04*tier)){
+         .035+.045*tier:.02+.04*tier)*
+         ((modeRules().clock>0&&G.clock<=7&&!G.clockFrozen)?3.2:1)){
       if(startScreen(p,handler,false))return;}
-    p.cutTimer-=dt;p.lobCd=Math.max(0,(p.lobCd||0)-dt);
+    const clockLow=modeRules().clock>0&&G.clock<=7&&!G.clockFrozen;
+    p.cutTimer-=dt*(clockLow?2.3:1);p.lobCd=Math.max(0,(p.lobCd||0)-dt);
     /* lob cuts come often (Vol.2): checked continuously, not just
        on the cut timer, shorter cooldown between calls */
-    if(p.lobCd<=0&&p.lobCut<=0&&handler&&handler!==p&&
+    if(!actionBusy&&p.lobCd<=0&&p.lobCut<=0&&handler&&handler!==p&&
        dist2d(handler.pos,rim)>3.0&&canAlley(handler,p)&&
-       vertOf(p).score>=48&&Math.random()<dt*(.10+.07*tier)){
+       lobEligible(p)&&Math.random()<dt*(.10+.07*tier)*(clockLow?1.8:1)){
       p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}
     if(p.cutTimer<=0){p.cutTimer=rand(3.5,7)/(0.5+d.passIQ);
-      if(Math.random()<.35+.16*tier)p.cutting=.9;
+      const role=spacingRole(p);
+      /* bigs/slashers run the baseline to the other dunker spot,
+         then lob or cut; shooters relocate on the line instead */
+      if(actionBusy){/* teammate claimed the action: hold spacing */}
+      else if((role==="big"||role==="slash")&&!(p.baseRun>0)&&
+         Math.random()<(clockLow?.62:.42)){
+        p.baseRun=1.8;p.baseRunZ=(p.pos.z>=0?-1:1)*4.55;}
+      else if(Math.random()<.35+.16*tier+(clockLow?.25:0))p.cutting=.9;
       /* lob cut: sprint to the rim, jump and call for it (Vol.2) */
-      if(p.lobCd<=0&&handler&&dist2d(handler.pos,rim)>3.0&&
-         canAlley(handler,p)&&vertOf(p).score>=48&&
+      if(!actionBusy&&p.lobCd<=0&&handler&&dist2d(handler.pos,rim)>3.0&&
+         canAlley(handler,p)&&lobEligible(p)&&
          Math.random()<.58+.15*tier){
         p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}}
     if(p.lobCut>0&&handler&&beyondArc(handler.pos,handler.team))
@@ -12556,7 +13017,18 @@ function aiThink(p,dt){
             actionBtnName("pass","J")+" to throw it up!",1.8);
           feed("LOB CALL",p.def.name+" AT THE RIM");}}
       return;}
-    if(p.cutting>0){p.cutting-=dt;p.aiTarget.copy(rim);
+    if(p.baseRun>0){p.baseRun-=dt;
+      const d=attackDir(p.team);
+      const bz=p.baseRunZ!=null?p.baseRunZ:(p.pos.z>=0?-1:1)*4.55;
+      p.aiTarget.set(d*11.15,0,bz);p.aiSprint=true;
+      p.aiSpeedMul=tier===0?.88:1.02;
+      if(p.baseRun<=0||dist2d(p.pos,p.aiTarget)<.8){
+        p.baseRun=0;
+        if(handler&&dist2d(handler.pos,rim)>3.0&&
+           canAlley(handler,p)&&lobEligible(p)){
+          p.lobCut=2.6;p.lobCd=rand(2.0,3.9);p.lobCalled=false;}
+        else p.cutting=.9;}}
+    else if(p.cutting>0){p.cutting-=dt;p.aiTarget.copy(rim);
       p.aiTarget.x-=attackDir(p.team)*1.4;p.aiSprint=tier>=1;
       p.aiSpeedMul=tier===0?.8:1;}
     else{
@@ -12565,7 +13037,8 @@ function aiThink(p,dt){
       p.aiTarget.set(sp.x+Math.sin(p.idx*3.1)*err,0,
                      sp.z+Math.cos(p.idx*2.2)*err);
       p.aiSpeedMul=tier===0?.8:tier===1?.92:1;
-      p.aiSprint=tier>=2&&dist2d(p.pos,p.aiTarget)>5;
+      p.aiSprint=(tier>=2&&dist2d(p.pos,p.aiTarget)>5)||
+        (clockLow&&dist2d(p.pos,p.aiTarget)>2.2);
     }
     if(handler===me()&&nearestOpp(p).d>3.4&&Math.random()<dt*.25)
       showPrompt(p.def.name+" is WIDE open — "+actionBtnName("pass","J")+" to pass!",1.4);
@@ -14133,7 +14606,7 @@ function pickPlanFor(mate,handler){
       (arch.id==="stretch"||arch.id==="creator"||arch.id==="general"?2.5:0),
     baseline:1.2+r.handles*.03+(arch.id==="slasher"||arch.id==="twoway"?2:0)+
       (cornerBusy?-2.5:1.5),
-    lob:vert.canDunk&&dist2d(handler.pos,rim)>3.4&&insideArc(handler.pos,handler.team)?1+vert.score*.05:0,
+    lob:lobEligible(mate)&&vert.canDunk&&dist2d(handler.pos,rim)>3.4&&insideArc(handler.pos,handler.team)?1+vert.score*.05:0,
     slip:1+r.handles*.035+(mate.def.h<1.98?1.6:0)+
       (nearestOpp(handler).d<1.7?1.6:0),
     stay:1+r.power*.045+r.reb*.03+(arch.id==="glass"?2.5:0)+
@@ -14199,7 +14672,7 @@ function updateScreen(p,dt,tier){
   const plan=p.screenPlan;
   if(plan==="lob"){
     endScreen(p);
-    if(handler&&canAlley(handler,p)){p.lobCut=2.6;p.lobCalled=false;}
+    if(handler&&canAlley(handler,p)&&lobEligible(p)){p.lobCut=2.6;p.lobCalled=false;}
     else p.cutting=.9; /* past the arc: plain cut, no lob */
     return false; /* lob/cut branch takes over */
   }
@@ -14400,6 +14873,9 @@ function updateTouchLabels(){
     }});
 }
 function updateContextPrompt(){
+  /* retired: bottom-left player/moves bar removed (Kevin);
+     prompt is a speech bubble, controls are static bottom-right */
+  return;
   /* controlled line doubles as the live button-meaning prompt,
      naming the actual buttons for the last-used input device */
   const el=$("controlled");if(!el||!players.length)return;
@@ -14801,7 +15277,7 @@ const MOVES=[
  ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button)","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake picks up your dribble — no double dribble","LIVE"],
  ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green ≈75–90% (not automatic), yellow ≈35–65% (high yellow to low-70s), red low","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
- ["Fadeaway","K then pull stick away or hard sideways","You jump and drift back/sideways in that direction through the shot, leg kicked, facing the rim. Close defense; +style over contest","LIVE"],
+ ["Fadeaway","K then pull stick away or hard sideways","Harder shot, but you drift back/sideways out of the defender\u2019s hand line \u2014 his contest drops hard. A hand up between ball and hoop still contests a little. +style over contest","LIVE"],
  ["Forward lunge shot","Shoot while running toward the basket","Not a fade: like Curry stopping at speed, your body lunges forward toward the rim as you rise and lands travelling forward","LIVE"],
  ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
  ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest","LIVE"],
@@ -17505,25 +17981,23 @@ function updateDebugRead(){
     " pad "+(padName||"none");
 }
 function updateCtlHud(){
-  /* retired duplicate: button meanings live in the single
-     bottom-left controlled line (updateContextPrompt) */
+  /* static main controls, bottom-right, non-mobile. Never changes
+     per player or possession — only the input device names. */
   const el=$("ctlhud");if(!el)return;
-  const show=false;
+  const show=SET.controlsHud==="on"&&lastInput!=="touch"&&
+    (G.state==="play"||G.state==="dead");
   if(!show){if(el.textContent)el.textContent="";updateCtlHud._sig=null;return;}
-  const lab=contextLabels(),ctx=controlContext().toUpperCase();
   const pad=lastInput==="controller";
-  const b=pad?[padShort(PADMAP.pass),padShort(PADMAP.shoot),
-      padShort(PADMAP.trick),padShort(PADMAP.context)]:
-    ["J","K","L","SPACE"];
-  const move=pad?"LEFT STICK":"WASD / ARROWS";
-  const turbo=pad?padShort(PADMAP.turboL)+"/"+padShort(PADMAP.turboR):"SHIFT+F";
-  const spec=pad?padShort(PADMAP.special):"G";
-  const sig=ctx+lab.join()+b.join()+lastInput;
+  const sig=pad?"pad":"kb";
   if(updateCtlHud._sig===sig)return;updateCtlHud._sig=sig;
-  el.innerHTML="<b>"+ctx+"</b> · "+move+" move · <b>"+turbo+"</b> turbo<br>"+
-    "<b>"+b[0]+"</b> "+lab[0]+" · <b>"+b[1]+"</b> "+lab[1]+
-    " · <b>"+b[2]+"</b> "+lab[2]+" · <b>"+b[3]+"</b> "+lab[3]+
-    "<br><b>"+spec+"</b> SPECIAL/GB · <b>"+(pad?padShort(PADMAP.pause):"P")+"</b> pause";}
+  el.innerHTML=pad?
+    "<b>STICK</b> move · <b>"+padShort(PADMAP.pass)+"</b> pass · <b>"+
+    padShort(PADMAP.shoot)+"</b> shoot · <b>"+padShort(PADMAP.trick)+
+    "</b> trick · <b>"+padShort(PADMAP.context)+"</b> pick · <b>"+
+    padShort(PADMAP.special)+"</b> special/GB · <b>"+
+    padShort(PADMAP.turboL)+"/"+padShort(PADMAP.turboR)+"</b> turbo":
+    "<b>WASD</b> move · <b>J</b> pass · <b>K</b> shoot · <b>L</b> trick"+
+    " · <b>SPACE</b> pick/special · <b>G</b> gamebreaker · <b>SHIFT+F</b> turbo";}
 function updateHUD(dt){
   const clockEl=$("sb-clock");
   const showClock=G.mode!=="practice"&&G.state==="play"&&
