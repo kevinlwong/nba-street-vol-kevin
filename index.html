@@ -1955,6 +1955,7 @@
     <button class="tbtn slot-c" data-act="pass" data-label="PASS" aria-label="Pass"><span>PASS</span></button>
     <button class="tbtn slot-turbo" data-act="turbo" data-label="TURBO" aria-label="Turbo"><span>TURBO</span></button>
     <button class="tbtn slot-gb" data-act="context" data-label="PICK" aria-label="Pick"><span>PICK</span></button>
+    <button class="tbtn slot-emote" data-act="emote" data-label="EMOTE" aria-label="Emote"><span>EMOTE</span></button>
   </div>
   <button id="specialbtn" data-act="special" aria-label="Contextual special move">SPECIAL</button>
 </div>
@@ -2012,6 +2013,7 @@
         <div class="ctlrow"><b>SHOOT / BLOCK</b><span>Red, biggest, left of both: shoot on offense · block on defense · dive (red) for a loose ball</span></div>
         <div class="ctlrow"><b>TRICK / STEAL</b><span>Yellow, diagonal right of Shoot: trick on offense · steal on defense · jump/rebound on a loose ball</span></div>
         <div class="ctlrow"><b>PASS / SWITCH</b><span>Green, smaller, under Trick: pass on offense · switch on defense or a loose ball</span></div>
+        <div class="ctlrow"><b>EMOTE</b><span>Small button: random celebration/taunt — tap it right after a make, move to cancel</span></div>
         <div class="ctlrow"><b>TURBO · PICK/GB</b><span>Push the stick to the outer ring (or hold TURBO) to sprint · small button: PICK on offense — gold GB only on offense with the ball when ready, never on defense — DIVE on defense, loose ball or shot in the air</span></div>
         <div class="ctlrow"><b>MENUS</b><span>Tap · 🔊 top-right for sound · ⟳ icon top-left for landscape · stick appears wherever your left thumb lands</span></div>
         <h3 class="ctl-device">🎮 CONTROLLER</h3>
@@ -2021,6 +2023,7 @@
         <div class="ctlrow"><b>LEFT (Y)</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>TOP (X)</b><span>Pick · Dive</span></div>
         <div class="ctlrow"><b>ZL / ZR</b><span>Turbos · both + a button = special</span></div>
+        <div class="ctlrow"><b>L3 (LEFT STICK CLICK)</b><span>Emote — random celebration/taunt</span></div>
         <div class="ctlrow"><b>RIGHT STICK</b><span>Flick = directional pass · menus scroll</span></div>
         <div class="ctlrow"><b>R / − · +</b><span>Special / Gamebreaker · Pause</span></div>
         <div class="ctlrow"><b>MENUS</b><span>RIGHT = yes / accept · BOTTOM or − = back</span></div>
@@ -2030,7 +2033,8 @@
         <div class="ctlrow"><b>K</b><span>Shoot · Block</span></div>
         <div class="ctlrow"><b>L</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>SPACE</b><span>Pick · Dive</span></div>
-        <div class="ctlrow"><b>SHIFT + F</b><span>Turbos · both + a button = special</span></div>
+        <div class="ctlrow"><b>SHIFT</b><span>Turbo (hold) — sprint, fancy tricks/dunks, Turbo Block</span></div>
+        <div class="ctlrow"><b>E</b><span>Emote — random celebration/taunt (anytime you are on your feet; move to cancel)</span></div>
         <div class="ctlrow"><b>G · P · M</b><span>Special / Gamebreaker · Pause · Sound</span></div>
         <div class="ctlrow"><b>SHOT DISK</b><span>Green ≈75–90% · yellow ≈35–65% · red low. Open and set helps; moving, closeouts and deep range hurt.</span></div>
       </div>
@@ -2187,7 +2191,8 @@
       <div class="ctlrow"><b>L · LEFT (Y)</b><span>Trick · <b>Steal</b> · Cut — separate button from Block</span></div>
       <div class="ctlrow"><b>SPACE · TOP (X)</b><span>Pick · Dive — never Block, never Steal</span></div>
       <div class="ctlrow"><b>RIGHT STICK FLICK</b><span>Directional pass toward the flick</span></div>
-      <div class="ctlrow"><b>SHIFT+F · ZL+ZR</b><span>Turbos (L also = Turbo L) · both + button = specials</span></div>
+      <div class="ctlrow"><b>SHIFT · ZL+ZR</b><span>Turbo (hold Shift) · controller both turbos + button = specials</span></div>
+      <div class="ctlrow"><b>E · L3 · EMOTE</b><span>Emote — random celebration/taunt, move to cancel</span></div>
       <div class="ctlrow"><b>G · R / −</b><span>Special / Gamebreaker / Shove</span></div>
       <div class="ctlrow"><b>P · +</b><span>Pause / resume</span></div>
       <div class="ctlrow"><b>MENUS (PAD)</b><span>Left stick / D-pad hover · RIGHT (A) yes/accept · BOTTOM (B) or − back · right stick scrolls / adjusts sliders</span></div>
@@ -2263,7 +2268,6 @@
 
 <div class="overlay" id="courtmenu" hidden>
   <div class="panel">
-    <div class="kicker" id="court-kicker">YOUR COURT · YOUR SOUNDTRACK</div>
     <h1 class="ts-title court-title">CHOOSE <span class="alt">COURT</span></h1>
     <div class="box court-box"><div class="cardgrid" id="courtcards"></div></div>
     <div class="rowbtns flow-foot">
@@ -4376,6 +4380,148 @@
   body.phone #ctlhud,body.touch #ctlhud{display:none!important}
   body.phone:not(.stage-rotated) #courtcards .courtcard .body{padding:5px 8px 7px}
 
+  /* ================================================================
+     Kevin pass Dec 30b (authoritative; last wins)
+     1 Choose Players overlap: grid-auto-rows:auto sized each row
+       to the 74px min-height floor (the aspect-ratio tile gives
+       the track nothing), so 137px tiles stacked on an 81px
+       pitch. max-content rows take the tile's real height.
+       Stats rail slims down, rows breathe, tiles get the width.
+     2 Choose Court: selected check is a bold dark SVG tick
+       centered in a bigger orange disc with a white ring (the
+       white glyph was off-center and washed out). Kicker gone.
+     3 Scorecards: each card runs from near the middle to its
+       screen edge (Vol.2), logo outer, score inner, GB/turbo
+       bars the long way. Sound/pause move below the away card.
+     4 Moves, Vol.2 roles: top lane under the scorecards shows
+       the move name with points under it (COMBO + total after a
+       make banks the chain) or an event callout, ~2s; bottom
+       lane is the trick chain in yellow/green marker, ~3s,
+       clear of the speech bubble and static controls. Combo
+       counts trick/move awards only — finishes never build it.
+     ================================================================ */
+  /* --- 1 Choose Players --- */
+  #teamselect .ts-slots{grid-auto-rows:max-content;align-content:start;
+    row-gap:8px;column-gap:8px}
+  #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(0,1fr) 152px}
+  #teamselect .ts-team.home .ts-body{
+    grid-template-columns:152px minmax(0,1fr)}
+  #teamselect .ts-stats{grid-template-rows:repeat(7,23px);gap:3px}
+  #teamselect .ts-stats .lab{font-size:11.5px}
+  #teamselect .ts-stats .segs i{height:8px}
+  @container stage (max-width:900px){
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(0,1fr) 132px}
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:132px minmax(0,1fr)}}
+  @container stage (max-width:700px){
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(0,1fr) 104px}
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:104px minmax(0,1fr)}}
+  body.phone:not(.stage-rotated) #teamselect .ts-stats{
+    grid-template-rows:repeat(7,19px);gap:2px}
+  /* portrait halves are 2-column like everywhere else (an old
+     3-column phone rule squeezed tiles wider than their tracks) */
+  body.phone:not(.stage-rotated) #teamselect .ts-slots{
+    grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* --- 2 Choose Court check --- */
+  #courtcards .courtcheck{right:9px;top:9px;width:32px;height:32px;
+    display:grid;place-items:center;background:#e8762e;
+    border:2.5px solid #17130e;border-radius:50%;
+    box-shadow:0 0 0 2px rgba(255,243,223,.9),0 3px 0 rgba(0,0,0,.55)}
+  #courtcards .courtcheck svg{display:block}
+  /* --- 3 scorecards edge to middle --- */
+  .teamhud{--hudw:calc(50% - 18px);padding:6px 12px 7px;row-gap:3px}
+  .th-logo{width:46px;height:46px}
+  .th-name{font-size:13px;letter-spacing:.22em}
+  .teamhud.away .th-name{justify-content:space-between}
+  .th-score{font-size:32px;padding:1px 11px 3px;min-width:52px;
+    text-align:center}
+  .th-bar.gb{height:12px}
+  .th-bar.turbo{height:9px}
+  body.phone .teamhud{--hudw:calc(50% - 14px);padding:4px 8px 5px}
+  body.phone .th-logo{width:30px;height:30px}
+  body.phone .th-name{font-size:10px;letter-spacing:.14em}
+  body.phone .th-score{font-size:21px;min-width:36px;padding:0 7px 2px}
+  body.phone .th-bar.gb{height:7px}
+  body.phone .th-bar.turbo{height:5px}
+  /* sound + pause sit in a row under the away card, never on it */
+  body.playing #soundbtn{top:calc(108px + var(--safe-top))}
+  body.playing #topbtns{top:calc(108px + var(--safe-top))}
+  body.phone.playing #soundbtn{top:calc(76px + var(--safe-top))}
+  body.phone.playing #topbtns{top:calc(76px + var(--safe-top))}
+  body.phone.playing #rotatebtn{top:calc(76px + var(--safe-top))}
+  /* --- 4a top lane: event callout under the scorecards --- */
+  #topmid{top:calc(108px + var(--safe-top));
+    width:min(780px,calc(76 * var(--vw)))}
+  #feed{min-height:0;text-align:center}
+  .feeditem{font-size:clamp(17px,calc(2.6 * var(--vw)),25px);
+    line-height:1.12;color:#ff8a3d;background:rgba(6,10,24,.82);
+    padding:5px 18px 7px;max-width:100%;
+    text-shadow:2.5px 2.5px 0 #0a0f1e,4px 4px 0 rgba(0,0,0,.55)}
+  .feeditem small{font-size:12px;letter-spacing:.16em;margin-top:1px}
+  /* award: points big under the move name, Vol.2 style */
+  .feeditem.award small{font-size:19px;letter-spacing:.08em;
+    color:#ffd23f;margin-top:0}
+  body.phone.playing .feeditem.award small{font-size:14px}
+  body.phone.playing #topmid,body.stage-rotated.playing #topmid{
+    top:calc(76px + var(--safe-top));
+    width:min(560px,calc(84 * var(--vw)))}
+  body.phone.playing .feeditem{font-size:16px;padding:4px 12px 5px}
+  body.phone.playing .feeditem small{font-size:10px}
+  /* practice has no scorecards: the callout takes the top */
+  body.practice #topmid{display:block;top:calc(14px + var(--safe-top))}
+  /* --- 4b bottom lane: move chain, yellow/green marker --- */
+  #combotext{left:50%;transform:translateX(-50%);
+    bottom:calc(16px + max(var(--safe-bottom),var(--host-bottom)));
+    max-width:min(520px,calc(38 * var(--vw)));
+    font-size:clamp(15px,calc(2.2 * var(--vw)),21px);line-height:1.2;
+    text-align:center;white-space:normal;overflow:hidden;
+    background:rgba(6,10,24,.72);
+    border-radius:12px;padding:5px 16px 7px;
+    text-shadow:2.5px 2.5px 0 #0a0f1e,4px 4px 0 rgba(0,0,0,.55)}
+  #combotext .cm-move{color:#ffe14d}
+  #combotext .cm-pts{color:#8ee63f}
+  #combotext small{display:block;font-size:11px;letter-spacing:.16em;
+    color:#dbe9ff;margin-top:1px}
+  body.phone #combotext{
+    bottom:calc(12px + var(--phone-bottom,10px));
+    max-width:calc(36 * var(--vw));font-size:14px;padding:4px 10px 5px}
+  body.phone #combotext small{font-size:9.5px}
+  /* older phone rules used --touch-bottom (scoped to #touch), so
+     bottom computed invalid and the lane floated to the top */
+  body.phone.landscape #combotext{
+    bottom:calc(12px + var(--phone-bottom,10px));
+    max-width:calc(36 * var(--vw))}
+  body.phone.portrait #combotext{
+    bottom:calc(12px + var(--phone-bottom,10px));
+    max-width:calc(54 * var(--vw));font-size:13px}
+  /* GB swing / score swing / focus hint clear the lane */
+  #gbswing{top:calc(178px + var(--safe-top))}
+  #swing{top:calc(178px + var(--safe-top))}
+  body.phone #swing{top:auto}
+  #focushint{top:calc(178px + var(--safe-top))}
+  body.phone #gbswing{top:calc(132px + var(--safe-top))}
+  body.phone #focushint{top:calc(132px + var(--safe-top))}
+
+
+  /* EMOTE touch button: free space under SHOOT in the fan */
+  body.touch #touchbtns .slot-emote{width:56px!important;height:56px!important;
+    min-width:56px;min-height:56px;font-size:10px;
+    right:calc(150px + var(--safe-right));
+    bottom:calc(16px + var(--touch-bottom));
+    background:rgba(88,28,135,.82);border-color:#e879f9;color:#fff;
+    opacity:calc(var(--topacity,.7) + .15)}
+  body.phone.touch #touchbtns .slot-emote{width:48px!important;height:48px!important;
+    min-width:48px;min-height:48px;font-size:9px;
+    right:calc(112px + var(--safe-right));
+    bottom:calc(8px + var(--touch-bottom));
+    background:rgba(88,28,135,.85);opacity:.96}
+
+  body.phone.portrait #topmid{max-width:min(190px,50vw)}
+  body.phone.portrait #feed{max-width:190px}
 </style>
 
 
@@ -5241,8 +5387,8 @@ const AudioSys={ctx:null,muted:false,musicTimer:null,step:0,duckUntil:0,unlocked
  whistle(){this.tone(2300,2300,.35,"square",.07);},
  cheer(big){this.noise(1.1,.1*(big||1),1000,.4,.18,"crowd");
    this.noise(.9,.07*(big||1),650,.4,.3,"crowd");},
- bank(){this.tone(150,80,.16,"sine",.3);this.noise(.08,.12,500,.8);
-   const self=this;setTimeout(()=>self.swish(),140);}, /* glass, then net */
+ bank(dropped){this.tone(150,80,.16,"sine",.3);this.noise(.08,.12,500,.8);
+   if(dropped){const self=this;setTimeout(()=>self.swish(),140);}}, /* glass thud; net only on a make */
  rimRattle(){this.rim();this.noise(.12,.05,3400,3,.05);
    const self=this;setTimeout(()=>self.swish(),170);}, /* contested: iron, then drop */
  gbMake(){/* Gamebreaker make: horn + sub drop, not a plain swish */
@@ -7920,7 +8066,7 @@ function renderCourtMenu(){
     card.setAttribute("aria-label",th.name+". "+(th.blurb||"")+
       (on?" Selected.":" Tap to play here."));
     card.innerHTML='<img class="courtpreview" alt="" src="'+
-      courtPreviewURL(th)+'">'+(on?'<span class="courtcheck">✓</span>':"")+
+      courtPreviewURL(th)+'">'+(on?'<span class="courtcheck" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="#17130e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"")+
       '<span class="body"><b>'+th.name+'</b><span>'+
       (th.blurb||th.desc)+'</span></span>';
     card.onclick=()=>{AudioSys.init();applyCourt(th.id);renderCourtMenu();
@@ -7980,8 +8126,6 @@ function openCourtMenu(from){
   AudioSys.init();courtReturn=from||"menu";
   if(courtReturn==="menu")$("menu").hidden=true;
   const flow=courtReturn==="flow";
-  $("court-kicker").textContent=flow?
-    "TEAMS SET · ONE DECISION":"ONE DECISION";
   $("courtplay").hidden=!flow;$("courtrules").hidden=!flow;
   $("courtdone").textContent=flow?"◂ PLAYERS":"◂ BACK";
   $("courtmenu").hidden=false;renderCourtMenu();
@@ -8137,7 +8281,7 @@ const LESSONS=[
  ["pass","Directional Pass","Hold toward a teammate + J. Stick direction picks the receiver — no arrow needed."],
  ["cross","Crossover","Trick button (L) — Random Basic cycles moves; turbo for fancy tiers."],
  ["fade","Fadeaway","Hold K, pull stick away from the basket. Watch the disk under you — green means it is likely to fall."],
- ["finish","Dunk / Layup","Drive at the rim + K. Shift/F/both = fancier dunk. K again = layup."],
+ ["finish","Dunk / Layup","Drive at the rim + K. Shift (turbo) = fancier dunk. K again = layup."],
  ["steal","Defense: Steal + Switch","L steals as his trick starts (Trick Counter). J switches defender."],
  ["switch","Defense: Switch Test","Ball swings between opponents — keep tapping U to stay on the handler."],
  ["gb","Gamebreaker","Meter is pocketed. G inside = +1/−1, beyond arc = +2/−1, refill = Lv2 +2/−3."]];
@@ -9187,7 +9331,7 @@ function buffered(act){return input.pressed[act]||
 function consume(act){delete inputBuffer[act];}
 function release(act){input.held[act]=false;input.released=input.released||{};input.released[act]=true;}
 const KEYMAP={KeyJ:"pass",KeyK:"shoot",KeyL:"trick",Space:"context",KeyI:"block",KeyU:"switch",KeyO:"steal",
-  KeyG:"gb",ShiftLeft:"turbo",ShiftRight:"turbo",KeyF:"modifier"};
+  KeyG:"gb",KeyE:"emote",ShiftLeft:"turbo",ShiftRight:"turbo",KeyF:"modifier"}; /* Shift alone = turbo; F = hidden 2nd turbo (tiers/specials) */
 const GAME_KEYS=new Set([...Object.keys(KEYMAP),
   "KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight",
   "KeyP","KeyR","Escape","Enter","KeyT","BracketLeft","BracketRight"]);
@@ -9263,7 +9407,7 @@ addEventListener("keyup",e=>{
 addEventListener("blur",()=>{const h=$("focushint");if(h&&G.state!=="menu"&&lastInput==="keyboard")h.hidden=false;
   setKbFocus(false);
   for(const k in keys)keys[k]=false;
-  ["pass","shoot","trick","block","gb","turbo","modifier","switch","steal","context"].forEach(release);
+  ["pass","shoot","trick","block","gb","turbo","modifier","switch","steal","context","emote"].forEach(release);
   stickVec.x=stickVec.z=0;input.sx=input.sz=0;});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)
   dispatchEvent(new Event("blur"));});
@@ -9978,6 +10122,11 @@ function pollInput(){
     input.rsCool=Math.max(0,(input.rsCool||0)-1/60);
     if(Math.hypot(rx,rz)>.72&&input.rsCool<=0&&!inMenu){input.rsCool=.45;
       input.flickX=rx;input.flickZ=rz;press("flickpass");}
+    const l3=btnDown(10);
+    if(l3&&!padPrev.l3&&!inMenu&&!remapWait&&
+       !PAD_ACTIONS.some(([a])=>PADMAP[a]===10)&&
+       !(G.mode==="practice"&&!$("practice").hidden))press("emote");
+    padPrev.l3=l3;
     const r3=btnDown(11);
     if(r3&&!padPrev.r3&&!inMenu&&!remapWait)press("pickclick");
     padPrev.r3=r3;
@@ -10084,13 +10233,45 @@ buildPadMap();retryGamepad();updatePadLabel();
 setInterval(()=>{try{renderPadTest();}catch(_){}},200);
 
 /* ---------------- style points / combo / Gamebreaker ---------------- */
+/* Two lanes, distinct roles (Vol.2): the top lane under the
+   scorecards shows the latest move name with its points under
+   it (topAward) or an event callout (feed: LOSER'S BALL, PICK +
+   ROLL) for ~2s; after a make banks a successful combo it says
+   COMBO with the total. The bottom lane is the move chain
+   (trick + trick + long range combo) for ~3s. A feed that fires
+   in the same beat as a style award is the same event twice, so
+   it yields — possession events always show on top. */
+let lastAwardAt=0,lastFeedAt=0,lastFeedText="";
+const FEED_KEEP=/LOSER|OUT |OUT OF|JUMP BALL|24-SECOND|NO COUNT|LEGEND|TRAINING|BOSS|AIRBALL|OFF THE GLASS|OFF THE BOARD/;
 function feed(text,sub){
+  if(performance.now()-lastAwardAt<750&&!FEED_KEEP.test(text))return;
+  lastFeedAt=performance.now();lastFeedText=text;
   const f=$("feed");const d=document.createElement("div");d.className="feeditem";
   d.innerHTML=text+(sub?"<small>"+sub+"</small>":"");
   f.prepend(d);while(f.children.length>1)f.lastChild.remove();
   setTimeout(()=>{d.style.opacity="0";d.style.transition="opacity .35s";
-    setTimeout(()=>d.remove(),380);},2600);
+    setTimeout(()=>d.remove(),380);},2000);
 }
+function topAward(name,ptsText,extra){
+  lastAwardAt=performance.now();lastFeedAt=lastAwardAt;lastFeedText=name;
+  const f=$("feed");if(!f)return;
+  f.innerHTML='<div class="feeditem award">'+name+"<small>"+ptsText+
+    (extra?" · "+extra:"")+"</small></div>";
+  const d=f.firstChild;
+  setTimeout(()=>{d.style.opacity="0";d.style.transition="opacity .35s";
+    setTimeout(()=>d.remove(),380);},2000);
+}
+let chainClearTimer=0;
+function showChain(chain,finish){
+  const el=$("combotext");if(!el||!chain||!chain.length)return;
+  el.innerHTML='<span class="cm-move">'+chain.join(" + ")+"</span>"+
+    (finish?'<span class="cm-pts"> + '+finish+"</span>":"");
+  el.style.opacity=1;
+  clearTimeout(chainClearTimer);
+  chainClearTimer=setTimeout(()=>{el.innerHTML="";el.style.opacity=0;},3000);
+}
+function chainName(name){
+  return name.replace("👑 ","").replace(/ — ANKLES!$/,"").replace(/!$/,"");}
 function banner(text,color){const b=$("banner");b.textContent=text;
   b.style.color=color||"#ffd23f";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
 function showPrompt(text,secs){G.prompt=text;G.promptTimer=secs||2.2;}
@@ -10130,10 +10311,50 @@ function commentaryLine(pool){
 /* GB pocketed (either side): slight filter/color shift + music
    intensity (tempo/filter/layer via AudioSys.setGbIntensity).
    Lv2 stronger + pulsing edge glow. Presentation grade wins canvas. */
+/* Celebrations + manual emotes: one random pool for made shots
+   (shooter + teammates), the E / L3 / EMOTE button, and winners.
+   Purely visual: celebrate timer always decays in updatePlayer,
+   movement/action input cancels a manual emote instantly, and
+   nothing here touches deadTimer, skip, or loser-ball flow. */
+const CELEB_POOL=["point","flex","dance","shrug","sleep","shimmy",
+  "earcup","fingerwag","bow","shush","muscle","beckon"];
+const CELEB_TEAM=["point","flex","dance","shrug","shimmy","earcup",
+  "wave","beckon","muscle"];
+const CELEB_BALL=["point","shrug","flex","earcup","fingerwag","cold","shush"];
+function celebKind(p){return p.celebKind||shotProfile(p).celeb;}
+function startCelebration(p,role){
+  if(!p)return null;
+  const pool=p.hasBall&&role==="manual"?CELEB_BALL:
+    role==="team"?CELEB_TEAM:CELEB_POOL;
+  let kind=pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length>1&&kind===p.lastCelebKind)
+    kind=pool[(pool.indexOf(kind)+1+Math.floor(Math.random()*(pool.length-1)))%pool.length];
+  p.celebKind=kind;p.lastCelebKind=kind;
+  p.manualEmote=role==="manual";
+  const dur=role==="shooter"?rand(1.5,2.05):role==="team"?rand(1.0,1.45):
+    role==="winner"?rand(2.2,3.0):rand(1.35,1.9);
+  p.celebrate=Math.max(p.celebrate||0,dur);
+  return kind;}
+function tryEmote(p){
+  if(!p||!["play","dead","inbound"].includes(G.state))return false;
+  if(p.y>.05||p.fall>0||p.stun>0||p.dive||p.dazed>0)return false;
+  if((p.speedNow||0)>2.8)return false;
+  const a=p.anim||{};
+  if(a.shoot>0||a.trick>0||a.block>0||a.steal>0||a.pass>0||a.charge)return false;
+  if(G.time-(p.emoteAt||-9)<.35)return false;
+  p.emoteAt=G.time;p.emote=null;
+  startCelebration(p,"manual");
+  try{AudioSys.cheer(.35);}catch(_){}
+  return true;}
 /* Defense emotes: occasional clap / two-hand floor slap when set
    on defense — more likely GB-ready or match point. Any input
    (user) or need to move (CPU) cancels instantly. One per team. */
 function updateEmotes(dt){
+  const meP=me();
+  if(meP&&meP.manualEmote&&meP.celebrate>0&&
+     (Math.hypot(input.x,input.z)>.28||
+      ["pass","shoot","trick","context","gb","special"].some(k=>input.pressed&&input.pressed[k]))){
+    meP.celebrate=0;meP.manualEmote=false;meP.celebKind=null;}
   if(G.state!=="play")return;
   const handler=ball.owner;
   const gbReady=(G.gbLevel||0)>0||(G.cpuGbLevel||0)>0;
@@ -10222,8 +10443,6 @@ const STYLE={dish:1500,kick:1500,midair:1500,backboard:3000,rebound:500,
  block:2500,turboBlock:2500,steal:1000,pickpocket:500,counter:3000,dive:500,pick:500,
  fakeout:1000,alley:3000,layup:1000,shot1:250,shot2:750,heezay:5000};
 const DUNK_PTS=[1000,2000,5000,7500]; /* by turbo tier 0-3 */
-function comboText(txt){const el=$("combotext");if(!el)return;
-  el.textContent=txt;el.style.opacity=txt?1:0;}
 function awardCpuGb(pts){
   if(!modeRules().gb||G.cpuGbLevel>=2)return;
   G.cpuGb=(G.cpuGb||0)+pts/(CPU_GB_STYLE_TO_FILL/100);
@@ -10234,18 +10453,36 @@ function awardCpuGb(pts){
     else{G.cpuGbLevel=2;G.cpuGb=100;
       banner("THEY POCKETED LEVEL 2!","#ff4747");
       showPrompt("Level 2 against you: +2/−3, long +2/−4, unblockable — steal it before he uses it!",4);}}}
-function bankCpuComboBonus(){
-  const bonus=G.cpuComboBonus||0;
-  G.cpuCombo=0;G.cpuComboBank=0;G.cpuComboFakeouts=0;G.cpuComboBonus=0;G.cpuComboNames={};
-  if(bonus>0){G.cpuStylePts=(G.cpuStylePts||0)+bonus;awardCpuGb(bonus);}}
-function bankComboBonus(){
-  const bonus=G.comboBonus||0,mult=G.comboMult||1;
-  G.combo=0;G.comboBank=0;G.comboFakeouts=0;G.comboBonus=0;G.comboMult=1;G.comboNames={};
-  if(bonus>0){G.stylePts+=bonus;awardGb(bonus,me());
-    comboText("COMBO BONUS +"+bonus.toLocaleString()+" · x"+mult.toFixed(2));
-    setTimeout(()=>{if(G.combo===0)comboText("");},1600);
+/* Combo manual: links are fakeout, dish, kick, dive, block, pick,
+   steal, rebound, hookup and tricks; endings are short/long,
+   layup, dunk, alley, gamebreaker, busted rim, super — or a
+   defensive block. The bonus only banks on a made basket (or
+   that block): a chain that times out forfeits it. Banking shows
+   COMBO + total on top after the finish points read (~0.8s),
+   and the bottom chain gains its finish for ~3s. */
+function comboTopLater(bank,bonus,mult){
+  const at=lastAwardAt;
+  setTimeout(()=>{if(lastAwardAt===at)
+    topAward("COMBO",(bank+bonus).toLocaleString(),
+      "x"+mult.toFixed(2)+" · +"+bonus.toLocaleString()+" BONUS");},800);
+}
+function bankCpuComboBonus(finish){
+  const bonus=G.cpuComboBonus||0,bank=G.cpuComboBank||0,
+    mult=G.cpuComboMult||1,chain=(G.cpuComboChain||[]).slice();
+  G.cpuCombo=0;G.cpuComboBank=0;G.cpuComboFakeouts=0;G.cpuComboBonus=0;
+  G.cpuComboNames={};G.cpuComboChain=[];
+  if(finish&&bonus>0){G.cpuStylePts=(G.cpuStylePts||0)+bonus;awardCpuGb(bonus);
+    if(chain.length>=2){comboTopLater(bank,bonus,mult);
+      showChain(chain,finish);}}}
+function bankComboBonus(finish){
+  const bonus=G.comboBonus||0,bank=G.comboBank||0,
+    mult=G.comboMult||1,chain=(G.comboChain||[]).slice();
+  G.combo=0;G.comboBank=0;G.comboFakeouts=0;G.comboBonus=0;G.comboMult=1;
+  G.comboNames={};G.comboChain=[];
+  if(finish&&bonus>0){G.stylePts+=bonus;awardGb(bonus,me());
+    if(chain.length>=2){comboTopLater(bank,bonus,mult);
+      showChain(chain,finish);}
     AudioSys.riser(3);}
-  else comboText("");
 }
 /* Vol. 2 combo, exact: every move adds its value to the combo bank
    (repeat of the same trick is cut). At 2+ moves the bank earns a
@@ -10259,42 +10496,65 @@ function stylePoints(p,name,base,opts){
   opts=opts||{};
   if(opts.crown){base+=STYLE.fakeout;name="👑 "+name;} /* crown bonus */
   G.lastAction=name+" ("+p.def.name+")";
-  if(p.team!==0){feed(name,p.def.name);
+  /* Combo counts trick/move awards only. Finishes (shot, dunk,
+     layup — turbo sprint into a shot included), recovery and the
+     pick pay style points on top but never build the chain. */
+  const inCombo=!opts.noCombo;
+  if(p.team!==0){
     /* CPU runs the same combo bank/multiplier as the player, so the
        shared 50,000 threshold charges at the same pace both sides. */
-    if((G.cpuComboTimer||0)<=0){G.cpuCombo=0;G.cpuComboBank=0;
-      G.cpuComboFakeouts=0;G.cpuComboBonus=0;G.cpuComboNames={};}
-    G.cpuCombo=(G.cpuCombo||0)+1;G.cpuComboTimer=3.4;
-    const cpuRepeat=opts.noDecay?0:((G.cpuComboNames||{})[name]||0);
-    G.cpuComboNames[name]=cpuRepeat+1;
-    base=Math.max(1,Math.round(base*Math.pow(.5,Math.min(cpuRepeat,6)))); /* repeat halving */
-    G.cpuComboBank=(G.cpuComboBank||0)+base;
-    if(opts.crown)G.cpuComboFakeouts=(G.cpuComboFakeouts||0)+1;
-    const cpuMult=(G.cpuCombo>=2&&G.cpuComboFakeouts>0)?
-      Math.min(3,1+.35*(G.cpuCombo-1)+Math.min(.5,G.cpuComboBank/6000)):1;
-    G.cpuComboBonus=Math.round(G.cpuComboBank*(cpuMult-1));
+    if(inCombo){
+      if((G.cpuComboTimer||0)<=0){G.cpuCombo=0;G.cpuComboBank=0;
+        G.cpuComboFakeouts=0;G.cpuComboBonus=0;G.cpuComboNames={};
+        G.cpuComboChain=[];}
+      G.cpuCombo=(G.cpuCombo||0)+1;G.cpuComboTimer=3.4;
+      const cpuRepeat=opts.noDecay?0:((G.cpuComboNames||{})[name]||0);
+      G.cpuComboNames[name]=cpuRepeat+1;
+      base=Math.max(1,Math.round(base*Math.pow(.5,Math.min(cpuRepeat,6)))); /* repeat halving */
+      G.cpuComboBank=(G.cpuComboBank||0)+base;
+      if(opts.crown)G.cpuComboFakeouts=(G.cpuComboFakeouts||0)+1;
+      G.cpuComboMult=(G.cpuCombo>=2&&G.cpuComboFakeouts>0)?
+        Math.min(3,1+.35*(G.cpuCombo-1)+Math.min(.5,G.cpuComboBank/6000)):1;
+      G.cpuComboBonus=Math.round(G.cpuComboBank*(G.cpuComboMult-1));
+      (G.cpuComboChain=G.cpuComboChain||[]).push(chainName(name));}
+    topAward(name,base.toLocaleString(),p.def.name);
+    if(inCombo)showChain(G.cpuComboChain);
     G.cpuStylePts=(G.cpuStylePts||0)+base;
+    /* defensive ending: a block banks the combo without a make */
+    if(inCombo&&/BLOCK/.test(name)&&(G.cpuComboChain||[]).length>=2&&
+      G.cpuComboBonus>0)bankCpuComboBonus("BLOCK COMBO");
     if(currentMode==="trick"&&G.state==="play"&&G.cpuStylePts>=15000){endMatch(1);return;}
     awardCpuGb(base);
     return;}
-  if(G.comboTimer<=0){G.combo=0;G.comboBank=0;G.comboFakeouts=0;G.comboBonus=0;G.comboNames={};}
-  G.combo++;G.comboTimer=3.4;
-  G.stats.bestCombo=Math.max(G.stats.bestCombo,G.combo);
-  /* repeat cut is combo-local, not a permanent match-long tax */
-  const repeat=(G.comboNames||{})[name]||0;G.comboNames[name]=repeat+1;
-  G.trickCounts[name]=(G.trickCounts[name]||0)+1;
-  const diminish=opts.noDecay?1:Math.pow(.5,Math.min(repeat,6)); /* repeat halving ladder */
-  let pts=Math.max(1,Math.round(base*diminish));
-  if(archOf(p).id==="twoway")pts=Math.round(pts*1.12);
-  G.comboBank+=pts;
-  if(opts.crown)G.comboFakeouts++; /* multiplier needs a crown in the chain */
-  G.comboMult=(G.combo>=2&&G.comboFakeouts>0)?
-    Math.min(3,1+.35*(G.combo-1)+Math.min(.5,G.comboBank/6000)):1;
-  G.comboBonus=Math.round(G.comboBank*(G.comboMult-1));
-  G.stylePts+=pts;G.stats.tricks++;
-  comboText(name+" +"+pts.toLocaleString()+(G.combo>1?
-    " · COMBO x"+G.combo+" · x"+G.comboMult.toFixed(2)+
-    (G.comboBonus>0?" · +"+G.comboBonus.toLocaleString():""):""));
+  let pts;
+  if(inCombo){
+    if(G.comboTimer<=0){G.combo=0;G.comboBank=0;G.comboFakeouts=0;
+      G.comboBonus=0;G.comboNames={};G.comboChain=[];}
+    G.combo++;G.comboTimer=3.4;
+    G.stats.bestCombo=Math.max(G.stats.bestCombo,G.combo);
+    /* repeat cut is combo-local, not a permanent match-long tax */
+    const repeat=(G.comboNames||{})[name]||0;G.comboNames[name]=repeat+1;
+    G.trickCounts[name]=(G.trickCounts[name]||0)+1;
+    const diminish=opts.noDecay?1:Math.pow(.5,Math.min(repeat,6)); /* repeat halving ladder */
+    pts=Math.max(1,Math.round(base*diminish));
+    if(archOf(p).id==="twoway")pts=Math.round(pts*1.12);
+    G.comboBank+=pts;
+    if(opts.crown)G.comboFakeouts++; /* multiplier needs a crown in the chain */
+    G.comboMult=(G.combo>=2&&G.comboFakeouts>0)?
+      Math.min(3,1+.35*(G.combo-1)+Math.min(.5,G.comboBank/6000)):1;
+    G.comboBonus=Math.round(G.comboBank*(G.comboMult-1));
+    (G.comboChain=G.comboChain||[]).push(chainName(name));
+    G.stats.tricks++;
+  }else{
+    pts=Math.max(1,Math.round(base));
+    if(archOf(p).id==="twoway")pts=Math.round(pts*1.12);
+  }
+  G.stylePts+=pts;
+  topAward(name,pts.toLocaleString(),p.def.name);
+  if(inCombo)showChain(G.comboChain);
+  /* defensive ending: a block banks the combo without a make */
+  if(inCombo&&/BLOCK/.test(name)&&(G.comboChain||[]).length>=2&&
+    G.comboBonus>0)bankComboBonus("BLOCK COMBO");
   if(G.combo>=3&&G.comboBonus>0)AudioSys.riser(G.combo);
   if(currentMode==="trick"&&G.state==="play"&&G.stylePts>=15000){endMatch(0);return;}
   awardGb(pts,p);
@@ -10476,10 +10736,13 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   if(opts.fromY)ball.pos.y=Math.max(ball.pos.y,opts.fromY);
   /* else ball.pos already sits in the palm grip: pass from there */
   const d0=dist2d(p.pos,target.pos);
-  let T=type==="lob"?clamp(d0/9.2,.34,.85):type==="bounce"||type==="kick"?
-    clamp(d0/11.5,.24,.72):clamp(d0/13,.2,.68);
+  /* pass speeds (m/s): chest 9.5, bounce/kick 8, lob 7 — long
+     passes keep the same speed instead of caps making them faster */
+  let T=type==="lob"?clamp(d0/7,.42,2.0):type==="bounce"||type==="kick"?
+    clamp(d0/8,.32,1.9):clamp(d0/9.5,.28,1.7);
   if(flashy)T*=.86;
   if(archOf(p).id==="general")T*=.85;
+  T=Math.max(T,d0/12,.24); /* multiplier floor: never over 12 m/s */
   touchBall(p);
   const lead=passLeadPoint(target,T);
   const arriveY=opts.alleyFor?3.35:
@@ -10705,6 +10968,26 @@ function shotLikelihood(p,opts){
   return {prob,color,d,two,fade,contest:rawContest,gbLevel,speed,setFeet,wideOpen,ceiling,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
 }
+/* Shot commentary by disk color (thresholds unchanged:
+   green >=.75, yellow >=.35, else red). Rotates, never repeats
+   the previous line for that color back-to-back. */
+const SHOT_LINES={
+ green:["GREEN LIGHT","WIDE OPEN — LET IT FLY","CLEAN LOOK",
+  "THAT'S HIS SPOT","FEET SET — MONEY","NO ONE NEAR HIM",
+  "PRACTICE SHOT","GREEN ALL DAY"],
+ yellow:["YELLOW LOOK","DECENT LOOK","CLOSEOUT COMING",
+  "HE CAN HIT THAT","CONTESTED BUT CLEAN","WORKABLE LOOK",
+  "YELLOW — LIVE WITH IT"],
+ red:["RED — TOUGH ONE","FORCED IT","HAND IN HIS FACE",
+  "THAT'S A PRAYER","TOUGH SHOT","NO ANGLE THERE",
+  "HEAT CHECK?","RED LIGHT — HE SENT IT ANYWAY"]};
+const _shotLineLast={};
+function shotCommentary(color){
+  const pool=SHOT_LINES[color]||SHOT_LINES.yellow;
+  let i=Math.floor(Math.random()*pool.length);
+  if(pool.length>1&&i===_shotLineLast[color])
+    i=(i+1+Math.floor(Math.random()*(pool.length-1)))%pool.length;
+  _shotLineLast[color]=i;return pool[i];}
 function releaseShot(p,quality,earlyLate){
   p.pickedUp=false;p.pivotPos=null;
   const rim=rimPos(p.team),d=dist2d(p.pos,rim),two=beyondArc(p.pos,p.team);
@@ -10718,7 +11001,7 @@ function releaseShot(p,quality,earlyLate){
   let prob=Math.min(clamp(look.prob+(quality-.62)*.14,.0005,.90),look.ceiling);
   touchBall(p);
   const make=Math.random()<prob;
-  const label=fade?(rawContest>.55?"COLD FADE":archOf(p).sigFade):look.label;
+  const label=fade?(rawContest>.55?"COLD FADE":archOf(p).sigFade):shotCommentary(look.color);
   const drift=p.shotDrift||captureShotDrift(p);
   p.anim.shoot=.95/releaseSpeed(p);
   p.vy=(fade?3.9:drift&&drift.kind==="lunge"?3.35:3.55)*
@@ -10754,16 +11037,43 @@ function launchShot(p,make,two,label,quality){
      /* no height clamp: the ball leaves from the palm, wherever
         the shooting hand actually is at release */
      ball.pos.copy(gripCenter(frames[0]));}}
-  const d=dist2d(p.pos,rim),
-    T=clamp((.58+d*.082+(p.fadeDir?.14:0))*prof.apex,.55,1.6);
-  let tx=make?rim.x:rim.x+rand(-.34,.34),tz=make?rim.z:rim.z+rand(-.34,.34);
-  const airball=!make&&d>=17&&Math.random()<(d>=21?.85:.7);
-  if(airball){ /* full-court heaves usually die short of everything */
-    tx=rim.x-attackDir(p.team)*rand(1.1,3.1);tz=rim.z+rand(-1.1,1.1);
-    if(p===me())showPrompt("AIRBALL — that heave had no chance!",1.2);
-    feed("AIRBALL",p.def.name+" came up way short");}
-  ball.vel.set((tx-ball.pos.x)/T,(rim.y+.12-ball.pos.y)/T+4.6*T,(tz-ball.pos.z)/T);
-  ball.shot={team:p.team,make,two,label,quality,age:0,T,shooter:p,dunk:false,resolved:false,dist:d,apex:prof.apex,relH:prof.relH,airball};
+  const d=dist2d(p.pos,rim),dir=attackDir(p.team);
+  let T=clamp((.62+d*.09+(p.fadeDir?.14:0))*prof.apex,.58,1.9);
+  const isGB=/GAMEBREAKER/.test(label||"");
+  /* BANK LOOK: wing/baseline angle, midrange — arc aims at the
+     glass above the rim, boardCollide reflects it, then it drops
+     through (make) or caroms off iron/glass (miss). boardHit is
+     set ONLY by real board contact, never assumed here. */
+  const bankEligible=!isGB&&d>=2.0&&d<=8.4&&Math.abs(p.pos.z)>1.5;
+  const bank=bankEligible&&Math.random()<(make?.42:.26);
+  /* TRUE AIRBALL: a bad miss can miss everything at any range —
+     heaves usually, red/contested/fade looks sometimes. Label
+     fires only at resolution, after zero rim/board contact. */
+  const q=quality==null?.62:quality;
+  const airChance=isGB||bank?0:d>=17?.82:d>=12?.3:
+    clamp(.03+(.5-q)*.38+(p.fadeDir?.05:0)+(d>7?.04:0),.02,.3);
+  const airball=!make&&Math.random()<airChance;
+  let tx,tz,ty=rim.y+.12,airKind=null;
+  if(bank){
+    tx=dir*(COURT.boardX-.16);ty=rim.y+rand(.34,.5);
+    tz=(p.pos.z>=0?1:-1)*rand(.1,.28);
+    T=T*.92+.1; /* soft touch: apex near the glass */
+  }else if(airball){
+    const roll=Math.random(),sideZ=p.pos.z>=0?1:-1;
+    if(roll<.55){airKind="short";
+      tx=rim.x-dir*rand(.85,1.8);tz=rand(-.55,.55);ty=rim.y+rand(-.2,.2);}
+    else if(roll<.8){airKind="long"; /* over the rim, wide of the board */
+      tx=rim.x+dir*rand(.45,.95);tz=sideZ*rand(1.15,1.45);ty=rim.y+rand(0,.3);}
+    else{airKind="side"; /* wide of rim AND board */
+      tx=rim.x-dir*rand(-.05,.4);tz=sideZ*rand(1.12,1.4);ty=rim.y+rand(-.1,.25);}
+  }else if(make){tx=rim.x;tz=rim.z;}
+  else{ /* rim miss: target the iron, contact at resolution */
+    const a=rand(0,Math.PI*2),rr=rand(.26,.36);
+    let ox=Math.cos(a)*rr;
+    if(dir*ox>.18)ox=dir*.18; /* back iron, not through the glass */
+    tx=rim.x+ox;tz=rim.z+Math.sin(a)*rr;}
+  ball.vel.set((tx-ball.pos.x)/T,(ty-ball.pos.y)/T+4.6*T,(tz-ball.pos.z)/T);
+  ball.shot={team:p.team,make,two,label,quality,age:0,T,shooter:p,dunk:false,resolved:false,dist:d,apex:prof.apex,relH:prof.relH,airball,airKind,bank,boardHit:false,rimHit:false};
   G.lastShotTeam=p.team;
   G.clockFrozen=true;
 }
@@ -10924,7 +11234,10 @@ function startDunk(p,isGB,lvl,opts){
   players.forEach(q=>q.hasBall=false);
   ball.shot={team:p.team,make:prob>=1?true:Math.random()<clamp(prob,.08,isGB?.99:.94),two:false,
     label:fin.name,quality:1,age:0,T:p.dunkDur,shooter:p,dunk:true,resolved:false,
-    style:fin.style,tier,contest,kind:fin.kind,alley:!!opts.alley};
+    style:fin.style,tier,contest,kind:fin.kind,alley:!!opts.alley,
+    boardHit:false,rimHit:false,
+    bankLayup:!isGB&&(fin.kind==="layup"||fin.kind==="floater")&&
+      Math.abs(p.pos.z)>1.1&&Math.random()<.62};
   G.lastShotTeam=p.team;
   ball.dunkBy=p;G.clockFrozen=true;
   if(p===me()||opts.alley)showPrompt(fin.name+"!",1.5);
@@ -12539,7 +12852,9 @@ function takeOutAfterScore(scoringTeam){
     q.anim={};q.fadeDir=null;q.stealContact=null;q.blockContact=null;
     q.pendingBlock=null;q.defDrift=null;q.defDriftT=0;q.trickBuffer=null;
     q.reachRecover=0;q.bitFake=0;q.fakeReward=0;q.openTimer=0;q.blockAir=false;
-    if(q.team===scoringTeam)q.celebrate=q===G.lastScorerPlayer?1.0:.65;});
+    if(q.team===scoringTeam){if(q.celebrate>0)
+        q.celebrate=Math.max(q.celebrate,q===G.lastScorerPlayer?1.15:.8);
+      else startCelebration(q,q===G.lastScorerPlayer?"shooter":"team");}});
   const targets=[{p:handler,x:dir*(COURT.rimX+.55),z:takeZ,face:-dir*Math.PI/2},
     {p:pickUp,x:dir*8.6,z:takeZ*.55,face:dir*Math.PI/2}];
   const outlets=[[dir*8.2,-4.4],[dir*5.6,4.4]];let oi=0;
@@ -12585,16 +12900,25 @@ function onScore(team,pts,shot){
         shot.alley?STYLE.alley:
         (shot.kind==="layup"||shot.kind==="floater")?STYLE.layup:
         DUNK_PTS[clamp(shot.tier||0,0,3)];
-      stylePoints(shot.shooter,shot.alley?"ALLEY-OOP!":shot.label,dunkStyle,{noDecay:true});}
+      stylePoints(shot.shooter,shot.alley?"ALLEY-OOP!":shot.label,dunkStyle,{noDecay:true,noCombo:true});}
     if(team===0&&shot.kind!=="layup"&&shot.kind!=="floater")G.stats.dunks++;}
   else if(shot&&shot.shooter&&!shot.gbLevel){
     const shotStyle=shot.stylePts!=null?shot.stylePts:
       shot.two?STYLE.shot2:STYLE.shot1;
-    stylePoints(shot.shooter,shot.fade?(shot.contest>.55?"COLD FADE OVER HIM":"FADEAWAY"):
-      shot.two?"DEEP BALL":"BUCKET",shotStyle,{noDecay:true});}
-  if(team===0)bankComboBonus();else bankCpuComboBonus();
+    stylePoints(shot.shooter,shot.boardHit?"OFF GLASS":
+      shot.fade?(shot.contest>.55?"COLD FADE OVER HIM":"FADEAWAY"):
+      shot.two?"DEEP BALL":"BUCKET",shotStyle,{noDecay:true,noCombo:true});}
+  const finishLabel=!shot?"COMBO":
+    shot.alley?"ALLEY-OOP COMBO":
+    shot.gbLevel>=2&&shot.dunk?"BUSTED RIM COMBO":
+    shot.gbLevel?"GAMEBREAKER COMBO":
+    shot.dunk&&(shot.tier||0)>=3?"SUPER COMBO":
+    shot.dunk?"DUNK COMBO":
+    shot.kind==="layup"||shot.kind==="floater"?"LAYUP COMBO":
+    shot.two?"LONG RANGE COMBO":"SHORT RANGE COMBO";
+  if(team===0)bankComboBonus(finishLabel);else bankCpuComboBonus(finishLabel);
   rimKick(team,shot&&shot.dunk?1:.55);
-  players.forEach(q=>{if(q.team===team)q.celebrate=q===(shot&&shot.shooter)?1.0:.65;});
+  players.forEach(q=>{if(q.team===team)startCelebration(q,q===(shot&&shot.shooter)?"shooter":"team");});
   /* presentation payoff: game winner ALWAYS sparks at the net;
      GB winner is the top of the staircase */
   const winner=(currentMode==="gbwins"&&shot&&shot.gbLevel)||
@@ -12621,12 +12945,10 @@ function onScore(team,pts,shot){
     banner((team===0?"HOME +":"AWAY +")+pts+swing,team===0?"#2ee66b":"#ff6fae");
   }else banner((team===0?"HOME +":"AWAY +")+pts+swing,team===0?"#2ee66b":"#ff6fae");
   /* soundboard by outcome */
-  const bankShot=shot&&!shot.dunk&&shot.shooter&&
-    ((shot.fade&&Math.abs(shot.shooter.pos.z)>3.1)||
-     (shot.quality!=null&&shot.quality<.45&&Math.abs(shot.shooter.pos.z)>2.6));
+  const bankShot=!!(shot&&shot.boardHit); /* real glass contact only */
   if(shot&&shot.gbLevel)AudioSys.gbMake();
   else if(shot&&shot.dunk){/* dunk() already fired at the rim */}
-  else if(bankShot){AudioSys.bank();feed("OFF THE GLASS","BANKED IT IN");}
+  else if(bankShot){AudioSys.swish();feed("OFF THE GLASS","BANKED IT IN");}
   else if(shot&&(shot.contest||0)>.45)AudioSys.rimRattle();
   else if(shot&&shot.look==="green")AudioSys.swish(); /* pure */
   else{AudioSys.rim();AudioSys.swish();} /* rim-in */
@@ -12679,7 +13001,7 @@ function endMatch(winner){
 function showWin(winner){
   G.state="over";AudioSys.whistle();AudioSys.cheer(1.6);
   if(AudioSys.jingle)AudioSys.jingle(winner===0);
-  players.forEach(q=>{if(q.team===winner)q.celebrate=6;});
+  players.forEach(q=>{if(q.team===winner){startCelebration(q,"winner");q.celebrate=6;}});
   $("winkicker").textContent="FINAL · "+MODES.find(m=>m.id===currentMode).name.toUpperCase();
   if(currentMode==="tour"&&winner===0){
     tourStop=Math.min(tourStop+1,TOUR.length);
@@ -13149,7 +13471,7 @@ function updatePlayer(p,dt){
   p.stealRecover=Math.max(0,(p.stealRecover||0)-dt);
   p.reachRecover=Math.max(0,(p.reachRecover||0)-dt);
   p.land=Math.max(0,(p.land||0)-dt);p.plant=Math.max(0,(p.plant||0)-dt);
-  p.celebrate=Math.max(0,(p.celebrate||0)-dt);
+  p.celebrate=Math.max(0,(p.celebrate||0)-dt);if(p.celebrate<=0){p.celebKind=null;p.manualEmote=false;}
   p.screenHitCd=Math.max(0,(p.screenHitCd||0)-dt);
   p.bumpCd=Math.max(0,(p.bumpCd||0)-dt);
   if(p.fadeHold>0){p.fadeHold-=dt;
@@ -13738,7 +14060,7 @@ function animatePlayer(p,dt){
     aR={x:-.3,z:-1.05,e:-1.95};aL={x:-.3,z:1.05,e:-1.95};
     lHip=.06;rHip=-.06;lKnee=rKnee=.16;lHipZ=.14;rHipZ=-.14;hipsX-=.05;}
   else if(p.celebrate>0){
-    const cel=shotProfile(p).celeb,wob=G.reducedMotion?0:Math.sin(G.time*9+p.idx);
+    const cel=celebKind(p),wob=G.reducedMotion?0:Math.sin(G.time*9+p.idx);
     if(cel==="flex"){aR={x:-2.4,z:-1.15,e:-1.45};aL={x:-2.4,z:1.15,e:-1.45};}
     else if(cel==="dance"){aR={x:-2.6+wob*.5,z:-.8,e:-.5};aL={x:-2.6-wob*.5,z:.8,e:-.5};
       hipsZ+=wob*.16;lHip=.3;rHip=-.3;}
@@ -13753,6 +14075,17 @@ function animatePlayer(p,dt){
     else if(cel==="earcup"){aR={x:-2.5,z:-.95,e:-2.35};aL={x:.6,z:.8,e:-.6};}
     else if(cel==="fingerwag"){aR={x:-2.9+wob*.28,z:-.3,e:-.1};
       aL={x:.5,z:.75,e:-.7};} /* not in my house */
+    else if(cel==="bow"){aR={x:.55,z:-1.05,e:-.2};aL={x:.55,z:1.05,e:-.2};
+      hipsX+=.52;lHip=.34;rHip=-.3;lKnee=rKnee=.5;} /* take a bow */
+    else if(cel==="shush"){aR={x:-2.05,z:-.32,e:-2.25};aL={x:.45,z:.75,e:-.6};
+      hipsZ+=.08;} /* finger to lips */
+    else if(cel==="muscle"){aR={x:-2.55,z:-1.25,e:-1.55};aL={x:.5,z:.85,e:-.5};
+      hipsZ-=.14;twist+=.22;} /* one-arm flex */
+    else if(cel==="beckon"){const bc=.5+.5*Math.sin(G.time*10+p.idx);
+      aR={x:-1.5+bc*.55,z:-.35,e:-.5-bc*1.1};aL={x:.45,z:.75,e:-.6};
+      hipsX+=.12;} /* come on, bring it */
+    else if(cel==="wave"){aR={x:-2.95,z:-.55+wob*.3,e:-.35};
+      aL={x:.45,z:.75,e:-.6};hipsZ+=wob*.06;} /* wave to the crowd */
     else{aR={x:-1.65,z:-.15,e:-.05};aL={x:.5,z:.7,e:-.7};}} /* point */
   else if(p.hasBall){
     /* turbo dribble reads different: lower, harder, pushed out
@@ -13943,8 +14276,8 @@ function animatePlayer(p,dt){
   m.headG.rotation.y=damp(m.headG.rotation.y,clamp(hy,-.65,.65),7);
   m.headG.rotation.x=damp(m.headG.rotation.x,p.y>.3?-.22:p.dazed>0?.3:0,8);
   m.headG.rotation.z=p.dazed>0?Math.sin(G.time*9+p.idx)*.2:
-    (p.celebrate>0&&shotProfile(p).celeb==="sleep"?.32:0); /* head wobble / night-night tilt */
-  if(m.mouth){const cel=shotProfile(p).celeb;
+    (p.celebrate>0&&celebKind(p)==="sleep"?.32:0); /* head wobble / night-night tilt */
+  if(m.mouth){const cel=celebKind(p);
     const open=p.celebrate>0?(cel==="deadpan"||cel==="cold"?.32:1.5):
       p.dazed>0?.9:p.anim.shoot>0?.55:.32;
     m.mouth.scale.set(1.15,open,.4);
@@ -13985,8 +14318,17 @@ function resolveDunk(p){
         feed("POSTER",p.def.name+" over "+near.who.def.name);
         AudioSys.gasp();callout("POSTER!");}}
     onScore(p.team,1,shot);
+  }else if(shot.bankLayup){
+    G.reboundLive=true;shot.boardHit=true;
+    const dirB=attackDir(p.team),sideB=p.dunkFrom&&p.dunkFrom.z>=0?1:-1;
+    ball.pos.set(dirB*(COURT.boardX-.34),rim.y+.28,sideB*.2);
+    AudioSys.bank(false);rimKick(p.team,.55);
+    looseBall(V3(-dirB*rand(1.2,2.1),rand(1.6,2.4),sideB*rand(.7,1.5)),
+      "glass-miss",{spinVel:-5});
+    feed("OFF THE GLASS",p.def.name+" — no good, crash it");
+    G.clock=14;G.clockFrozen=false;
   }else{
-    G.reboundLive=true;
+    G.reboundLive=true;shot.rimHit=true;
     /* off the iron: approach line + finish curve decide the carom.
        Straight-on power miss kicks back out; side approach/curve
        sends it to that side of the rim. */
@@ -14183,9 +14525,17 @@ function updateBall(dt){
       const dunkIt=p.finish&&p.finish.kind==="dunk";
       const u=clamp((t-arcStart)/(1-arcStart),0,1);
       const ue=u*u*(3-2*u);
-      const over={x:rim.x-approach.x*.3,y:rim.y+(dunkIt?.46:.34),
+      const bankLay=ball.shot.bankLayup&&!dunkIt;
+      const over=bankLay?{x:attackDir(p.team)*(COURT.boardX-.24),
+          y:rim.y+.44,z:(p.dunkFrom.z>=0?1:-1)*.2}:
+        {x:rim.x-approach.x*.3,y:rim.y+(dunkIt?.46:.34),
         z:rim.z-approach.z*.3};
-      const ctrl={x:rim.x,y:rim.y+(dunkIt?.42:.36),z:rim.z};
+      const ctrl=bankLay?{x:attackDir(p.team)*(COURT.boardX-.34),
+          y:rim.y+.4,z:(p.dunkFrom.z>=0?1:-1)*.12}:
+        {x:rim.x,y:rim.y+(dunkIt?.42:.36),z:rim.z};
+      if(bankLay&&u>.6&&!ball.shot.boardHit){
+        ball.shot.boardHit=true; /* glass contact moment */
+        AudioSys.bank(false);rimKick(p.team,.5);}
       const thru={x:rim.x+approach.x*.06,y:rim.y-.24,
         z:rim.z+approach.z*.06};
       const w0=(1-ue)*(1-ue),w1=2*(1-ue)*ue,w2=ue*ue;
@@ -14204,17 +14554,18 @@ function updateBall(dt){
     /* via point first (Back 2 Papa off the board / Heezay off his head) */
     if(ball.passVia&&!ball.viaDone){
       const v=ball.passVia;
-      ball.vel.x=lerp(ball.vel.x,(v.x-ball.pos.x)*7,1-Math.exp(-14*dt));
-      ball.vel.z=lerp(ball.vel.z,(v.z-ball.pos.z)*7,1-Math.exp(-14*dt));
-      ball.vel.y=lerp(ball.vel.y,(v.y-ball.pos.y)*7,1-Math.exp(-14*dt));
+      ball.vel.x=lerp(ball.vel.x,clamp((v.x-ball.pos.x)*3.2,-12,12),1-Math.exp(-9*dt));
+      ball.vel.z=lerp(ball.vel.z,clamp((v.z-ball.pos.z)*3.2,-12,12),1-Math.exp(-9*dt));
+      ball.vel.y=lerp(ball.vel.y,clamp((v.y-ball.pos.y)*3.2,-12,12),1-Math.exp(-9*dt));
       ball.pos.addScaledVector(ball.vel,dt);
       if(Math.hypot(ball.pos.x-v.x,ball.pos.y-v.y,ball.pos.z-v.z)<.34){
         ball.viaDone=true;ball.passAge=0;ball.tried={};
         AudioSys.bounce(.8);rimKick(ball.from?ball.from.team:0,.5);
         if(t){const lead=passLeadPoint(t,ball.passT);
-          ball.vel.set((lead.x-ball.pos.x)/ball.passT,
-            (1.35-ball.pos.y)/ball.passT+4.9*ball.passT,
-            (lead.z-ball.pos.z)/ball.passT);}}
+          let vx=(lead.x-ball.pos.x)/ball.passT,vz=(lead.z-ball.pos.z)/ball.passT;
+          const sp=Math.hypot(vx,vz);
+          if(sp>12){vx*=12/sp;vz*=12/sp;} /* steering cap 12 m/s */
+          ball.vel.set(vx,(1.35-ball.pos.y)/ball.passT+4.9*ball.passT,vz);}}
     }else{
       ball.vel.y-=grav*dt;
       /* pass assist steering: the ball is going TO the selected man.
@@ -14223,8 +14574,11 @@ function updateBall(dt){
         const remain=Math.max(.08,ball.passT-ball.passAge);
         const lead=passLeadPoint(t,remain);
         const steer=1-Math.exp(-(ball.passAge/ball.passT>.55?16:7)*dt);
-        ball.vel.x=lerp(ball.vel.x,(lead.x-ball.pos.x)/remain,steer);
-        ball.vel.z=lerp(ball.vel.z,(lead.z-ball.pos.z)/remain,steer);
+        let dvx=(lead.x-ball.pos.x)/remain,dvz=(lead.z-ball.pos.z)/remain;
+        const dsp=Math.hypot(dvx,dvz);
+        if(dsp>12){dvx*=12/dsp;dvz*=12/dsp;} /* steering cap 12 m/s, no end-of-pass spike */
+        ball.vel.x=lerp(ball.vel.x,dvx,steer);
+        ball.vel.z=lerp(ball.vel.z,dvz,steer);
         if(ball.alleyFor===t){
           /* Vol. 2 lob: receiver bends his knees, jumps, reaches —
              and the ball gravitates to his dunking hand(s) over
@@ -14236,8 +14590,11 @@ function updateBall(dt){
             y:Math.min(rimA.y+.58,t.y+t.def.h+.62),
             z:t.pos.z+toRim.z*.3};
           const pull=1-Math.exp(-(ball.passAge/ball.passT>.45?13:5)*dt);
-          ball.vel.x=lerp(ball.vel.x,(hand.x-ball.pos.x)/remain,pull);
-          ball.vel.z=lerp(ball.vel.z,(hand.z-ball.pos.z)/remain,pull);
+          let hvx=(hand.x-ball.pos.x)/remain,hvz=(hand.z-ball.pos.z)/remain;
+          const hsp=Math.hypot(hvx,hvz);
+          if(hsp>12){hvx*=12/hsp;hvz*=12/hsp;}
+          ball.vel.x=lerp(ball.vel.x,hvx,pull);
+          ball.vel.z=lerp(ball.vel.z,hvz,pull);
           ball.vel.y=lerp(ball.vel.y,
             (hand.y-ball.pos.y)/remain+2.2*remain,pull*.8);
           if(remain<.55&&t.y<.05&&!t._lobLoaded){
@@ -14342,8 +14699,18 @@ function updateBall(dt){
     const crossedMake=shot.make&&!shot.resolved&&ball.vel.y<0&&
       prevY>rimS.y&&ball.pos.y<=rimS.y&&
       Math.hypot(ball.pos.x-rimS.x,ball.pos.z-rimS.z)<.3;
+    /* miss resolution waits for the actual outcome: rim contact,
+       or the ball dropping clear with no contact (true airball /
+       off-glass miss) — never a timed teleport to the iron */
+    const rimDist=Math.hypot(ball.pos.x-rimS.x,ball.pos.z-rimS.z);
+    const rimContact=!shot.make&&shot.age>=shot.T-.06&&ball.vel.y<0&&
+      rimDist<.44&&ball.pos.y<rimS.y+.4&&ball.pos.y>rimS.y-.6&&
+      !(shot.bank&&!shot.boardHit)&& /* bank look must meet glass first */
+      !(attackDir(shot.team)*(ball.pos.x-rimS.x)>.1&&ball.pos.y>rimS.y+.02);
+    const droppedClear=!shot.make&&ball.vel.y<0&&
+      ((ball.pos.y<rimS.y-.55&&shot.age>=shot.T-.1)||shot.age>=shot.T+.85);
     if(crossedMake||(!shot.resolved&&
-      (shot.make?shot.age>=shot.T+.22:shot.age>=shot.T))){
+      (shot.make?shot.age>=shot.T+.22:(rimContact||droppedClear)))){
       shot.resolved=true;const rim=rimS;
       if(shot.make){
         ball.mode="dropping";
@@ -14354,7 +14721,30 @@ function updateBall(dt){
         ball.spinVel=-6;
         rimKick(shot.team,.55,ball.vel.x,ball.vel.z);
         onScore(shot.team,shot.two?2:1,shot);
+      }else if(!rimContact){
+        /* NO rim contact: true airball (no board either) or a
+           glass miss that never found iron. Ball keeps its real
+           velocity/position and drops loose for the rebound —
+           no teleport, no rim clank. */
+        const trueAir=!shot.boardHit;
+        G.reboundLive=true;
+        const vel=ball.vel.clone();
+        looseBall(vel,trueAir?"airball":"glass-miss",{spinVel:-5});
+        G.clock=14;G.clockFrozen=false;
+        if(trueAir){
+          feed("AIRBALL",shot.shooter.def.name+
+            (shot.airKind==="long"?" — way long, missed everything":
+             shot.airKind==="side"?" — wide of everything":
+             " — came up short of everything"));
+          if(shot.shooter===me())
+            showPrompt("AIRBALL — missed rim and board!",1.4);
+          AudioSys.oooh&&AudioSys.oooh();
+        }else{
+          feed("OFF THE GLASS","NO IRON — CRASH IT");
+          if(shot.shooter===me())
+            showPrompt("Off the glass, no rim — crash it!",1.3);}
       }else{
+        shot.rimHit=true;
         /* rim contact normal from where the ball actually met the
            iron; shot speed/line reflect off it. Long shot from the
            wing caroms long/wing-side, short front-rim drops short. */
@@ -14559,14 +14949,33 @@ function boardCollide(){
       ball.vel.x*=.9;ball.vel.y*=.92;}
     if(ball.spinKick){ball.spinKick.x*=-.5;ball.spinKick.z*=.6;}
     ball.spinVel=(ball.spinVel||0)*-.55;
-    AudioSys.bank();rimKick(side>0?0:1,.55);
+    AudioSys.bank(false);rimKick(side>0?0:1,.55); /* glass thud only; swish waits for a make */
     if(ball.mode==="shot"&&ball.shot&&!ball.shot.resolved){
       const shot=ball.shot;
       const frontFace=axis==="x"&&sign===-side;
-      const bankLook=shot.fade&&shot.shooter&&Math.abs(shot.shooter.pos.z)>3.1;
-      if(!(frontFace&&bankLook&&shot.make)){
-        shot.make=false;shot.boardHit=true;
-        shot.T=Math.min(shot.T,shot.age+.02); /* resolve as miss now */
+      shot.boardHit=true; /* flag ONLY from real contact, here */
+      if(frontFace&&shot.bank){
+        /* bank shot: reflect already applied above; soft glass
+           drops it onto the rim (make) or the iron edge / wide
+           (miss). Steer the reflected ball to that spot over its
+           real fall time so crossedMake/rimContact decide it. */
+        const rimB=rimPos(shot.team);
+        const vy=Math.min(ball.vel.y,-.9);
+        const tFall=clamp((vy+Math.sqrt(vy*vy+18.4*
+          Math.max(.05,ball.pos.y-rimB.y)))/9.2,.14,.5);
+        const missWide=!shot.make&&Math.random()<.4;
+        const gx=shot.make?rimB.x:rimB.x-attackDir(shot.team)*.08;
+        const gz=shot.make?rimB.z:
+          (ball.pos.z>=0?1:-1)*(missWide?rand(.52,.66):rand(.3,.4));
+        ball.vel.x=(gx-ball.pos.x)/tFall;
+        ball.vel.z=(gz-ball.pos.z)/tFall;
+        ball.vel.y=vy;
+        shot.T=shot.age+tFall+(shot.make?.3:0);
+      }else{
+        /* not a bank look (or wrong face): glass kills the make,
+           ball drops from where it actually is */
+        shot.make=false;shot.bank=false;
+        shot.T=Math.max(shot.T,shot.age+.3);
         feed("OFF THE BOARD",frontFace?"TOO STRONG OFF THE GLASS":
           axis==="y"?"UNDER THE BOARD — NO ANGLE":"BEHIND THE BOARD — NO ANGLE");
         if(shot.shooter===me())showPrompt(axis==="y"||!frontFace?
@@ -14829,20 +15238,20 @@ function updateTouchLabels(){
   if(ctx==="loose"){
     const put=specialContext(p)&&specialContext(p).id==="putback";
     defs=[["context","DIVE"],["shoot",put?"PUTBACK":"JUMP"],
-      ["pass","SWITCH"],["turbo","TURBO"],small];
+      ["pass","SWITCH"],["turbo","TURBO"],small,["emote","EMOTE"]];
   }else if(ctx==="flight"){
     defs=userOffense()?
       [["shoot","JUMP"],["trick","CRASH"],["pass","SWITCH"],
        ["turbo","TURBO"],small]:
       [["shoot","BLOCK"],["context","DIVE"],["pass","SWITCH"],
-       ["turbo","TURBO"],small];
+       ["turbo","TURBO"],small,["emote","EMOTE"]];
   }else if(ctx==="defense"){
     defs=[["shoot","BLOCK"],["trick","STEAL"],["pass","SWITCH"],
-      ["turbo","TURBO"],small];
+      ["turbo","TURBO"],small,["emote","EMOTE"]];
   }else{ /* offense — handler labels; no teammate-has-ball case */
     defs=[["shoot","SHOOT"],
       ["trick",p&&p.hasBall&&elbowContext(p)?"ELBOW":"TRICK"],
-      ["pass","PASS"],["turbo","TURBO"],small];
+      ["pass","PASS"],["turbo","TURBO"],small,["emote","EMOTE"]];
   }
   const sig=defs.map(d=>d.join(":")).join("|")+"|"+ctx+"|"+(gbReady?1:0);
   if(updateTouchLabels._sig===sig)return;
@@ -14893,7 +15302,7 @@ function updateContextPrompt(){
 }
 
 /* ---------------- signature / special moves ----------------
-   GameCube Vol. 2 grammar: only L/R turbos. Both turbos (Shift+F /
+   GameCube Vol. 2 grammar: only L/R turbos. Both turbos (hidden F + Shift /
    LT+RT, tier 3) + a button = signature. Mobile: the contextual
    ★ SPECIAL button appears when a move is on — one tap, no holds. */
 /* Rebound elbow clear-out: right after securing a board, if
@@ -15157,6 +15566,7 @@ function handleUserActions(){
   if(performance.now()<(G.replayGuardUntil||0)){
     for(const k in inputBuffer)delete inputBuffer[k];
     input.pressed={};input.released={};return;}
+  if(buffered("emote")){consume("emote");tryEmote(me());}
   if(G.state!=="play"||G.deadTimer>0)return;
   if(me()&&me().dive){ /* committed, but buffered inputs survive
        the dive and fire the moment he's back on his feet */
@@ -15271,9 +15681,10 @@ const MOVES=[
  ["Trick Style: Directional","Hold direction + L","Side=crossover/in-n-out, diagonal=spin/shamgod, back=stepback, forward=between-legs/behind-back. Rotating the stick in a circle queues a spin move. Every trick plays out in full before the next is available — mashing does not skip through tricks, and repeating the same trick pays and fools less","LIVE"],
  ["Trick Style: Hybrid","L alone = random; hold dir + L = directional","Best of both; generous buffer, no stick-rotation needed","LIVE"],
  ["Mobile trick swipe","Swipe on TRICK button","Swipe direction picks the trick family; tap = random basic","LIVE"],
- ["Turbo combo tricks","Shift/F/both + L","Advanced tier/family, signature trick at tier 2+, more points, more turbo cost, longer commitment","LIVE"],
+ ["Turbo combo tricks","Shift + L (turbo trick)","Advanced tier/family, signature trick at tier 2+, more points, more turbo cost, longer commitment","LIVE"],
  ["Combo multiplier","Chain moves within ~3.4s","Every move adds its value to the combo bank; repeating the same trick cuts its points. A crown beside a trick means the defender stumbled or fell — crown pays a fakeout bonus and unlocks the combo multiplier at 2+ moves. No crown, no bonus and no multiplier. Bonus banks when the chain ends","LIVE"],
- ["Turbo meter","Shift/F · ZL/L + ZR · TURBO","Every turbo move depletes the meter — Lv1 trick 18, Lv2 30, Lv3 45 (dunks 16/28/42, Turbo Block 22, sprinting drains). It replenishes only after a beat of not using turbo. Empty meter downgrades the move to what you can afford","LIVE"],
+ ["Turbo meter","Shift · ZL/L + ZR · TURBO button","Every turbo move depletes the meter — Lv1 trick 18, Lv2 30, Lv3 45 (dunks 16/28/42, Turbo Block 22, sprinting drains). It replenishes only after a beat of not using turbo. Empty meter downgrades the move to what you can afford","LIVE"],
+ ["Emote / celebration","E · L3 (left stick click) · EMOTE touch button","Random celebration/taunt from the pool — point, flex, dance, shrug, night-night, shimmy, ear cup, finger wag, bow, shush, muscle, beckon, wave. Works on defense, off-ball, and right after a make; moving or pressing an action cancels instantly. After every made shot the shooter and teammates also celebrate with random picks from the same pool","LIVE"],
  ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button)","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake picks up your dribble — no double dribble","LIVE"],
  ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green ≈75–90% (not automatic), yellow ≈35–65% (high yellow to low-70s), red low","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
@@ -15291,15 +15702,15 @@ const MOVES=[
  ["Block — 360° directional swat","K / RIGHT (A) (same button as Shoot) · BLOCK touch label (+ stick direction). Separate physical button from Steal","Forgiving timing window anywhere in the circle around the shooter. Stick at the press carries the jump that way — pull bottom-left, drift bottom-left; neutral jumps straight. Ball leaves along stick + jump/run momentum: drive toward a wing to swat it there, chase from behind toward the rim to send it into the hoop/board and bounce back. Early/closing jumps stay live through the release. Whiff/pump-fake = long airtime + landing recovery","LIVE"],
  ["Transition control","Automatic + J / SWITCH anytime","Shot blocked, stolen, loose ball, turnover, opponent rebound or Gamebreaker against you: control flips to defense instantly, best run-back defender auto-selected, button labels morph to Switch/Block/Steal. Manual Switch always works loose/transition","LIVE"],
  ["AI tiers","Rookie / Street / Pro / Legend per slot","Loose-ball reaction + chase count + turbo/dive, steal/block timing, Trick Counter, help rotation, rebound pursuit, transition get-back, shot selection and trick complexity all scale by tier — teammates too, without stealing your assignment. Same steal/block success roll for everyone","LIVE"],
- ["Turbo Block — snatch","Turbo (Shift/F, ZL/L or ZR, or hold TURBO) + Block (K / RIGHT (A))","Super-high jump, costs turbo, longer recovery — swat can be snatched and kept","LIVE"],
+ ["Turbo Block — snatch","Turbo (Shift, ZL/L or ZR, or hold TURBO) + Block (K / RIGHT (A))","Super-high jump, costs turbo, longer recovery — swat can be snatched and kept","LIVE"],
  ["No out of bounds (street rules)","Fence/walls bounce it back","Ball stays live off the fence, chase and save at the edges. My Rules can turn regulation OOB on","LIVE"],
  ["Modes","MODES button in menu","Pick-Up, Practice, My Rules, Trick Challenge, Dunks Only, GB Wins, No GB, NBA/Old School scoring, Street School + Legend Tour (lite)","LIVE"],
  ["Trick Counter steal","Steal (L / LEFT (Y)) right as the trick starts","Timed at trick start in reach = immediate steal, possession flips. Late = you swipe into the trick, stumble past him, and he blows by","LIVE"],
  ["Gamebreaker Lv1","G / R or Minus · inside arc +1/−1 dunk, past arc +2/−1 jumper","Pocketed, 30s limited window, blockable and missable; past the arc it is a jumper whose chance decays hard with range — or refill for Lv2. Offense only: you need the ball, GB never fires on defense","LIVE"],
  ["Gamebreaker Lv2","Refill meter, G / R or Minus · +2/−3 inside arc, +2/−4 past arc","Inside the arc: guaranteed unblockable dunk. Past the arc: NO dunk — unblockable jumper that range can still make miss, full-court is a prayer. Pocketed Lv1 + refill","LIVE"],
- ["Off the Heezay","Shift+F+J · ZL+ZR+Pass · ★ SPECIAL tap","Standing still, defender in front: bounce it off his head to a teammate. After a pump fake picked up your dribble, Heezay it back to yourself to regain the dribble","LIVE"],
- ["Back 2 Papa","Shift+F+J · ZL+ZR+Pass · ★ SPECIAL tap","Moving toward the basket: pass off the backboard to yourself, or hold toward a cutter to feed him","LIVE"],
- ["Kick Pass","Shift+F+J · ZL+ZR+Pass · ★ SPECIAL tap","Defender in your chest while moving: low kick pass under his reach, lane risk slashed","LIVE"],
+ ["Off the Heezay","G special · ZL+ZR+Pass · ★ SPECIAL tap","Standing still, defender in front: bounce it off his head to a teammate. After a pump fake picked up your dribble, Heezay it back to yourself to regain the dribble","LIVE"],
+ ["Back 2 Papa","G special · ZL+ZR+Pass · ★ SPECIAL tap","Moving toward the basket: pass off the backboard to yourself, or hold toward a cutter to feed him","LIVE"],
+ ["Kick Pass","G special · ZL+ZR+Pass · ★ SPECIAL tap","Defender in your chest while moving: low kick pass under his reach, lane risk slashed","LIVE"],
  ["Give-and-Go / Be the Oop","Right-stick flick, then ★ SPECIAL / J","Flick pass, cut, call it back — Be the Oop lobs it for your alley finish, hand over the rim","LIVE"],
  ["Hookup","J / Pass mid-dunk · ★ SPECIAL tap","Pass out of the dunk in mid-air to the open man","LIVE"],
  ["Shove","Defense / off-ball, in range: SPECIAL / ★ SHOVE (turbo = stronger)","Two-hand shove, no dedicated button — emergent Vol.2 physicality. Power vs Power/Handles: stagger, sometimes knockdown and/or ball loose in the shove direction. Grounded only, 2.8s cooldown (3.4 turbo), victim immune 2.6s — no chain-shoving. Whiff leaves you recovering","LIVE"],
@@ -15307,9 +15718,9 @@ const MOVES=[
  ["Putback","K / Shoot at the loose rebound · ★ SPECIAL tap","Offensive board near the rim: tip/dunk it back in one motion","LIVE"],
  ["Rebound / loose ball — first touch","JUMP (K / RIGHT (A)) at the board · DIVE · run over it","Whoever the ball touches first secures it — hand-first midair at any point of the jump, a dive onto it, or running over it triggers the grab animation and the ball is his. It never deflects off the first hand/body to whoever else. Same rule for rebounds and loose balls; a block/poke that sent it loose can't instantly re-grab its own touch","LIVE"],
  ["Dive","Mobile: the big red Shoot/Block button (left) for the whole loose-ball possession · J / BOTTOM (B) in reach · Space / TOP (X) · double-tap Shift / turbo","Momentum dive: airborne extension toward the led ball/stick, chest slide, recovery roll to your feet. Run momentum carries into the launch; secure it mid-slide and you tuck into the roll. Dive recovery pays 500","LIVE"],
- ["Advanced tricks/dunks","Shift, F, or Shift+F + L/K · ZR, ZL/L, or both turbos","Turbo pairs pick the tier: signature trick/dunk at both turbos","LIVE"],
- ["Trick Counter / Turbo Block","Shift+F+L (Steal) / Shift+F+K (Block) · ★ SPECIAL tap","Counter window widens; Turbo Block jumps higher and can snatch it","LIVE"],
- ["Gamebreaker (Vol. 2 input)","Shift+F+K · ZL+ZR+Shoot · G / R / Minus / GB tap","Both turbos + Shoot with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
+ ["Advanced tricks/dunks","Shift + L/K · ZR, ZL/L, or both turbos","Shift alone is turbo on keyboard. Controller turbo pairs pick the tier: signature trick/dunk at both turbos","LIVE"],
+ ["Trick Counter / Turbo Block","Shift+L (Steal) / Shift+K (Block) · ★ SPECIAL tap","Counter window widens; Turbo Block jumps higher and can snatch it","LIVE"],
+ ["Gamebreaker (Vol. 2 input)","G · ZL+ZR+Shoot · R / Minus / GB tap","Gamebreaker button (or both controller turbos + Shoot) with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","No arrow/ring — read the lane yourself","Stick only picks the teammate. Lane defender can intercept, or deflect it along his run/stick direction; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk)","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Poke sends the ball along your swipe/stick + handler momentum — behind poke squirts ahead, side poke goes to that wing. Miss = hanging reach","LIVE"],
  ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","Green ≈75–90% — very likely, NOT 100%. Yellow ≈35–65%. Red = low. Reads distance, Shots rating, defender distance/closeout, moving vs set feet, fadeaway, and low turbo/sprinting. A pocketed Gamebreaker does not tint the disk — only firing it counts; release timing nudges the final roll. By Shots rating: good shooters wide open + set on a normal three are green/borderline green, average shooters high yellow, poor shooters yellow/red; contested, moving, or deep drops everyone; deep range has a hard ceiling — half/full-court heaves stay near-zero no matter how perfect the release. Toggle: pause settings → Shot Indicator On/Off (default On)","LIVE"],
@@ -15406,7 +15817,7 @@ function practiceSetup(kind){
    fade:"Fadeaway: hold K, then pull stick/WASD away from basket (left).",
    pass:"Directional Pass: hold toward a teammate + J. Stick picks the receiver — no arrow.",
    cross:"Crossover: hold up/down (W/S) + L to cross that way. Turbo for fancy.",
-   finish:"Finish: drive at rim + K. Shift/F/both = fancier dunk. K again = layup.",
+   finish:"Finish: drive at rim + K. Shift (turbo) = fancier dunk. K again = layup.",
    steal:"Steal: L swipe front/side/behind — stick aims the lunge, time the dribble rise. Miss prompt + debug panel name the reason. J switch, K block.",
    block:"Block: K / RIGHT (A) swats 360° — stick direction at the press carries your jump (bottom-left = drift bottom-left, neutral = straight). Don't bite the pump fake.",
    gb:"Gamebreaker: meter full. G inside = +1/-1. Step beyond arc + G = +2/-1. Refill = Lv2 +2/-3.",
@@ -16084,7 +16495,7 @@ function startMatch(){
   snapshotMatch();
   applyBaller();
   makePlayers();buildPlates();
-  G.score=[flowSpot||0,0];G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;G.combo=0;G.comboTimer=0;
+  G.score=[flowSpot||0,0];G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];
   G.trickCounts={};G.stylePts=0;G.cpuStylePts=0;G.lastStyleName=null;
   G.clockFrozen=false;G.shotCharge=-1;G.chargeBy=null;G.pendingTakeout=null;
   G.stats={pts:0,dunks:0,steals:0,blocks:0,tricks:0,bestCombo:0};
@@ -16120,7 +16531,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   creatorOpen=false;PR.slow=1;
   $("hud").hidden=true;$("menu").hidden=false;$("intro").hidden=true;
   G.score=[0,0];G.clock=24;G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;
-  G.combo=0;G.comboTimer=0;G.freeze=0;G.shake=0;G.excite=0;G.deadTimer=0;
+  G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];G.freeze=0;G.shake=0;G.excite=0;G.deadTimer=0;
   G.slowmo=0;G.slowScale=1;G.camPush=0;G.shotCharge=-1;G.chargeBy=null;
   G.pendingTakeout=null;G.pendingPossession=null;G.giveAndGo=null;G.gbActive=0;
   G.prompt="";G.promptTimer=0;G.specialCtx=null;
@@ -17029,15 +17440,15 @@ function moSelect(p){
     return S(p.idx%2?"hit_head":"hit_chest",
     {key:"hit",mode:"once",pri:76,rate:1.05+beat*.5,mask:"upper",
      weight:.82+beat*.14,xz:.08});}
-  if(p.celebrate>0){const cel=shotProfile(p).celeb;
+  if(p.celebrate>0){const cel=celebKind(p);
     const esc=1+((G.gbLevel||0)*.14)+
       clamp(Math.abs((G.score?G.score[p.team]-G.score[1-p.team]:0))/12,0,.18);
-    if(cel==="dance"||cel==="shimmy")return S("dance",{key:"celeb-dance",pri:70,rate:1.15*esc,weight:Math.min(.97,.9*esc),xz:.1});
-    if(cel==="flex"||cel==="point"||cel==="earcup")
+    if(cel==="dance"||cel==="shimmy"||cel==="wave"||cel==="beckon")return S("dance",{key:"celeb-dance",pri:70,rate:1.15*esc,weight:Math.min(.97,.9*esc),xz:.1});
+    if(cel==="flex"||cel==="point"||cel==="earcup"||cel==="muscle"||cel==="fingerwag"||cel==="shush")
       return S(p.idx%2?"celeb_arms":"interact",
         {key:"celeb-arms",pri:70,rate:.85*esc,weight:Math.min(.97,.9*esc),xz:.1,mirror:p.idx%2===0});
     if(cel==="cold"||cel==="deadpan")return S("idle_fold",{key:"celeb-fold",pri:70,rate:.8,weight:.85,xz:.05});
-    if(cel==="shrug")return S("yes",{key:"celeb-yes",mode:"once",pri:70,rate:.9,weight:.85,xz:.08});
+    if(cel==="shrug"||cel==="bow")return S("yes",{key:"celeb-yes",mode:"once",pri:70,rate:.9,weight:.85,xz:.08});
     return S("idle_no",{key:"celeb-no",pri:70,rate:.9,weight:.8,xz:.05});}
   if(p.emote)return S(p.emote.kind==="slap"?"stance":"dance",
     {key:"emote",pri:60,rate:1.3,mask:"lower",weight:.75,xz:.1});
@@ -17995,9 +18406,9 @@ function updateCtlHud(){
     padShort(PADMAP.shoot)+"</b> shoot · <b>"+padShort(PADMAP.trick)+
     "</b> trick · <b>"+padShort(PADMAP.context)+"</b> pick · <b>"+
     padShort(PADMAP.special)+"</b> special/GB · <b>"+
-    padShort(PADMAP.turboL)+"/"+padShort(PADMAP.turboR)+"</b> turbo":
+    padShort(PADMAP.turboL)+"/"+padShort(PADMAP.turboR)+"</b> turbo · <b>L3</b> emote":
     "<b>WASD</b> move · <b>J</b> pass · <b>K</b> shoot · <b>L</b> trick"+
-    " · <b>SPACE</b> pick/special · <b>G</b> gamebreaker · <b>SHIFT+F</b> turbo";}
+    " · <b>SPACE</b> pick/special · <b>G</b> gamebreaker · <b>SHIFT</b> turbo · <b>E</b> emote";}
 function updateHUD(dt){
   const clockEl=$("sb-clock");
   const showClock=G.mode!=="practice"&&G.state==="play"&&
