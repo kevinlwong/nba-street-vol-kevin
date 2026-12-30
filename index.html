@@ -1897,14 +1897,16 @@
 </div>
 
 <div id="practice" hidden>
-  <h2>FREE PRACTICE — SOLO + BALL</h2>
+  <div class="p-head"><h2>FREE PRACTICE — SOLO + BALL</h2>
+  <button id="p-collapse" aria-expanded="true" aria-label="Collapse practice panel">▾ HIDE</button></div>
+  <div id="p-body">
   <div class="p-switch" aria-label="Switch practice player">
     <div class="p-switch-head"><span>SWITCH PLAYER</span><b id="p-current">RAIN #30</b></div>
     <div class="prow"><button id="p-prev" aria-label="Previous practice player">◀ PREV</button>
     <select id="p-player" aria-label="Choose practice player"></select>
     <button id="p-next" aria-label="Next practice player">NEXT ▶</button></div>
     <div class="p-switch-hint">Keyboard <b>T</b> / <b>[ ]</b> · Controller <b>D-pad ◀ ▶</b> switch · <b>click LEFT STICK</b> for panel menu (stick hover + select) · Touch tap PREV / NEXT or pick a name.</div>
-    <div class="p-disk"><b>SHOT DISK:</b> <b class="g">GREEN = 90%+</b> make. <b class="y">YELLOW = 30–89%</b> — contest, fade and contact decide where in the band. <b class="r">RED = under 30%</b>. Wide open + set feet gets elite shooters green even beyond the arc; Power shoots through contest/contact, so strong players keep more of their percentage with a hand up. Release timing only nudges it (perfect window is 120–150ms for every release speed). A pocketed Gamebreaker doesn't tint it.</div>
+    <div class="p-disk"><b>SHOT DISK:</b> <b class="g">GREEN = 90%+</b> make. <b class="y">YELLOW = 30–89%</b> — contest, fade and contact decide where in the band. <b class="r">RED = under 30%</b>. Wide open + set feet gets elite shooters green even beyond the arc; Power shoots through contest/contact, so strong players keep more of their percentage with a hand up. Release timing only nudges it (perfect window is 120–150ms for every release speed). A pocketed Gamebreaker doesn't tint it. Super open (nearest defender 2.6m+) + green dunk/layup with no defender contact is 100%. Shot points lock where the shot starts: inside the arc = 1, beyond = 2 — fading back past the arc never upgrades a 1 to a 2. Shot clock is NBA: 24s every new possession, 14s only when the offense rebounds a shot that hit the rim.</div>
   </div>
   <div class="prow"><button id="p-reset2">↺ RESET BALL</button>
   <button id="p-moves2">📋 MOVES</button><button id="p-tools-btn">TRAINING ▸</button>
@@ -1933,6 +1935,7 @@
     <button id="p-exit">EXIT TO MENU</button></div>
   </div>
   <div style="color:#9d92d8">Troubleshoot: click court for keyboard focus · pad name/buttons in pause · multi-touch stick+buttons · sound button in menu · controller map in pause settings.</div>
+  </div>
 </div>
 <div id="movelist" hidden>
   <div style="max-width:900px;margin:auto">
@@ -2035,7 +2038,8 @@
         <div class="ctlrow"><b>SHIFT</b><span>Turbo (hold) — sprint, fancy tricks/dunks, Turbo Block</span></div>
         <div class="ctlrow"><b>E</b><span>Emote — random celebration/taunt (anytime you are on your feet; move to cancel)</span></div>
         <div class="ctlrow"><b>G · P · M</b><span>Special / Gamebreaker · Pause · Sound</span></div>
-        <div class="ctlrow"><b>SHOT DISK</b><span>Green = 90%+ make · yellow = 30–89% · red = under 30%. Open and set helps; contest/fade/contact pull it down — Power shoots through them.</span></div>
+        <div class="ctlrow"><b>SHOT DISK</b><span>Green = 90%+ make · yellow = 30–89% · red = under 30%. Open and set helps; contest/fade/contact pull it down — Power shoots through them. Super open + green dunk/layup, no defender contact = 100%.</span></div>
+        <div class="ctlrow"><b>SHOT CLOCK</b><span>NBA: 24s on every new possession · 14s only on an offensive rebound after the shot hits the rim (airball/glass/block recovery keeps the old clock).</span></div>
       </div>
     </div>
   </div>
@@ -2208,7 +2212,7 @@
       <div id="padmaprows"></div>
       <div class="rowbtns" style="margin-top:8px"><button id="padmapreset">RESET CONTROLLER MAP</button></div>
       <div id="settings"></div>
-      <div style="color:#9d92d8;font-size:12px">Settings apply instantly for this session. No traveling in streetball — the 24s clock is the anti-stall rule.</div>
+      <div style="color:#9d92d8;font-size:12px">Settings apply instantly for this session. No traveling in streetball — the NBA clock is the anti-stall rule: 24s per possession, 14s on an offensive rebound off the rim.</div>
     </div>
     <div class="box controls" style="margin-top:12px;max-height:300px;overflow-y:auto">
       <h2>ROSTER — WHO'S WHO</h2><div id="pauseroster"></div>
@@ -4522,6 +4526,120 @@
 
   body.phone.portrait #topmid{max-width:min(190px,50vw)}
   body.phone.portrait #feed{max-width:190px}
+
+  /* ================================================================
+     Choose Players balanced pass (authoritative; last wins)
+     HOME left / AWAY right stays. The player grid gets the wide
+     column (larger faces, 2 across), stats become a compact rail
+     whose 7 rows distribute over the full body height — bars no
+     longer stretch across the half and there is no empty stats
+     area under them. Mirror: HOME grid outer-left + stats inner,
+     AWAY stats inner + grid outer-right.
+     ================================================================ */
+  #teamselect .ts-team.home .ts-body{
+    grid-template-columns:minmax(0,1.45fr) minmax(205px,.95fr);gap:12px}
+  #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(205px,.95fr) minmax(0,1.45fr);gap:12px}
+  #teamselect .ts-team.away .ts-info{text-align:right}
+  #teamselect .ts-slots{gap:10px;padding:2px 6px 10px 2px}
+  #teamselect .ts-bust{aspect-ratio:4/3;min-height:96px}
+  #teamselect .ts-group{font-size:13px;padding:8px 2px 2px}
+  #teamselect .ts-stats{display:grid!important;align-self:stretch;
+    height:100%;max-height:none;min-height:0;overflow:hidden;
+    grid-template-rows:repeat(7,minmax(0,1fr));gap:0;
+    padding:8px 12px;align-content:stretch;
+    background:rgba(6,10,24,.55);
+    border:2px solid rgba(122,184,232,.35)}
+  #teamselect .ts-team.away .ts-stats{border-color:rgba(242,118,46,.4)}
+  #teamselect .ts-stats .srow{display:grid;align-items:center;
+    grid-template-columns:46px minmax(0,1fr) 20px;
+    grid-template-areas:"lab segs num";column-gap:7px;
+    border-bottom:1px solid rgba(122,184,232,.16)}
+  #teamselect .ts-stats .srow:last-child{border-bottom:none}
+  #teamselect .ts-stats .lab{font-size:12.5px;letter-spacing:.06em}
+  #teamselect .ts-stats .segs{gap:3px}
+  #teamselect .ts-stats .segs i{height:12px}
+  #teamselect .ts-stats .srow b{font-size:13px}
+  @container stage (max-width:900px){
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:minmax(0,1.3fr) minmax(172px,.95fr);gap:9px}
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(172px,.95fr) minmax(0,1.3fr);gap:9px}
+    #teamselect .ts-bust{min-height:78px}
+    #teamselect .ts-stats{padding:6px 9px}
+    #teamselect .ts-stats .srow{grid-template-columns:40px minmax(0,1fr) 17px;
+      column-gap:5px}
+    #teamselect .ts-stats .lab{font-size:11px}
+    #teamselect .ts-stats .segs i{height:10px}}
+  @container stage (max-width:700px){
+    #teamselect .ts-team.home .ts-body{
+      grid-template-columns:minmax(0,1.25fr) minmax(132px,.95fr);gap:7px}
+    #teamselect .ts-team.away .ts-body{
+      grid-template-columns:minmax(132px,.95fr) minmax(0,1.25fr);gap:7px}
+    #teamselect .ts-bust{min-height:62px}
+    #teamselect .ts-stats{padding:5px 7px}
+    #teamselect .ts-stats .srow{grid-template-columns:34px minmax(0,1fr) 15px;
+      column-gap:4px}
+    #teamselect .ts-stats .lab{font-size:9.5px;letter-spacing:.02em}
+    #teamselect .ts-stats .segs{gap:2px}
+    #teamselect .ts-stats .segs i{height:8px}
+    #teamselect .ts-stats .srow b{font-size:10.5px}}
+  body.stage-rotated #teamselect .ts-team.home .ts-body{
+    grid-template-columns:minmax(0,1.35fr) minmax(150px,.9fr);gap:8px}
+  body.stage-rotated #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(150px,.9fr) minmax(0,1.35fr);gap:8px}
+  body.stage-rotated #teamselect .ts-bust{min-height:64px}
+  body.stage-rotated #teamselect .ts-stats{padding:5px 8px}
+  body.stage-rotated #teamselect .ts-stats .srow{
+    grid-template-columns:36px minmax(0,1fr) 16px;column-gap:5px}
+  body.stage-rotated #teamselect .ts-stats .segs i{height:9px}
+  body.phone:not(.stage-rotated) #teamselect .ts-team.home .ts-body{
+    grid-template-columns:minmax(0,1.35fr) minmax(148px,.95fr);gap:8px}
+  body.phone:not(.stage-rotated) #teamselect .ts-team.away .ts-body{
+    grid-template-columns:minmax(148px,.95fr) minmax(0,1.35fr);gap:8px}
+  body.phone:not(.stage-rotated) #teamselect .ts-bust{
+    min-height:64px;aspect-ratio:4/3}
+  body.phone:not(.stage-rotated) #teamselect .ts-stats{
+    grid-template-rows:repeat(7,minmax(0,1fr));padding:5px 8px}
+  body.phone:not(.stage-rotated) #teamselect .ts-stats .srow{
+    grid-template-columns:36px minmax(0,1fr) 16px;column-gap:5px}
+  body.phone:not(.stage-rotated) #teamselect .ts-stats .segs i{height:9px}
+
+  /* ================================================================
+     Free-practice panel (authoritative; last wins)
+     Docks on the side OPPOSITE the scorable hoop (JS toggles
+     .dock-left; default right because HOME attacks the left rim),
+     narrower + shorter than before, and collapsible to a header
+     bar so the hoop and the play stay visible.
+     ================================================================ */
+  #practice{left:auto;right:calc(10px + var(--safe-right,0px));
+    top:calc(118px + var(--safe-top));
+    width:min(252px,calc(72 * var(--vw)));
+    max-height:min(calc(58 * var(--vh)),520px);
+    overflow-y:auto;overscroll-behavior:contain}
+  #practice.dock-left{left:calc(10px + var(--safe-left,0px));right:auto}
+  #practice .p-head{display:flex;align-items:center;gap:8px}
+  #practice .p-head h2{flex:1;min-width:0;margin:0}
+  #practice #p-collapse{flex:none;min-height:38px;min-width:44px;
+    padding:6px 10px;background:#ffd23f;color:#17102b;border:2px solid #fff}
+  #practice.collapsed{width:min(252px,calc(72 * var(--vw)));
+    max-height:none;overflow:hidden}
+  #practice.collapsed #p-body{display:none}
+  body.phone #practice,body.phone.practice #practice{
+    left:auto;right:calc(8px + var(--safe-right,0px));
+    top:calc(122px + var(--safe-top));
+    width:min(252px,calc(72 * var(--vw)));
+    max-height:calc(calc(100 * var(--vh)) - 300px - var(--phone-bottom))}
+  body.phone #practice.dock-left,body.phone.practice #practice.dock-left{
+    left:calc(8px + var(--safe-left,0px));right:auto}
+  /* Practice Mine empty state */
+  .pick-cards .pp-empty{grid-column:1/-1;display:flex;flex-direction:column;
+    align-items:center;gap:12px;text-align:center;padding:34px 18px;
+    border:3px dashed #2e4a7a;background:#0d1830;color:#dbe9ff}
+  .pick-cards .pp-empty b{font-size:20px;color:#f2c14e;letter-spacing:.06em}
+  .pick-cards .pp-empty span{max-width:440px;line-height:1.5;font-weight:700}
+  .pick-cards .pp-empty button{min-height:48px;padding:10px 20px;cursor:pointer;
+    background:#f2c14e;color:#17102b;border:3px solid #fff;font-weight:900}
 </style>
 
 
@@ -4560,7 +4678,8 @@ window.addEventListener("error",function(e){var d=document.getElementById("err")
 /* ================================================================
    STREETBALL MVP — Milestone 0/1
    Compact full-court 3v3. Vol.2 rules: 21, win by 2, 1s/2s,
-   24s clock, no fouls, goaltending legal.
+   NBA shot clock (24s possession, 14s offensive rebound off
+   the rim), no fouls, goaltending legal.
    Organized: tuning / audio / scene / players / input / AI /
    ball physics / shot model / style+Gamebreaker / UI / loop.
    Architecture nod: fixed-step simulation kept separate from
@@ -4662,6 +4781,18 @@ syncViewport();
 
 /* ---------------- tuning ---------------- */
 const COURT={L:13,W:7,rimX:11.35,rimY:3.05,arc:6.1,boardX:11.78};
+/* NBA regulation ratios preserved at compact court scale
+   (94x50ft -> 26x14m): paint 16ft wide, FT line 19ft from the
+   baseline, FT/center circles 6ft radius, restricted arc 4ft,
+   corner three at the 22ft/23'9" ratio of the gameplay arc. */
+const FT_M=.3048,K_LEN=(COURT.L*2)/(94*FT_M),K_WID=(COURT.W*2)/(50*FT_M);
+const COURT_MARKS={
+  paintHalfW:8*FT_M*K_WID,          /* 16ft key */
+  paintLen:19*FT_M*K_LEN,           /* baseline -> FT line */
+  ftRadius:6*FT_M*K_LEN,            /* FT + center circle radius */
+  restricted:4*FT_M*K_LEN,          /* no-charge arc radius */
+  cornerZ:COURT.arc*(22/23.75),     /* corner-3 line offset */
+  laneTicks:[7,11,15].map(f=>f*FT_M*K_LEN)}; /* lane blocks/hashes */
 const TIERS=["ROOKIE","RUNNER","PRO","LEGEND"];
 /* Difficulty = decisions/reaction/mistakes only. Same bodies, same top
    speed — but reaction delay, chase count, turbo use, help rotation,
@@ -4899,8 +5030,16 @@ const BALLER={arch:"creator",name:"Stephen Curran",nick:"RAIN",number:30,h:1.88,
   skin:0xc98a5a,hairStyle:"crop",hair:0x3a2410,face:"grin",outfit:"throwback",topFit:"jersey-tee",
   bottoms:"baggy",shortsTone:"team",sock:"crew",outfitColor:8,shoes:0xf0e6d2,accessory:"wristband",celebration:"shrug",
   anthem:"toughtape",shoeModel:"lowtop",proportions:"guard",faceShape:"round",
-  facialHair:"stubble",glasses:"none",mouthguard:0xf0e6d2,sleeveSide:"R",kneeSleeve:"none",
+  facialHair:"stubble",glasses:"none",mouthguard:0xf0e6d2,sleeveSide:"R",kneeSleeve:"none",shootHand:"R",
   tights:0x1d2126,ratings:{shots:97,dunks:62,power:62,blocks:55,steals:80,handles:95,reb:68}};
+/* Blank Create-a-Baller template. Identity rule: BALLER is only the
+   currently-applied captain/draft; a preset pick (King, Curran…)
+   overwrites it, so it must never be read as "Mine". Mine is
+   savedCustomBaller alone, and it stays empty until LOCK IT IN. */
+const DEFAULT_BALLER=JSON.parse(JSON.stringify(BALLER));
+function loadBaller(src){ /* replace, don't merge: no leftover preset colors/kit */
+  for(const k in BALLER)delete BALLER[k];
+  Object.assign(BALLER,JSON.parse(JSON.stringify(src)));}
 function archCap(a,key,h,body){
   const base=a.r[key];
   let cap=base>=85?97:base>=75?92:base>=65?84:74;
@@ -4993,6 +5132,7 @@ function applyBaller(){
   d.shoeModel=BALLER.shoeModel;d.proportions=BALLER.proportions;d.faceShape=BALLER.faceShape;
   d.facialHair=BALLER.facialHair;d.glasses=BALLER.glasses;d.mouthguard=BALLER.mouthguard;
   d.sleeveSide=BALLER.sleeveSide;d.kneeSleeve=BALLER.kneeSleeve;d.tights=BALLER.tights;
+  d.shootHand=BALLER.shootHand||"R";
   d.topFit=BALLER.topFit||(BALLER.outfit==="throwback"?"jersey-tee":null);d.shortsTone=BALLER.shortsTone||null;d.sock=BALLER.sock||null;d.sockColor=BALLER.sockColor;
   d.topColor=BALLER.topColor!=null?BALLER.topColor:null;d.bottomColor=BALLER.bottomColor!=null?BALLER.bottomColor:null;
   d.r=Object.assign({},BALLER.ratings);
@@ -5012,10 +5152,13 @@ const SLOT_NAMES=[ /* [close, parody, safe] display names for the default six */
  ["ECLIPSE","WEMBLY","SOREN VALE"],["POSTER CHILD","ANT-WARDS","JACE MONROE"]];
 function applySlotNames(){
   const idx=nameStyle==="close"?0:nameStyle==="parody"?1:2;
-  ROSTER.forEach((d,i)=>{if(SLOT_NAMES[i])d.name=SLOT_NAMES[i][idx];});
+  /* only unpicked default slots get the styled default name; a picked
+     player (Curran, King, your baller) keeps his own identity and is
+     re-materialized from his pick, never renamed to a default */
+  ROSTER.forEach((d,i)=>{if(SLOT_NAMES[i]&&!slotPicked[i])d.name=SLOT_NAMES[i][idx];});
   ORIG_SLOTS.forEach((d,i)=>{if(SLOT_NAMES[i+1])d.name=SLOT_NAMES[i+1][idx];});
-  /* slots the user picked in CHOOSE TEAMS keep their player, renamed */
-  try{for(let i=1;i<6;i++)if(teamPicks[i]&&slotPicked[i])materializeSlot(i);}catch(_){}
+  try{for(let i=1;i<6;i++)if(teamPicks[i]&&slotPicked[i])materializeSlot(i);
+    if(teamPicks[0]&&slotPicked[0]&&!creatorOpen)materializeSlot(0);}catch(_){}
   if(typeof players!=="undefined"&&players.length&&typeof updateControlledLabel==="function")
     updateControlledLabel();
 }
@@ -5267,6 +5410,24 @@ const attackDir=team=>team===0?-1:1;
 const rimPos=team=>V3(attackDir(team)*COURT.rimX,COURT.rimY,0);       /* rim a team attacks */
 const ownRimPos=team=>V3(-attackDir(team)*COURT.rimX,COURT.rimY,0);   /* rim a team defends */
 const beyondArc=(p,team)=>dist2d(p,rimPos(team))>COURT.arc;
+/* SHOT VALUE LOCKS AT INITIATION: inside the arc = 1, beyond = 2,
+   decided where the shot starts (Shoot press / CPU decision) —
+   never by release, landing or fade drift. A fadeaway gathered
+   inside the arc that drifts past it is still worth 1. */
+const shotTwoAtDist=d=>d>COURT.arc;
+const shotTwoAt=(pos,team)=>{
+  if(shotTwoAtDist(rimDist(pos,team)))return true;
+  /* corner three: behind the corner line counts even inside the
+     arc radius, exactly like the NBA corner */
+  const cornerDx=Math.sqrt(Math.max(0,COURT.arc*COURT.arc-
+    COURT_MARKS.cornerZ*COURT_MARKS.cornerZ));
+  return Math.abs(pos.z)>=COURT_MARKS.cornerZ&&
+    Math.abs(pos.x)>=COURT.rimX-cornerDx;};
+function lockShotInitiation(p){
+  const d=rimDist(p.pos,p.team);
+  p.shotInit={x:p.pos.x,z:p.pos.z,dist:d,two:shotTwoAt(p.pos,p.team),at:G.time};
+  return p.shotInit;}
+function shotInitiation(p){return p.shotInit||lockShotInitiation(p);}
 /* HARD RANGE GATES (Kevin): no dunk/finish takeoff and no alley-oop
    from past the three-point line — passer AND finisher must both be
    inside the arc. Enforced at initiation, at the pass, and at the
@@ -5601,10 +5762,13 @@ function drawCourt(g,W,H,th){
   for(let i=0;i<2600;i++){g.fillStyle="rgba(255,255,255,"+(Math.random()*.05)+")";
     g.fillRect(Math.random()*W,Math.random()*H,2,2);}
   /* painted zones */
-  g.fillStyle=th.zoneA;g.fillRect(X(-COURT.L),Z(-2.45),5.4*S,4.9*S);
-  g.fillStyle=th.zoneB;g.fillRect(X(COURT.L-5.4),Z(-2.45),5.4*S,4.9*S);
+  const MK=COURT_MARKS;
+  g.fillStyle=th.zoneA;
+  g.fillRect(X(-COURT.L),Z(-MK.paintHalfW),MK.paintLen*S,MK.paintHalfW*2*S);
+  g.fillStyle=th.zoneB;
+  g.fillRect(X(COURT.L-MK.paintLen),Z(-MK.paintHalfW),MK.paintLen*S,MK.paintHalfW*2*S);
   g.fillStyle="rgba(242,160,61,.18)";
-  g.beginPath();g.arc(X(0),Z(0),1.8*S,0,7);g.fill();
+  g.beginPath();g.arc(X(0),Z(0),MK.ftRadius*S,0,7);g.fill();
   /* asphalt wear FIRST, lines painted over it — wear used to bury
      the lines, and cream lines vanished on light floors (uptown,
      oakland, gym, retro). Lines get a dark outline pass under the
@@ -5630,20 +5794,58 @@ function drawCourt(g,W,H,th){
     g.beginPath();g.moveTo(x-16,y);g.lineTo(x+16,y);g.moveTo(x,y-16);g.lineTo(x,y+16);g.stroke();}
   /* no court word under play: lines and players own the floor */
   const paintLines=(lineStyle,lineW,arcStyle,arcW)=>{
-    g.strokeStyle=lineStyle;g.lineWidth=lineW;
+    const MK=COURT_MARKS;
+    g.strokeStyle=lineStyle;g.lineWidth=lineW;g.setLineDash([]);
+    /* sidelines + baselines, midcourt line + center circle */
     g.strokeRect(X(-COURT.L)+4,Z(-COURT.W)+4,W-8,H-8);
     g.beginPath();g.moveTo(X(0),Z(-COURT.W));g.lineTo(X(0),Z(COURT.W));g.stroke();
-    g.beginPath();g.arc(X(0),Z(0),1.8*S,0,7);g.stroke();
+    g.beginPath();g.arc(X(0),Z(0),MK.ftRadius*S,0,7);g.stroke();
+    /* sideline hash marks (28ft throw-in marks, scaled) */
+    [-1,1].forEach(sx=>[-1,1].forEach(sz=>{
+      const hx=sx*(COURT.L-28*FT_M*K_LEN);
+      g.beginPath();g.moveTo(X(hx),Z(sz*COURT.W));
+      g.lineTo(X(hx),Z(sz*(COURT.W-.45)));g.stroke();}));
     [-1,1].forEach(s=>{
-      g.strokeStyle=lineStyle;g.lineWidth=lineW;
-      g.strokeRect(X(s<0?-COURT.L:COURT.L-5.4),Z(-2.45),5.4*S,4.9*S);
-      g.beginPath();g.arc(X(s*(COURT.L-5.4)),Z(0),1.8*S,s<0?-Math.PI/2:Math.PI/2,s<0?Math.PI/2:Math.PI*1.5);g.stroke();
-      /* arc: 1pt/2pt line */
+      const base=s*COURT.L,ftX=s*(COURT.L-MK.paintLen),rim=s*COURT.rimX;
+      g.strokeStyle=lineStyle;g.lineWidth=lineW;g.setLineDash([]);
+      /* key/paint: 16ft wide, FT line 19ft from baseline (scaled) */
+      g.strokeRect(X(s<0?-COURT.L:COURT.L-MK.paintLen),Z(-MK.paintHalfW),
+        MK.paintLen*S,MK.paintHalfW*2*S);
+      /* lane blocks + hash dashes outside the lane lines */
+      MK.laneTicks.forEach((tick,i)=>{
+        const tx=s*(COURT.L-tick);
+        [-1,1].forEach(sz=>{
+          g.beginPath();
+          g.moveTo(X(tx),Z(sz*MK.paintHalfW));
+          g.lineTo(X(tx),Z(sz*(MK.paintHalfW+(i===0?.42:.3))));g.stroke();
+          if(i===0){ /* low-post block */
+            g.strokeRect(X(tx-(s<0?0:.34)),Z(sz*MK.paintHalfW-(sz<0?.42:0)),
+              .34*S,.42*S);}});});
+      /* FT circle: solid half-dome toward center, dashed half in paint */
+      const a0=s<0?-Math.PI/2:Math.PI/2,a1=s<0?Math.PI/2:Math.PI*1.5;
+      g.beginPath();g.arc(X(ftX),Z(0),MK.ftRadius*S,a0,a1);g.stroke();
+      g.setLineDash([9,8]);
+      g.beginPath();g.arc(X(ftX),Z(0),MK.ftRadius*S,a1,a0+Math.PI*2);g.stroke();
+      g.setLineDash([]);
+      /* restricted/no-charge arc + lines back to the baseline */
+      g.beginPath();g.arc(X(rim),Z(0),MK.restricted*S,a0,a1);g.stroke();
+      [-1,1].forEach(sz=>{
+        g.beginPath();g.moveTo(X(rim),Z(sz*MK.restricted));
+        g.lineTo(X(base),Z(sz*MK.restricted));g.stroke();});
+      /* three-point line: corner straights into the arc */
+      const cornerDx=Math.sqrt(Math.max(0,COURT.arc*COURT.arc-
+        MK.cornerZ*MK.cornerZ));
+      const joinX=s*(COURT.rimX-cornerDx);
+      const joinA=Math.atan2(MK.cornerZ,cornerDx);
       g.strokeStyle=arcStyle;g.lineWidth=arcW;g.beginPath();
-      g.arc(X(s*COURT.rimX),Z(0),COURT.arc*S,s<0?-1.18:Math.PI-1.18,s<0?1.18:Math.PI+1.18);g.stroke();
-      g.strokeStyle=lineStyle;g.lineWidth=lineW;
-      g.beginPath();g.arc(X(s*COURT.rimX),Z(0),1.25*S,0,7);g.stroke();
-    });};
+      [-1,1].forEach(sz=>{
+        g.moveTo(X(base),Z(sz*MK.cornerZ));
+        g.lineTo(X(joinX),Z(sz*MK.cornerZ));});
+      g.stroke();g.beginPath();
+      if(s<0)g.arc(X(rim),Z(0),COURT.arc*S,-joinA,joinA);
+      else g.arc(X(rim),Z(0),COURT.arc*S,Math.PI-joinA,Math.PI+joinA);
+      g.stroke();
+      g.setLineDash([]);});};
   paintLines("rgba(10,8,14,.88)",11,"rgba(10,8,14,.88)",12); /* outline */
   paintLines(th.line,6,th.accent,7);                          /* paint */
 }
@@ -6952,7 +7154,8 @@ function makePlayers(){
     mesh:buildPlayerMesh(def),phase:rand(0,7),speedNow:0,
     aiTimer:rand(0,.4),aiTarget:V3(),aiMove:V3(),decision:"idle",
     stun:0,fall:0,dazed:0,anim:{},cool:{steal:0,trick:0,block:0,pass:0,elbow:0,shove:0},emote:null,emoteCd:rand(4,11),idleT:0,elbowReadyUntil:0,reboundAt:-9,protectUntil:0,reachRecover:0,stealChain:0,lastStealAt:-9,blockAir:false,landDur:0,bitFake:0,fakeReward:0,
-    hasBall:false,openTimer:0,cutTimer:rand(2,6),jumpCd:0,ballSide:1,leanX:0,leanZ:0,land:0,plant:0,celebrate:0,fadeDir:null,shotDrift:null,fadeHold:0,finish:null,pose:{},wasAir:false,
+    hasBall:false,openTimer:0,cutTimer:rand(2,6),jumpCd:0,shootHand:def.shootHand||"R",
+    ballSide:def.shootHand==="L"?-1:1,leanX:0,leanZ:0,land:0,plant:0,celebrate:0,fadeDir:null,shotDrift:null,fadeHold:0,finish:null,pose:{},wasAir:false,
     screenT:0,screenFor:null,screenPhase:null,screenPlan:null,screenSideZ:1,screenSetT:0,screenGoT:0,lastPickPlan:null,pickCd:rand(4,9),screenHitCd:0,
     diff:DIFF[i===0?captainTier:slotTiers[i-1]],tier:i===0?captainTier:slotTiers[i-1]}));
   hideDriverBodies(); /* invisible animation driver only */
@@ -6980,8 +7183,8 @@ function stepTransitionClock(dt){
         q.vel.set(0,0,0);}});}}}
 /* formation after a make / violation / start: offense checks it up top */
 function resetFormation(offTeam,reason){
-  G.pendingTakeout=null;G.reboundLive=false;
-  G.possession=offTeam;G.clock=modeRules().clock||24;G.deadTimer=reason==="start"?0:2.0; /* inbound ready time */
+  G.pendingTakeout=null;G.reboundLive=false;G.pendingRebound=null;
+  G.possession=offTeam;G.clock=possessionClock();G.clockFrozen=false;G.deadTimer=reason==="start"?0:2.0; /* inbound ready time */
   const d=attackDir(offTeam);
   const spots={off:[[d*3.4,0],[d*7.6,-4.6],[d*8.6,4.2]],
                def:[[d*4.6,.4],[d*8.4,-3.6],[d*9.4,3.2]]};
@@ -7021,7 +7224,7 @@ function outOfBounds(){
   banner("OUT OF BOUNDS!","#ff4747");
   feed("OUT — OFF "+(team===0?"HOME":"AWAY"),"CHECK BALL: "+(other===0?"HOME":"AWAY"));
   callout("OUT OF BOUNDS");
-  G.state="dead";G.deadTimer=1.95;G.pendingTakeout=null;G.pendingPossession=other;G.clockFrozen=false;
+  G.state="dead";G.deadTimer=1.95;G.pendingTakeout=null;G.pendingPossession=other;G.clockFrozen=false;G.pendingRebound=null;
   ball.mode="dead";ball.owner=null;players.forEach(q=>q.hasBall=false);
 }
 function containBall(){
@@ -7052,7 +7255,8 @@ function containBall(){
    catch, so they survive. */
 function clearShotState(p){
   if(G.chargeBy===p){G.chargeBy=null;G.shotCharge=-1;}
-  p.anim.charge=false;p.cpuShootIn=0;p.fadeDir=null;p.fadeHold=0;}
+  p.anim.charge=false;p.cpuShootIn=0;p.fadeDir=null;p.fadeHold=0;
+  p.shotInit=null;}
 function clearStaleMotion(p){
   p.openTimer=0;p.fakeReward=0;p.bitFake=0;clearShotState(p);
   p.stealContact=null;p.blockContact=null;
@@ -7062,12 +7266,38 @@ function clearStaleMotion(p){
   G.shotLook=null;G.diskLook=null;}
 function clearAllStale(){players.forEach(clearStaleMotion);
   shotDiskGroup.visible=false;}
+/* NBA shot clock: 24s on every new possession (inbound, make,
+   turnover, steal, interception, defensive rebound/recovery).
+   14s ONLY when the offense rebounds its own shot after that
+   shot hit the rim. An offensive recovery with no rim contact
+   (airball, glass only, blocked/deflected/poked loose) keeps
+   the clock it had — no reset. A custom 14s/OFF clock setting
+   scales the full reset; the offensive-rebound reset never
+   exceeds it. G.pendingRebound={team,rimHit} carries the shot
+   through the loose-ball scramble until somebody secures it. */
+function possessionClock(){const c=modeRules().clock;return c>0?c:24;}
+function offensiveReboundClock(){return Math.min(14,possessionClock());}
+/* Pure recovery rule (balance tests read this): returns the new
+   clock, or null for no reset. */
+function shotClockRecovery(team,pending,possession,fullClock){
+  const full=fullClock>0?fullClock:24;
+  if(pending){
+    if(team!==pending.team)return full;      /* defensive rebound */
+    return pending.rimHit?Math.min(14,full):null; /* off. reb: rim only */}
+  return team!==possession?full:null;}       /* flip = new possession */
+function applyRecoveryClock(team){
+  const v=shotClockRecovery(team,G.pendingRebound,G.possession,
+    possessionClock());
+  if(v!=null)G.clock=v;
+  G.pendingRebound=null;G.clockFrozen=false;return v;}
 function giveBall(p){
   clearAllStale();
   ball.mode="held";ball.owner=p;ball.shot=null;ball.vel.set(0,0,0);ball.looseTimer=0;
   ball.spinVel=0;ball.spinKick={x:0,z:0};ball.contact=null;ball.contactCd=0;touchBall(p);
   players.forEach(q=>q.hasBall=q===p);
-  if(G.possession!==p.team){G.possession=p.team;G.clock=Math.max(G.clock,14);}
+  p.ballSide=p.shootHand==="L"?-1:1; /* dribble starts dominant */
+  if(G.possession!==p.team){G.possession=p.team;
+    G.clock=possessionClock();G.clockFrozen=false;} /* new possession = 24 */
   G.defenseContext=p.team!==0;
 }
 /* ---- transition control ----
@@ -7642,13 +7872,21 @@ const ROSTER_TABS=[
 /* All player data stays in the pools above; menus show only the
    top 6 per category (Legends top 20) for simplicity/testing. */
 const CATEGORY_LIMITS={current:6,rookies:6,legends:20,street:6,mine:1};
+const PINNED_PICKS={current:["RAIN"]}; /* Curran is always in Current */
 function visiblePresetPicks(tab){
-  if(tab==="mine")return[{tab:"mine"}];
+  if(tab==="mine") /* Mine = saved Create-a-Baller only; empty until LOCK IT IN */
+    return savedCustomBaller?[{tab:"mine"}]:[];
   const t=ROSTER_TABS.find(x=>x[0]===tab);if(!t)return[];
   const limit=CATEGORY_LIMITS[tab]||6;
-  return t[2]().map((pr,idx)=>({tab,idx,ovr:overall(presetRatings(pr))}))
-    .sort((a,b)=>b.ovr-a.ovr||a.idx-b.idx).slice(0,limit)
-    .map(p=>({tab:p.tab,idx:p.idx}));}
+  const ranked=t[2]().map((pr,idx)=>({tab,idx,ovr:overall(presetRatings(pr))}))
+    .sort((a,b)=>b.ovr-a.ovr||a.idx-b.idx);
+  let top=ranked.slice(0,limit);
+  (PINNED_PICKS[tab]||[]).forEach(nick=>{
+    const pin=ranked.find(p=>presetNick(t[2]()[p.idx])===nick);
+    if(pin&&!top.some(p=>p.idx===pin.idx))
+      top=top.slice(0,limit-1).concat(pin)
+        .sort((a,b)=>b.ovr-a.ovr||a.idx-b.idx);});
+  return top.map(p=>({tab:p.tab,idx:p.idx}));}
 
 /* 3D model snapshot for player cards: head-and-shoulders bust of
    the Quaternius model (real-player skin/hair/facial hair/fit),
@@ -7839,6 +8077,8 @@ function renderCreator(){
   add("SHOE MODEL",SHOE_MODELS.map(m=>[m,SHOE_LAB[m]]),BALLER.shoeModel,v=>BALLER.shoeModel=v);
   add("SHOE COLOR",SHOE_COLORS.map(c=>[c,"shoe"]),BALLER.shoes,v=>BALLER.shoes=v,true);
   add("ACCESSORY",ACCESSORIES,BALLER.accessory,v=>BALLER.accessory=v);
+  add("SHOOTING HAND",[["R","Right"],["L","Left"]],BALLER.shootHand||"R",
+    v=>{BALLER.shootHand=v;if(BALLER.sleeveSide!=="both")BALLER.sleeveSide=v;});
   add("SLEEVE SIDE",[["L","Left"],["R","Right"],["both","Both"]],BALLER.sleeveSide,v=>BALLER.sleeveSide=v);
   add("KNEE SLEEVE",[["none","None"],["L","Left"],["R","Right"],["both","Both"]],
     BALLER.kneeSleeve,v=>BALLER.kneeSleeve=v);
@@ -7861,11 +8101,21 @@ function renderCreator(){
   if(rosterTab==="mine"){
     const info=document.createElement("span");
     info.style.cssText="color:#a83226;font-weight:800";
-    info.textContent="★ "+BALLER.nick+" · "+a.name+""+
-      " · "+playTags(BALLER.ratings).join(" / ")+" — export the build code below to keep him.";
+    info.textContent=savedCustomBaller?
+      "★ "+(savedCustomBaller.nick||savedCustomBaller.name)+" · "+
+        (ARCH_BY_ID[savedCustomBaller.arch]||a).name+" · "+
+        playTags(savedCustomBaller.ratings).join(" / ")+
+        " — your saved baller. Edit and LOCK IT IN to update him.":
+      "No saved baller yet — Mine stays empty until you build one here and LOCK IT IN.";
     pr.appendChild(info);
   }
-  visiblePresetPicks(rosterTab).forEach(pick=>{const preset=pickPreset(pick);
+  visiblePresetPicks(rosterTab).forEach(pick=>{
+    if(pick.tab==="mine"){ /* saved custom only; tap reloads him into the draft */
+      const b=document.createElement("button");b.className="opt";
+      b.textContent="★ "+(savedCustomBaller.nick||savedCustomBaller.name);
+      b.onclick=()=>{loadBaller(savedCustomBaller);renderCreator();refreshPreview();};
+      pr.appendChild(b);return;}
+    const preset=pickPreset(pick);
     const b=document.createElement("button");b.className="opt";
     b.textContent=presetLabel(preset);b.title=preset.desc;
     b.onclick=()=>applyPreset(preset);pr.appendChild(b);});
@@ -7884,6 +8134,22 @@ const RATINGS_DATA={"asOf":"2026-12-28","bars":["Shots","Dunks","Power","Blocks"
 const RATINGS_BY_NAME={};
 Object.values(RATINGS_DATA.cats).forEach(cat=>cat.forEach(r=>RATINGS_BY_NAME[r[0]]=r));
 const PRESET_REAL={"RAIN":"Stephen Curry","FEAST":"Nikola Jokic","STAMPEDE":"Giannis Antetokounmpo","SLOW BURN":"Luka Doncic","VELVET":"Shai Gilgeous-Alexander","ECLIPSE":"Victor Wembanyama","POSTER CHILD":"Anthony Edwards","COLD":"Jayson Tatum","KING":"LeBron James","SLIM":"Kevin Durant","FLAG":"Cooper Flagg","HARBOR":"Dylan Harper","EDGE":"VJ Edgecombe","KNIPER":"Kon Knueppel","CASTLE":"Stephon Castle","ACUFF":"Darius Acuff Jr.","ANSWER":"Allen Iverson","CLUTCH":"Michael Jordan","MAMBA":"Kobe Bryant","DIESEL":"Shaquille O'Neal","SHOWTIME":"Magic Johnson","LEGEND":"Larry Bird","TICKET":"Kevin Garnett","FADE":"Dirk Nowitzki","TRUTH":"Paul Pierce","JESUS":"Ray Allen","WALL":"Yao Ming","HALF-MAN":"Vince Carter","KIDD":"Jason Kidd","C-WEBB":"Chris Webber","DOCTOR":"Julius Erving","SKYHOOK":"Kareem Abdul-Jabbar","BIG DIPPER":"Wilt Chamberlain","RUSSELL":"Bill Russell","DREAM":"Hakeem Olajuwon","BIG FUNDAMENTAL":"Tim Duncan","ROUND MOUND":"Charles Barkley","MAILMAN":"Karl Malone","STOCKTON":"John Stockton","ZEKE":"Isiah Thomas","GLIDE":"Clyde Drexler","NIQUE":"Dominique Wilkins","PIPPEN":"Scottie Pippen","EWING":"Patrick Ewing","ADMIRAL":"David Robinson","NASH":"Steve Nash","FLASH":"Dwyane Wade","MELO":"Carmelo Anthony","T-MAC":"Tracy McGrady","WORM":"Dennis Rodman","REGGIE":"Reggie Miller","GLOVE":"Gary Payton","REIGN MAN":"Shawn Kemp","HARDAWAY":"Tim Hardaway","ROCK":"Mitch Richmond","MULLIN":"Chris Mullin","GRANT":"Grant Hill","PENNY":"Penny Hardaway","ZO":"Alonzo Mourning","MOUNT":"Dikembe Mutombo","BIG BEN":"Ben Wallace","SHEED":"Rasheed Wallace","BILLUPS":"Chauncey Billups","PARKER":"Tony Parker","MANU":"Manu Ginobili","PAU":"Pau Gasol","SUPERMAN":"Dwight Howard","BOSH":"Chris Bosh","STAT":"Amar'e Stoudemire","AGENT ZERO":"Gilbert Arenas","FRANCHISE":"Steve Francis","STARBURY":"Stephon Marbury","BARON":"Baron Davis","CRAWFORD":"Jamal Crawford","WHITE CHOCOLATE":"Jason Williams","SKIP":"Rafer Alston / Skip to My Lou","HOT SAUCE":"Philip Champion / Hot Sauce","PROFESSOR":"Grayson Boucher / The Professor","AO":"Aaron Owens / AO","MAIN EVENT":"Waliyy Dixon / Main Event","ESCALADE":"Troy Jackson / Escalade","DRIBBLING MACHINE":"Shane Woney / Dribbling Machine","HALF MAN":"Anthony Heyward / Half Man Half Amazing","SPYDA":"Dennis Chism / Spyda","AIR UP THERE":"Taurian Fontenette / Air Up There"};
+/* HANDEDNESS AUDIT (Basketball-Reference "Shoots"): everyone shoots
+   right except the lefties below. King/LeBron shoots RIGHT (he only
+   writes left). PIVOT/Brunson and HARBOR/Harper are the lefties in
+   the shipped Current/Newbies pools; Robinson, Mullin, Ginobili and
+   Bosh are the legend lefties; QUAKE is the Zion-inspired lefty. */
+const LEFT_SHOOT_REAL=new Set(["Jalen Brunson","Dylan Harper",
+  "David Robinson","Chris Mullin","Manu Ginobili","Chris Bosh",
+  "Zion Williamson"]);
+const LEFT_SHOOT_NICKS=new Set(["PIVOT","HARBOR","ADMIRAL","MULLIN",
+  "MANU","BOSH","QUAKE"]);
+function shootHandForPreset(pr){
+  if(!pr)return "R";
+  const nick=String(pr.nick||"").toUpperCase();
+  if(LEFT_SHOOT_NICKS.has(nick))return "L";
+  const real=PRESET_REAL[nick];
+  return real&&LEFT_SHOOT_REAL.has(real)?"L":"R";}
 /* Team colors + appearance for all 85 roster players, merged by
    real name with RATINGS_DATA (workspace streetball-team-colors.json
    + streetball-appearance.json, 2026-12-28). Row: name, teamCode,
@@ -7940,12 +8206,15 @@ function applyPresetData(preset){ /* preset -> your baller (no UI side effects) 
   Object.assign(BALLER,{arch:preset.arch,name:presetName(preset),nick:presetNick(preset),number:preset.number,
     h:presetH(preset),body:preset.body,skin:preset.skin,hairStyle:preset.hairStyle,hair:preset.hair,
     face:preset.face,facialHair:preset.facialHair||"none",glasses:preset.glasses||"none",
-    mouthguard:preset.mouthguard||0,accessory:preset.accessory||"none",sleeveSide:preset.sleeveSide||"R",
+    mouthguard:preset.mouthguard||0,accessory:preset.accessory||"none",
+    shootHand:shootHandForPreset(preset),
+    sleeveSide:preset.sleeveSide||shootHandForPreset(preset),
     kneeSleeve:preset.kneeSleeve||"none",outfit:preset.outfit,bottoms:preset.bottoms,
     topFit:preset.topFit||null,shortsTone:preset.shortsTone||null,sock:preset.sock||null,sockColor:preset.sockColor,
     outfitColor:preset.outfitColor,shoeModel:preset.shoeModel,shoes:preset.shoes,
     celebration:preset.celebration,proportions:preset.proportions||"balanced",
     faceShape:preset.faceShape||"round"});
+  BALLER.topColor=null;BALLER.bottomColor=null;
   const ap=appearanceFor(preset);
   if(ap){Object.assign(BALLER,{skin:ap.skin,hair:ap.hair,hairStyle:ap.hairStyle,
     facialHair:ap.facialHair,number:ap.number,accessories:ap.accessories,
@@ -7989,14 +8258,18 @@ function randomizeBaller(){
 }
 function openCreator(){
   AudioSys.init();creatorOpen=true;
+  /* draft starts from your saved baller, or the blank template —
+     never from whatever preset (King/Curran) is currently applied */
+  loadBaller(savedCustomBaller||DEFAULT_BALLER);
   $("menu").hidden=true;$("creator").hidden=false;
   renderCreator();refreshPreview();
 }
 function closeCreator(toPractice){
   creatorOpen=false;$("creator").hidden=true;
   practicePick={tab:"mine"};savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
+  teamPicks[0]={tab:"mine"};slotPicked[0]=true;
   players.forEach(q=>q.mesh.root.visible=true);
-  applyBaller();buildSetup();
+  applyBaller();buildSetup();syncPracticePlayerUI();
   if(toPractice){startPractice();return;}
   $("menu").hidden=false;menuPose();
 }
@@ -8208,7 +8481,7 @@ function buildCourtMenu(){
 
 /* ---------------- game modes ---------------- */
 const MODES=[
- {id:"pickup",name:"Pick-Up 3v3",desc:"The default run. First to target, win by 2, 1s and 2s, 24s clock, Gamebreakers live.",rules:"24s · GB on"},
+ {id:"pickup",name:"Pick-Up 3v3",desc:"The default run. First to target, win by 2, 1s and 2s, NBA clock (24s possession, 14s offensive rebound off the rim), Gamebreakers live.",rules:"24/14 clock · GB on"},
  {id:"practice",name:"Free Practice",desc:"Solo: just you, the ball, and the hoop. Training tools behind the toggle.",rules:"No score · no clock"},
  {id:"myrules",name:"My Rules",desc:"Your court, your law: target, clock, Gamebreakers, scoring.",rules:"Custom — set below"},
  {id:"trick",name:"Trick Point Challenge",desc:"Buckets are style fuel. First to 15,000 trick points wins — variety pays, repeats halve each time.",rules:"15,000 style pts · GB on"},
@@ -8783,10 +9056,13 @@ function pickPreset(pick){
   return t?t[2]()[pick.idx]:null;}
 function pickInfo(pick){
   if(pick.tab==="mine"){
-    const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor];
-    return{nick:(BALLER.nick||BALLER.name||"JETT").toUpperCase(),label:BALLER.name,
-      arch:a,ovr:overall(BALLER.ratings),h:BALLER.h,number:BALLER.number,
-      jersey:oc.jersey,r:BALLER.ratings,def:ballerDef(0)};}
+    if(!savedCustomBaller)return null; /* Mine empty until Create-a-Baller saved */
+    const src=savedCustomBaller,a=ARCH_BY_ID[src.arch],
+      oc=OUTFIT_COLORS[src.outfitColor];
+    return{nick:(src.nick||src.name||"JETT").toUpperCase(),label:src.name,
+      arch:a,ovr:overall(src.ratings),h:src.h,number:src.number,
+      jersey:src.teamColors?src.teamColors.primary:oc.jersey,
+      r:Object.assign({},src.ratings),def:ballerDef(0,src)};}
   const pr=pickPreset(pick),a=ARCH_BY_ID[pr.arch],r=presetRatings(pr);
   return{nick:presetNick(pr).toUpperCase(),label:presetLabel(pr),arch:a,
     ovr:overall(r),h:presetH(pr),number:pr.number,
@@ -8813,33 +9089,37 @@ function presetDef(pr,i){
     mouthguard:acc.includes("mouthguard")?0xf0e6d2:(pr.mouthguard||0),
     celebration:pr.celebration,proportions:pr.proportions||"balanced",
     faceShape:pr.faceShape||"round",shoeModel:pr.shoeModel,
-    sleeveSide:pr.sleeveSide||"R",kneeSleeve:pr.kneeSleeve||"none",
+    shootHand:shootHandForPreset(pr),
+    sleeveSide:pr.sleeveSide||shootHandForPreset(pr),kneeSleeve:pr.kneeSleeve||"none",
     glasses:acc.includes("goggles")?"goggles":(pr.glasses||"none"),
     tights:0x1d2126,note:pr.desc,
     sig:pr.sig||(a.sigTrick+" · "+a.sigDunk),r:presetRatings(pr)};}
-function ballerDef(i){ /* your baller as a CPU teammate/opponent */
-  const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor];
-  return{name:(BALLER.nick||BALLER.name||"JETT").toUpperCase(),fullName:BALLER.name,
-    team:i<3?0:1,role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:BALLER.h,
-    w:BODY_TYPES[BALLER.body],skin:BALLER.skin,hair:BALLER.hair,
-    hairStyle:BALLER.hairStyle,jersey:oc.jersey,trim:oc.trim,shorts:oc.shorts,
-    shoes:BALLER.shoes,arch:BALLER.arch,number:BALLER.number,kit:oc.name,
-    outfit:BALLER.outfit,bottoms:BALLER.bottoms,topFit:BALLER.topFit||null,
-    shortsTone:BALLER.shortsTone||null,sock:BALLER.sock||null,sockColor:BALLER.sockColor,
-    accessory:BALLER.accessory||"none",
-    face:BALLER.face,facialHair:BALLER.facialHair,glasses:BALLER.glasses,
-    mouthguard:BALLER.mouthguard,celebration:BALLER.celebration,
-    proportions:BALLER.proportions,faceShape:BALLER.faceShape,
-    shoeModel:BALLER.shoeModel,sleeveSide:BALLER.sleeveSide,
-    kneeSleeve:BALLER.kneeSleeve,tights:BALLER.tights,
+function ballerDef(i,src){ /* your baller as a CPU teammate/opponent */
+  src=src||BALLER;
+  const a=ARCH_BY_ID[src.arch],oc=OUTFIT_COLORS[src.outfitColor];
+  return{name:(src.nick||src.name||"JETT").toUpperCase(),fullName:src.name,
+    team:i<3?0:1,role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:src.h,
+    w:BODY_TYPES[src.body],skin:src.skin,hair:src.hair,
+    hairStyle:src.hairStyle,jersey:oc.jersey,trim:oc.trim,shorts:oc.shorts,
+    shoes:src.shoes,arch:src.arch,number:src.number,kit:oc.name,
+    outfit:src.outfit,bottoms:src.bottoms,topFit:src.topFit||null,
+    shortsTone:src.shortsTone||null,sock:src.sock||null,sockColor:src.sockColor,
+    accessory:src.accessory||"none",
+    face:src.face,facialHair:src.facialHair,glasses:src.glasses,
+    mouthguard:src.mouthguard,celebration:src.celebration,
+    proportions:src.proportions,faceShape:src.faceShape,
+    shoeModel:src.shoeModel,sleeveSide:src.sleeveSide,shootHand:src.shootHand||"R",
+    kneeSleeve:src.kneeSleeve,tights:src.tights,
     note:a.strength+" Weak: "+a.weakness,sig:a.sigTrick+" · "+a.sigDunk,
-    r:Object.assign({},BALLER.ratings)};}
+    r:Object.assign({},src.ratings)};}
 function materializeSlot(i){
   const pick=teamPicks[i];if(!pick)return;
-  if(i===0){ /* HOME slot: preset becomes the home captain build */
-    if(pick.tab!=="mine")applyPresetData(pickPreset(pick));
+  if(i===0){ /* HOME captain identity comes from the pick itself */
+    if(pick.tab==="mine"){if(!savedCustomBaller)return;loadBaller(savedCustomBaller);}
+    else applyPresetData(pickPreset(pick));
     applyBaller();slotPicked[0]=true;return;}
-  const def=pick.tab==="mine"?ballerDef(i):presetDef(pickPreset(pick),i);
+  if(pick.tab==="mine"&&!savedCustomBaller)return;
+  const def=pick.tab==="mine"?ballerDef(i,savedCustomBaller):presetDef(pickPreset(pick),i);
   ROSTER[i]=def;
   ORIG_SLOTS[i-1]=JSON.parse(JSON.stringify(def));
   slotArch[i-1]=null;slotPicked[i]=true;
@@ -8851,12 +9131,11 @@ function defaultTierFor(pick){
   return t>=0?t:null;}
 function pickTeamPlayer(pick){
   AudioSys.init();
+  if(pick.tab==="mine"&&!savedCustomBaller){AudioSys.errorBuzz();return;}
   const dup=teamPicks.findIndex((p,i)=>i!==teamSlot&&pickEq(p,pick));
   if(dup>=0||pickEq(teamPicks[teamSlot],pick)){AudioSys.errorBuzz();return;}
   AudioSys.addConfirm();
   const i=teamSlot,wasFull=teamPicks.every(Boolean);
-  if(i===0&&pick.tab!=="mine"&&practicePick.tab==="mine")
-    savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
   teamPicks[i]=pick;materializeSlot(i);
   if(i===0){practicePick=Object.assign({},pick);syncPracticePlayerUI();}
   {const t=defaultTierFor(pick);if(t!=null){if(i===0)captainTier=t;else slotTiers[i-1]=t;}}
@@ -8981,6 +9260,7 @@ function buildTeamGrid(){
         if(wrap._tsDragged){e.preventDefault();e.stopPropagation();}},true);}
     if(!tsCursor[side])tsCursor[side]=tsDefaultCursor(side);
     tsAllGroups().forEach(group=>{
+      if(!group.picks.length)return; /* e.g. Mine before a baller is saved */
       const div=document.createElement("div");
       div.className="ts-group";div.textContent=group.label;
       wrap.appendChild(div);
@@ -9035,9 +9315,10 @@ function renderTeamSelect(){
   const root=$("teamselect");if(!root)return;
   if(!tsBuilt)buildTeamGrid();
   ["away","home"].forEach(side=>{
-    if(!tsCursor[side])tsCursor[side]=tsDefaultCursor(side);
-    const info=pickInfo(tsCursor[side]);info._pick=tsCursor[side];
-    tsShowStats(info,side);});
+    if(!tsCursor[side]||!pickInfo(tsCursor[side]))
+      tsCursor[side]=tsDefaultCursor(side);
+    const info=pickInfo(tsCursor[side]);
+    if(info){info._pick=tsCursor[side];tsShowStats(info,side);}});
   const prompt=$("ts-prompt");
   if(prompt)prompt.textContent=tsPromptFlash||
     "Tap a player to look \u00b7 tap again to lock him in";
@@ -9063,13 +9344,9 @@ function swapRosters(){
   const ht=[captainTier,slotTiers[0],slotTiers[1]],
     at=[slotTiers[2],slotTiers[3],slotTiers[4]];
   captainTier=at[0];slotTiers=[at[1],at[2],ht[0],ht[1],ht[2]];
-  if(teamPicks[0]&&teamPicks[0].tab!=="mine"&&
-     home[0]&&home[0].tab==="mine")
-    savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
-  if(teamPicks[0]&&teamPicks[0].tab==="mine"&&savedCustomBaller)
-    Object.assign(BALLER,JSON.parse(JSON.stringify(savedCustomBaller)));
   for(let i=1;i<6;i++)if(teamPicks[i])materializeSlot(i);
-  if(teamPicks[0])materializeSlot(0);
+  if(teamPicks[0]){materializeSlot(0);
+    practicePick=Object.assign({},teamPicks[0]);syncPracticePlayerUI();}
   refreshPreview();}
 function openUserSetup(){
   AudioSys.init();AudioSys.ui();
@@ -10821,6 +11098,13 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
   const securedRebound=!!opts.rebound&&!!G.reboundLive;
   G.reboundLive=false;
   giveBall(p);
+  /* Loose-ball recovery sets the clock by the NBA rule above
+     (defensive/flip 24, offensive off the rim 14, offensive
+     no-rim keeps the old clock). Any other catch (pass, clean
+     steal/interception/snatch) already flipped via giveBall. */
+  if(prevMode==="loose")applyRecoveryClock(p.team);
+  else{G.pendingRebound=null;
+    if(opts.turnover)G.clockFrozen=false;}
   if(securedRebound){p.reboundAt=G.time;p.elbowReadyUntil=G.time+2.6;}
   /* Recovery pays ONE award, the best that applies — rebound 500,
      dive 500, steal recovered 1,000 — never stacked together. */
@@ -10893,7 +11177,7 @@ function contestAt(p){ /* 0 open .. 1 smothered */
          disk improves to yellow/green by range + rating instead
          of staying immediate red just because he's close. A
          well-timed ascending block jump contests normally. */
-      if(q.bitFake>0)v*=.28;
+      if(q.bitFake>0)v*=.22;
       else if(q.blockAir&&q.y>.12&&q.vy<=0)v*=.28; /* descending: block didn't hit the ball */
       else if(q.land>.12)v*=.25;                    /* landing recovery */
       else if(q.y>.35)v*=.55;
@@ -10912,7 +11196,7 @@ function contestAt(p){ /* 0 open .. 1 smothered */
       if(handUp&&along>.2&&along<aLen-.2&&lateral<.62){
         let hand=.30*(1-lateral/.62)*(q.y>.35?1:.72)*
           clamp(1.18-along/3.4,.42,1);
-        if(q.bitFake>0||q.land>.12)hand*=.28;
+        if(q.bitFake>0||q.land>.12)hand*=.22;
         else if(q.blockAir&&q.y>.12&&q.vy<=0)hand*=.55;
         if(q.stun>0||q.reachRecover>0)hand*=.25;
         v=Math.max(v,hand);}
@@ -11037,6 +11321,19 @@ function shotLikelihood(p,opts){
     contact,fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
     archId:arch.id,rainHeave,devShot:DEV.shot});
   let prob=model.prob;const ceiling=model.ceiling;
+  /* Super open at the rim (nearest defender 2.6m+, no contest,
+     no body contact): the drive itself is the clean look, so
+     the disk reads the finish look (no drifting-jumper move
+     penalty) and goes green for a normal finisher — the same
+     green that makes a super-open dunk/layup automatic. */
+  const superOpen=d<3.4&&ndC.d>=2.6&&rawContest<=.05&&contact<=0;
+  if(superOpen){
+    const finLook=shotProbModel({d,two:false,shots:p.def.r.shots,
+      power:p.def.r.power,contest,rawContest,fade:false,speed:0,
+      setFeet:true,wideOpen:true,contact:0,
+      fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
+      archId:arch.id,rainHeave:false,devShot:DEV.shot});
+    prob=Math.max(prob,finLook.prob);}
   /* A pocketed Gamebreaker does NOT tint the disk: the floor only
      applies when the GB is actually fired (opts.gbLevel from
      activateGamebreaker). Otherwise regaining the ball with a GB
@@ -11047,7 +11344,7 @@ function shotLikelihood(p,opts){
       gbLevel===2&&d<=COURT.arc?1:.92);
   const color=shotColor(prob); /* green >=90, yellow 30-89, red <30 */
   return {prob,color,d,two,fade,contest:rawContest,contestEff:contest,
-    contact,powerFactor:model.powerFactor,
+    contact,superOpen,nearestDef:ndC.d,powerFactor:model.powerFactor,
     contestPenalty:model.contestPenalty,contactPenalty:model.contactPenalty,
     gbLevel,speed,setFeet,wideOpen,ceiling,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
@@ -11074,7 +11371,9 @@ function shotCommentary(color){
   _shotLineLast[color]=i;return pool[i];}
 function releaseShot(p,quality,earlyLate){
   p.pickedUp=false;p.pivotPos=null;
-  const rim=rimPos(p.team),d=dist2d(p.pos,rim),two=beyondArc(p.pos,p.team);
+  const rim=rimPos(p.team),d=dist2d(p.pos,rim);
+  const init=shotInitiation(p),two=init.two; /* locked at initiation */
+  p.shotInit=null;
   const fade=!!p.fadeDir;
   const rawContest=contestAt(p);
   const look=shotLikelihood(p,{fade});
@@ -11102,7 +11401,8 @@ function releaseShot(p,quality,earlyLate){
     p.land=.42;p.fadeHold=.85; /* facing stays on the rim */}
   AudioSys.release&&AudioSys.release();launchShot(p,make,two,label,quality);
   if(ball.shot){ball.shot.fade=fade;ball.shot.contest=rawContest;
-    ball.shot.look=look.color;ball.shot.prob=prob;}
+    ball.shot.look=look.color;ball.shot.prob=prob;
+    ball.shot.initDist=init.dist;ball.shot.twoLocked=true;}
   if(!fade)p.fadeDir=null; /* fade keeps fadeDir through landing */
   if(p===me()||p.team===0)showPrompt(label+(two?" · for 2":" · for 1"),1.6);
   {const v=p.pos.clone();v.y=p.def.h+.7;v.project(camera);
@@ -11162,7 +11462,7 @@ function launchShot(p,make,two,label,quality){
     tx=rim.x+ox;tz=rim.z+Math.sin(a)*rr;}
   ball.vel.set((tx-ball.pos.x)/T,(ty-ball.pos.y)/T+4.6*T,(tz-ball.pos.z)/T);
   ball.shot={team:p.team,make,two,label,quality,age:0,T,shooter:p,dunk:false,resolved:false,dist:d,apex:prof.apex,relH:prof.relH,airball,airKind,bank,boardHit:false,rimHit:false};
-  G.lastShotTeam=p.team;
+  G.lastShotTeam=p.team;G.pendingRebound={team:p.team,rimHit:false};
   G.clockFrozen=true;
 }
 /* Poster is a DUNK outcome only: a layup, floater or jumper can
@@ -11307,6 +11607,21 @@ function selectFinish(p,opts){
     fin.arm="tomahawk";fin.style=Math.max(fin.style,2000);}
   fin.name=sanitizeFinishName(fin.name,fin.kind);
   return fin;}
+/* Super-open green finish = automatic. A dunk/layup (never a
+   floater) with the nearest defender 2.6m+ away, contest ~0,
+   zero defender contact, and a green finish look (90%+) is
+   100% — reward the open man, punish the bad defense. Any
+   contact, a closer defender, a yellow look, or a floater
+   keeps the normal finish roll (and a rotating defender can
+   still block it in flight; this only removes the miss roll). */
+function finishProbModel(o){
+  const superOpen=o.nearestDef>=2.6&&o.contest<=.05;
+  const green=o.lookProb>=.90;
+  const noContact=(o.contact||0)<=0;
+  const guaranteed=(o.kind==="dunk"||o.kind==="layup")&&
+    superOpen&&green&&noContact;
+  return {prob:guaranteed?1:o.baseProb,superOpen,green,noContact,
+    guaranteed};}
 function startDunk(p,isGB,lvl,opts){
   opts=opts||{};
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
@@ -11346,16 +11661,29 @@ function startDunk(p,isGB,lvl,opts){
     +(fin.kind==="floater"?.02-contest*.06:0)+(opts.alley?.08:0);
   if(archOf(p).id==="poster"&&fin.kind==="dunk")prob+=.04;
   if(archOf(p).id==="slasher")prob+=.03;
+  const nearDef=nearestOpp(p);
+  const defContact=nearDef.who?clamp((1.15-nearDef.d)/1.15,0,1):0;
+  const finLook=shotProbModel({d,two:false,shots:p.def.r.shots,
+    power:p.def.r.power,contest,rawContest:contest,fade:false,
+    speed:0,setFeet:true,wideOpen:contest<.12,contact:defContact,
+    fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
+    archId:archOf(p).id,rainHeave:false,devShot:DEV.shot});
+  const finModel=finishProbModel({kind:fin.kind,baseProb:prob,
+    lookProb:finLook.prob,nearestDef:nearDef.d,contest,
+    contact:defContact});
+  prob=finModel.prob;
   touchBall(p);
   ball.mode="dunk";ball.owner=null;ball.gbShot=!!isGB;
   players.forEach(q=>q.hasBall=false);
   ball.shot={team:p.team,make:prob>=1?true:Math.random()<clamp(prob,.08,isGB?.99:.94),two:false,
     label:fin.name,quality:1,age:0,T:p.dunkDur,shooter:p,dunk:true,resolved:false,
     style:fin.style,tier,contest,kind:fin.kind,alley:!!opts.alley,
+    prob,lookProb:finLook.prob,superOpenGreen:finModel.guaranteed,
+    nearestDef:nearDef.d,defContact,
     boardHit:false,rimHit:false,
     bankLayup:!isGB&&(fin.kind==="layup"||fin.kind==="floater")&&
       Math.abs(p.pos.z)>1.1&&Math.random()<.62};
-  G.lastShotTeam=p.team;
+  G.lastShotTeam=p.team;G.pendingRebound={team:p.team,rimHit:false};
   ball.dunkBy=p;G.clockFrozen=true;
   if(p===me()&&fin.cantDunk)showPrompt("No dunk in his legs — layup!",1.4);
   else if(p===me()||opts.alley)showPrompt(fin.name+"!",1.5);
@@ -11429,6 +11757,7 @@ function tryShootPress(p,dirX,dirZ){
     p.plant=Math.max(p.plant,.12);
     return;}
   G.shotCharge=0;G.chargeBy=p;G.chargeAt=G.time;
+  lockShotInitiation(p); /* points decided here, not at release */
   p.anim.charge=true;p.fadeDir=fade;p.plant=.2;
   captureShotDrift(p);
   if(fade)showPrompt("FADEAWAY…",1);
@@ -11457,7 +11786,9 @@ function tryShootRelease(p){
      so normal taps became shots), stick direction can't veto it */
   const held=G.time-(G.chargeAt||G.time);
   if(c<.32||held<.24){
-    p.fadeDir=null;p.shotDrift=null;p.anim.fake=.5;p.plant=.14;
+    p.fadeDir=null;p.shotDrift=null;p.shotInit=null;p.anim.fake=.5;p.plant=.22;
+    p.y=0;p.vy=0;p.fadeHold=0;p._shotClip=null;p._shotPhase=null;
+    p.vel.x*=.12;p.vel.z*=.12; /* grounded pivot, no floating lean */
     /* pump fake = dribble picked up: pivot, pass or shoot only —
        no drive, no trick, no double dribble */
     p.pickedUp=true;p.pivotPos={x:p.pos.x,z:p.pos.z};
@@ -11480,14 +11811,14 @@ function tryShootRelease(p){
       const bite=Math.max(.38,near.who.diff?near.who.diff.fakeBite:.3)*
         clamp(1.25-near.d*.16,.55,1.15);
       if(near.who!==me()&&Math.random()<bite){near.who.vy=4.7*vertOf(near.who).jumpMul;near.who.y=Math.max(near.who.y,.01);
-        near.who.jumpCd=Math.max(near.who.jumpCd,1.7);near.who.landDur=.62;
+        near.who.jumpCd=Math.max(near.who.jumpCd,2.0);near.who.landDur=.85;
         near.who.blockAir=true;near.who.pendingBlock=null;
         applyDefenseMomentum(near.who,defenseAim(near.who,p.pos),0,0,2.6,.95);
         recordDefense("block",near.who,{result:"miss",reason:"pump-fake",prob:0});
         near.who.anim.block=Math.max(near.who.anim.block||0,.6);
-        near.who.bitFake=1.6;   /* airborne + landing: no contest, disk opens */
+        near.who.bitFake=2.0;   /* airborne + landing: no contest, disk opens */
         stylePoints(p,"PUMP FAKE — HE BIT!",0,{crown:true});
-        p.openTimer=1.6;p.fakeReward=1.6;
+        p.openTimer=2.0;p.fakeReward=2.0;
         feed("HE BIT ON THE FAKE","PIVOT, PASS OR SHOOT — HE'S AIRBORNE");
         if(p===me())showPrompt(commentaryLine("fakeBite"),1.4);}
       else if(p===me())showPrompt(commentaryLine("fakeNoBite")+
@@ -11630,9 +11961,11 @@ function tryTrick(p,dirX,dirZ,tier){
     if(kind==="shamgod")fallChance+=.08;
     if(kind==="hesitation")fallChance*=.75;
     if(Math.random()<fallChance){
-      near.who.fall=.9;near.who.stun=.9; /* defender down = crown */
+      const ank=recoveryWindow("trick",{ankles:true});
+      near.who.fall=ank.fall;near.who.stun=ank.stun; /* defender down = crown */
+      near.who.plant=Math.max(near.who.plant,ank.plant);
       AudioSys.scratch();AudioSys.duck(500);
-      stylePoints(p,name+" — ANKLES!",pts,{crown:true});p.openTimer=1.5;
+      stylePoints(p,name+" — ANKLES!",pts,{crown:true});p.openTimer=ank.open;
       G.excite=Math.max(G.excite,.7);AudioSys.gasp();AudioSys.bark();
       G.freeze=Math.max(G.freeze,.07);
       feed("FAKEOUT",p.def.name+" dropped "+near.who.def.name);
@@ -11647,9 +11980,11 @@ function tryTrick(p,dirX,dirZ,tier){
     const beaten=shade<-.25||kind==="stepback"||kind==="spin";
     /* Vol.2 reward: a beaten defender stays beaten a beat longer
        so the blow-by / pull-up window is real, turbo or not */
-    near.who.stun=Math.max(near.who.stun,beaten?.55:.28);
-    if(beaten){near.who.plant=Math.max(near.who.plant,.3);
-      p.openTimer=Math.max(p.openTimer,kind==="stepback"?1.5:1.35);
+    const rec=recoveryWindow("trick",{beaten,stepback:kind==="stepback"});
+    near.who.stun=Math.max(near.who.stun,rec.stun);
+    near.who.plant=Math.max(near.who.plant,rec.plant);
+    if(beaten){
+      p.openTimer=Math.max(p.openTimer,rec.open);
       if(p===me())showPrompt(commentaryLine("beaten"),1.2);}
   }else p.trickWindow=.3;
   stylePoints(p,name,pts);
@@ -11660,6 +11995,83 @@ function tryTrick(p,dirX,dirZ,tier){
    high with real airtime and landing recovery; Turbo Block goes
    higher, costs turbo, and can snatch the ball. CPU uses the same
    cooldowns/recovery — no instant repeat steals or blocks. */
+/* Knockback / stagger recovery windows (pure model; balance
+   tests read this). Beaten or whiffing defenders stay beaten:
+   the window is real seconds, long enough for the offense to
+   blow by, pull up, or finish before the defender can contest,
+   steal, or block again — no instant recovery. Steal/block
+   SUCCESS chances are unchanged; the balance is the cost of
+   the miss (reach/landing/cooldown), so gambling on defense
+   pays the offense. Lockdown recovers a little faster, spam
+   (chain) and swiping into a trick recover slower. */
+function recoveryWindow(kind,opts){
+  opts=opts||{};const chain=opts.chain||0;
+  const lock=opts.lockdown?.88:1;
+  if(kind==="steal")return {
+    reach:Math.min(2.6,(1.45+chain*.4)*lock*(opts.intoTrick?1.3:1)),
+    stun:.85+chain*.25+(opts.intoTrick?.35:0),plant:.7,
+    fall:opts.intoTrick?1.15:0,
+    open:opts.intoTrick?2.0:1.7+chain*.25};
+  if(kind==="lane")return {
+    reach:Math.min(2.3,(1.3+chain*.35)*lock),
+    stun:.75+chain*.22,plant:.65,open:1.5};
+  if(kind==="block")return {
+    bitFake:opts.pumpFake?2.0:opts.turbo?1.9:1.7,
+    landDur:opts.pumpFake?.85:opts.turbo?.88:.72,
+    jumpCd:opts.turbo?2.6:2.0,
+    open:opts.pumpFake?2.0:1.7};
+  if(kind==="trick")return opts.ankles?
+    {fall:1.25,stun:1.25,plant:.5,open:1.9}:
+    {stun:opts.beaten?.8:.4,plant:opts.beaten?.45:.25,
+     open:opts.stepback?1.95:1.8};
+  if(kind==="poster")return {stun:1.1,dazed:.7,plant:.5};
+  if(kind==="screen")return {stun:.7,plant:.5,open:1.6};
+  if(kind==="bump")return {stun:.35,dazed:.45,plant:.3,knockMul:1.25};
+  if(kind==="elbow")return {stun:.5,dazed:.42,reach:.65,plant:.38,open:1.45};
+  if(kind==="shove")return opts.down?
+    {fall:1.1,stun:1.1,dazed:.65,plant:.45,knockMul:1.2}:
+    {stun:.4+.25*(opts.strength||0),dazed:.42+.2*(opts.strength||0),
+     plant:.4,knockMul:1.2};
+  if(kind==="shoveWhiff")return {stun:.5,reach:.75,plant:.5};
+  return {stun:.5,plant:.4,open:1.2};}
+/* Steal windup (pure pose model; balance tests read this).
+   Reference motion: the reach arm first pulls BACK and cocks
+   with the elbow bent while the feet set wide and the torso
+   coils, then whips ACROSS the ball, then holds a wide split
+   follow-through with the other arm thrown back. Normalized
+   reachZ is positive on the reach-arm side before the swipe
+   and negative after it crosses; reachX is positive pulled
+   behind the body and negative extended in front. Contact
+   timing is unchanged — the swipe crosses center right where
+   the palm-contact roll already resolves. */
+function stealWindupModel(prog){
+  prog=clamp(prog||0,0,1);
+  const seg=(a,b)=>{const t=clamp((prog-a)/(b-a),0,1);
+    return t*t*(3-2*t);};
+  const wind=seg(0,.28),swipe=seg(.28,.55),follow=seg(.55,1);
+  const pose=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+  /* [reachX,reachZ,reachElbow,guardX,guardZ,guardElbow,
+      twist,stance,drop,lean,shift] */
+  const ready =[-.35, .75,-.75, -.55,-.70,-.70, 0,   .82,.04,.08,0];
+  const cocked=[ .95,1.18,-1.35,-1.02,-.42,-.95, .48,1.00,.10,.02,-.12];
+  const across=[-1.58,-.72,-.04, .55,-.92,-.55,-.52,1.18,.12,.38,.30];
+  const thru  =[-1.18,-1.28,-.28, .98,-1.12,-.62,-.36,1.22,.08,.30,.36];
+  const v=prog<.28?pose(ready,cocked,wind):
+    prog<.55?pose(cocked,across,swipe):pose(across,thru,follow);
+  return {phase:prog<=.28?"windup":prog<=.55?"swipe":"follow",
+    prog,wind,swipe,follow,
+    reachX:v[0],reachZ:v[1],reachElbow:v[2],
+    guardX:v[3],guardZ:v[4],guardElbow:v[5],
+    twist:v[6],stance:v[7],drop:v[8],lean:v[9],shift:v[10],
+    /* mocap scrub: linger on the pull-back, whip through the
+       swipe, settle into follow-through; procedural cocked arm
+       shows through during the windup, clip takes over on swipe */
+    clipPhase:prog<.28?.16*wind:prog<.55?.16+.54*swipe:.70+.30*follow,
+    mocapWeight:prog<.28?lerp(.55,.42,wind):
+      prog<.55?lerp(.42,.92,swipe):.90};}
+function stealAnimProg(p){
+  return p.anim.steal>0?
+    clamp(1-p.anim.steal/(p.stealAnimDur||.62),0,1):1;}
 /* Vol. 2 read: getting stripped leaves you dazed — knocked back, stars
    orbiting, briefly unable to react while the ball squirts loose. */
 function dazeVictim(v,by,secs){
@@ -11670,10 +12082,10 @@ function dazeVictim(v,by,secs){
      left; no random sideways toss. */
   const tx=-dz/d,tz=dx/d;
   const tangentPush=clamp((by.vel.x*tx+by.vel.z*tz)*.42*DEV.momentum,-1.8,1.8);
-  const knock=2.7*clamp(.8+((by.def.r.power-v.def.r.power)*.008),.65,1.3);
+  const knock=3.05*clamp(.8+((by.def.r.power-v.def.r.power)*.008),.65,1.3);
   v.vel.x+=dx/d*knock+tx*tangentPush+by.vel.x*.12*DEV.momentum;
   v.vel.z+=dz/d*knock+tz*tangentPush+by.vel.z*.12*DEV.momentum;
-  v.plant=Math.max(v.plant,.35);v.anim.trick=0;v.trickWindow=0;v.openTimer=0;
+  v.plant=Math.max(v.plant,.45);v.anim.trick=0;v.trickWindow=0;v.openTimer=0;
   if(G.chargeBy===v){G.shotCharge=-1;G.chargeBy=null;}
   v.cpuShootIn=0;v.anim.charge=false;v.fadeDir=null;
   v.anim.shoot=0;v.anim.fake=0;
@@ -11805,10 +12217,11 @@ function stealMiss(p,handler,chain,baseInfo,reason,short,detail,prob){
      Swiping INTO a trick (not counter-timed) is worse — he crosses
      you up and you stumble past him. */
   const intoTrick=handler&&handler.anim.trick>0;
-  p.reachRecover=(1.15+chain*.34)*(arch.id==="lockdown"?.82:1)*
-    (intoTrick?1.35:1);
-  p.stun=Math.max(p.stun,.62+chain*.2+(intoTrick?.3:0));
-  p.plant=Math.max(p.plant,.55);
+  const rec=recoveryWindow("steal",{chain,intoTrick,
+    lockdown:arch.id==="lockdown"});
+  p.reachRecover=rec.reach;
+  p.stun=Math.max(p.stun,rec.stun);
+  p.plant=Math.max(p.plant,rec.plant);
   /* whiffed steal = stationary beat: lunge momentum dies, feet
      plant, handler walks past a statue for a moment */
   p.defDrift=null;p.defDriftT=0;p.vel.x*=.18;p.vel.z*=.18;
@@ -11817,12 +12230,12 @@ function stealMiss(p,handler,chain,baseInfo,reason,short,detail,prob){
        stumbling, sometimes down */
     const dx=p.pos.x-handler.pos.x,dz=p.pos.z-handler.pos.z,
       d=Math.hypot(dx,dz)||1;
-    p.vel.x+=dx/d*1.6;p.vel.z+=dz/d*1.6; /* carried past him */
-    if(Math.random()<.38){p.fall=Math.max(p.fall,.85);
-      p.stun=Math.max(p.stun,.85);}
-    handler.openTimer=Math.max(handler.openTimer,1.6);
+    p.vel.x+=dx/d*2.0;p.vel.z+=dz/d*2.0; /* carried past him */
+    if(Math.random()<.38){p.fall=Math.max(p.fall,rec.fall);
+      p.stun=Math.max(p.stun,rec.fall);}
+    handler.openTimer=Math.max(handler.openTimer,rec.open);
     if(handler===me())showPrompt(commentaryLine("crossedUp"),1.3);}
-  else if(handler)handler.openTimer=Math.max(handler.openTimer,1.3+chain*.22);
+  else if(handler)handler.openTimer=Math.max(handler.openTimer,rec.open);
   recordDefense("steal",p,Object.assign({},baseInfo||{},
     {result:"miss",reason,prob:prob==null?0:+prob.toFixed(2)}));
   if(handler&&handler===me())showPrompt(commentaryLine("reachIn"),1.2);
@@ -11833,7 +12246,8 @@ function laneSteal(p){
   p.stealChain=(G.time-(p.lastStealAt||-9)<2.4)?Math.min(3,(p.stealChain||0)+1):0;
   p.lastStealAt=G.time;const chain=p.stealChain;
   p.cool.steal=(arch.id==="lockdown"?1.85:2.35)*(1+chain*.45);
-  p.anim.steal=.62/stealSpeed(p);AudioSys.whoosh();
+  p.stealAnimDur=.62/stealSpeed(p);p.anim.steal=p.stealAnimDur;
+  p._stealClip=null;AudioSys.whoosh();
   const dBall=Math.hypot(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);
   const aim=defenseAim(p,ball.pos);
   const dl=dBall||1;
@@ -11870,13 +12284,14 @@ function finishLaneSteal(p,ctx,palm){
          mag:+ctx.aim.mag.toFixed(2)},
         ballVel:{x:+incoming.x.toFixed(2),z:+incoming.z.toFixed(2)},
         playerVel:{x:+p.vel.x.toFixed(2),z:+p.vel.z.toFixed(2)}}}));
-    catchBall(p,false,{turnover:true});G.clock=24;
+    catchBall(p,false,{turnover:true}); /* flip = fresh 24 */
     if(p===me())showPrompt("JUMPED THE LANE — go!",1.4);
     return;}
-  p.reachRecover=(1.05+chain*.3)*(arch.id==="lockdown"?.82:1);
-  p.stun=Math.max(p.stun,.55+chain*.18);
+  const rec=recoveryWindow("lane",{chain,lockdown:arch.id==="lockdown"});
+  p.reachRecover=rec.reach;
+  p.stun=Math.max(p.stun,rec.stun);
   p.defDrift=null;p.defDriftT=0;p.vel.x*=.18;p.vel.z*=.18;
-  p.plant=Math.max(p.plant,.5);
+  p.plant=Math.max(p.plant,rec.plant);
   recordDefense("steal",p,Object.assign({},baseInfo,
     {result:"miss",reason:"lane-miss",prob:+prob.toFixed(2)}));
   defenseFeedback(p,dBall>2.4?"LANE MISS · TOO FAR — get in the lane first":
@@ -11905,7 +12320,8 @@ function trySteal(p){
   p.lastStealAt=G.time;
   const chain=p.stealChain;
   p.cool.steal=(arch.id==="lockdown"?1.85:2.35)*(1+chain*.45);
-  p.anim.steal=.62/stealSpeed(p);AudioSys.whoosh();
+  p.stealAnimDur=.62/stealSpeed(p);p.anim.steal=p.stealAnimDur;
+  p._stealClip=null;AudioSys.whoosh();
   const d=dist2d(p.pos,handler.pos);
   const lx=(handler.pos.x-p.pos.x)/(d||1),lz=(handler.pos.z-p.pos.z)/(d||1);
   const ang=stealAngleInfo(p,handler);
@@ -12072,16 +12488,17 @@ function resolveStealContacts(){
     if(ctx.kind==="lane"){
       if(ball.mode!=="pass"||!ball.from||ball.from.team===p.team){
         p.stealContact=null;
-        p.reachRecover=Math.max(p.reachRecover,.55);
+        p.reachRecover=Math.max(p.reachRecover,.8);p.plant=Math.max(p.plant,.45);
         recordDefense("steal",p,{result:"miss",reason:"lane-gone",prob:0});
         return;}
       const palm=palmBallCheck(p);
       if(palm.dist>1.0+palmAssist(p)){
         if(G.time<ctx.deadline)return; /* hand still sweeping in */
         p.stealContact=null;
-        p.reachRecover=(1.05+ctx.chain*.3)*
-          (archOf(p).id==="lockdown"?.82:1);
-        p.stun=Math.max(p.stun,.55+ctx.chain*.18);
+        const rec=recoveryWindow("lane",{chain:ctx.chain,
+          lockdown:archOf(p).id==="lockdown"});
+        p.reachRecover=rec.reach;p.plant=Math.max(p.plant,rec.plant);
+        p.stun=Math.max(p.stun,rec.stun);
         recordDefense("steal",p,{result:"miss",reason:"hand-miss",
           palmDist:+palm.dist.toFixed(2),prob:0});
         defenseFeedback(p,"LANE MISS · HAND NEVER GOT THERE",
@@ -12091,7 +12508,7 @@ function resolveStealContacts(){
     const handler=ctx.handler;
     if(ball.owner!==handler||handler.team===p.team){
       p.stealContact=null;
-      p.reachRecover=Math.max(p.reachRecover,.55);
+      p.reachRecover=Math.max(p.reachRecover,.8);p.plant=Math.max(p.plant,.45);
       recordDefense("steal",p,Object.assign({},ctx.baseInfo,
         {result:"miss",reason:"ball-gone",prob:0}));
       if(p===me())showPrompt("Swipe whiffed — ball was already gone!",1.1);
@@ -12244,7 +12661,7 @@ function swatBlock(p,shooter,turbo,snatch,info){
     G.freeze=Math.max(G.freeze,.06);
     if(!applyPerfectBlock(p,shooter,turbo,info))dazeVictim(shooter,p,.7);
     /* perfect timing knocks him down — no extra pts stacked on the 2,500 */
-    G.clock=24;G.clockFrozen=false;catchBall(p,false,{turnover:true});
+    G.pendingRebound=null;catchBall(p,false,{turnover:true}); /* snatch flip = fresh 24 */
     queueReplay("TURBO BLOCK SNATCH",0,"live");return;}
   ball.pos.set(contactPoint.x+contact.impulse.x*.14,contactPoint.y,
     contactPoint.z+contact.impulse.z*.14);
@@ -12267,7 +12684,7 @@ function swatBlock(p,shooter,turbo,snatch,info){
   else if(p===me())showPrompt(zone==="rimward"?
     "SWATTED INTO THE BOARD — chase the bounce!":
     zone==="wing"?"SWATTED TO THE WING — chase it!":"SWATTED IT BACK — chase it!",1.4);
-  G.clock=14;G.clockFrozen=false;
+  G.pendingRebound=null;G.clockFrozen=false; /* blocked: no rim, no reset */
   queueReplay("HUGE BLOCK",0,"live");
 }
 function blockProb(p,near,reachR,turbo){
@@ -12299,7 +12716,8 @@ function tryBlock(p,turboBlock){
   const vy=(bothTurbo?6.0:turbo?5.5:4.15)*arch.jump*
     clamp(vertOf(p).jumpMul+(p.def.r.blocks-75)*.0016,.9,1.16);
   p.vy=vy;p.y=Math.max(p.y,.01);p.anim.block=(turbo?.72:.52)/blockSpeed(p);
-  p.jumpCd=turbo?2.3:1.7;p.landDur=turbo?.68:.5;p.blockAir=true;p.plant=.18;
+  const bRec=recoveryWindow("block",{turbo});
+  p.jumpCd=bRec.jumpCd;p.landDur=bRec.landDur;p.blockAir=true;p.plant=.18;
   /* JUMP at a loose ball (or your own team's shot in flight) is a
      rebound jump, not a swat: both hands up in the grab pose for
      the whole flight — rising, apex or falling — so a hand-first
@@ -12330,14 +12748,15 @@ function tryBlock(p,turboBlock){
        is committed in the air and cannot contest what comes next
        until he lands and recovers — pump fake, early, late or
        good-jump miss all count the same. */
-    p.bitFake=Math.max(p.bitFake||0,1.25);
+    p.bitFake=Math.max(p.bitFake||0,bRec.bitFake);
+    p.landDur=Math.max(p.landDur||0,bRec.landDur);
     /* every no-contact block pays the shooter: contest x.28 via
        bitFake + open bonus on the disk until he lands/recovers */
     const bonusFor=(ball.owner&&ball.owner.team!==p.team)?ball.owner:
       (ball.shot&&ball.shot.shooter&&ball.shot.team!==p.team&&
        ball.mode==="held")?ball.shot.shooter:null;
-    if(bonusFor){bonusFor.openTimer=Math.max(bonusFor.openTimer,1.25);
-      bonusFor.fakeReward=Math.max(bonusFor.fakeReward||0,1.25);}
+    if(bonusFor){bonusFor.openTimer=Math.max(bonusFor.openTimer,bRec.open);
+      bonusFor.fakeReward=Math.max(bonusFor.fakeReward||0,bRec.open);}
     recordDefense("block",p,Object.assign({},info,extra||{},
       {result:"miss",reason,prob:prob==null?0:+prob.toFixed(2)}));
     defenseFeedback(p,short,detail);};
@@ -12423,10 +12842,11 @@ function tryBlock(p,turboBlock){
       /* bit on the fake: no swat, no pending window — hang + land */
       miss("pump-fake","Bit on the fake — you're hanging!",
         "BLOCK MISS · PUMP FAKE — he never left the floor; stay down until the gather",0,extra);
-      p.bitFake=1.5;p.landDur=Math.max(p.landDur,.62);p.pendingBlock=null;
+      const pfRec=recoveryWindow("block",{turbo,pumpFake:true});
+      p.bitFake=pfRec.bitFake;p.landDur=Math.max(p.landDur,pfRec.landDur);p.pendingBlock=null;
       if(handler.team===0)stylePoints(handler,"PUMP FAKE — HE BIT!",0,{crown:true});
-      handler.openTimer=Math.max(handler.openTimer,1.5);
-      handler.fakeReward=Math.max(handler.fakeReward||0,1.5);
+      handler.openTimer=Math.max(handler.openTimer,pfRec.open);
+      handler.fakeReward=Math.max(handler.fakeReward||0,pfRec.open);
       return;}
     if(gathering&&d<reachR){
       let prob=d<1.2?.72:d<1.7?.56:d<2.3?.36:.20;
@@ -12446,9 +12866,9 @@ function tryBlock(p,turboBlock){
       if(reason==="early"){
         /* jumped a beat early: swat stays live through the release,
            but if he pump-fakes instead you're hanging — no contest */
-        p.bitFake=Math.max(p.bitFake||0,1.0);
-        handler.openTimer=Math.max(handler.openTimer,1.2);
-        handler.fakeReward=Math.max(handler.fakeReward||0,1.2);
+        p.bitFake=Math.max(p.bitFake||0,1.45);
+        handler.openTimer=Math.max(handler.openTimer,1.55);
+        handler.fakeReward=Math.max(handler.fakeReward||0,1.55);
         p.pendingBlock={until:G.time+.24,turbo,reachR,info,feedback:null};
         recordDefense("block",p,Object.assign({},info,extra,
           {result:"pending",reason:"early-closing",prob:+prob.toFixed(2)}));
@@ -12464,9 +12884,9 @@ function tryBlock(p,turboBlock){
     if(d<reachR+.3){
       /* jumped before the gather: live window if he goes up now,
          otherwise you hang and he drives/passes/fades — commitment */
-      p.bitFake=Math.max(p.bitFake||0,1.1); /* committed before the gather */
-      handler.openTimer=Math.max(handler.openTimer,1.2);
-      handler.fakeReward=Math.max(handler.fakeReward||0,1.2);
+      p.bitFake=Math.max(p.bitFake||0,1.55); /* committed before the gather */
+      handler.openTimer=Math.max(handler.openTimer,1.6);
+      handler.fakeReward=Math.max(handler.fakeReward||0,1.6);
       p.pendingBlock={until:G.time+.2,turbo,reachR,info,feedback:null};
       recordDefense("block",p,Object.assign({},info,extra,
         {result:"pending",reason:"early",prob:0}));
@@ -12973,7 +13393,7 @@ function endIntro(){
   const winner=G.introTipWinner,receiver=G.introReceiver;
   if(winner!=null&&receiver){
     /* play on from the tip: receiver has it at midcourt */
-    G.possession=winner;G.clock=modeRules().clock||24;G.deadTimer=0;
+    G.possession=winner;G.clock=possessionClock();G.clockFrozen=false;G.pendingRebound=null;G.deadTimer=0;
     giveBall(receiver);
     G.controlled=winner===0?receiver.idx:0;
     feed("JUMP BALL",(winner===0?"HOME":"AWAY")+" WINS THE TIP");
@@ -13051,7 +13471,7 @@ function callout(text){
    Teams set in transition: outlet lanes upcourt, defense getting back. */
 function takeOutAfterScore(scoringTeam){
   const off=1-scoringTeam,dir=attackDir(scoringTeam); /* scored rim side */
-  G.possession=off;G.clock=modeRules().clock||24;G.clockFrozen=false;G.deadTimer=1.9; /* inbound ready time */
+  G.possession=off;G.clock=possessionClock();G.clockFrozen=false;G.pendingRebound=null;G.deadTimer=1.9; /* inbound ready time */
   const rim=rimPos(scoringTeam);
   const nearestTo=(team,x,z)=>players.filter(q=>q.team===team)
     .sort((a,b)=>Math.hypot(a.pos.x-x,a.pos.z-z)-Math.hypot(b.pos.x-x,b.pos.z-z))[0];
@@ -13085,7 +13505,7 @@ function takeOutAfterScore(scoringTeam){
 }
 /* ---------------- scoring / possession flow ---------------- */
 function onScore(team,pts,shot){
-  G.reboundLive=false;G.gbActive=0;
+  G.reboundLive=false;G.gbActive=0;G.pendingRebound=null;
   let swing="";
   const rules=modeRules();
   if(currentMode==="dunks"&&!(shot&&shot.dunk)&&!(shot&&shot.gbLevel)){
@@ -13191,7 +13611,8 @@ function checkWin(){
 }
 function shotClockViolation(){
   AudioSys.whistle();banner("SHOT CLOCK!","#ff4747");
-  feed("24-SECOND VIOLATION",G.possession===0?"HOME":"AWAY");
+  feed(possessionClock()+"-SECOND VIOLATION",G.possession===0?"HOME":"AWAY");
+  G.pendingRebound=null;
   G.state="dead";G.deadTimer=1.9;G.pendingTakeout=null;G.pendingPossession=1-G.possession;
 }
 function endMatch(winner){
@@ -13645,7 +14066,7 @@ function aiThink(p,dt){
     if(distRim<2.7&&contest<.55+.25*archOf(p).tend.drive){
       startDunk(p,false,0,{tier:tier>=3?2:tier===2?1:0});return;}
     if(G.clock<4.5){ if(distRim<3.2)startDunk(p,false,0);
-      else{p.cpuShootIn=.3/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);} return;}
+      else{lockShotInitiation(p);p.cpuShootIn=.3/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);} return;}
     const screener=teammates(p).find(m=>m.screenPhase==="go");
     if(screener&&nearestOpp(screener).d>2.0&&(contest>.28||screener.screenPlan==="pop")&&
        Math.random()<d.passIQ*.9){
@@ -13683,7 +14104,7 @@ function aiThink(p,dt){
        Math.random()<d.shotIQ*(.5+shotProfile(p).fadeBias*.45+
        shotProfile(p).stepbackBias*.4)*archOf(p).tend.shoot){ /* CPU fade/stepback */
       const away=p.pos.clone().sub(nearestOpp(p).who.pos);away.y=0;away.normalize();
-      p.fadeDir={x:away.x,z:away.z};p.cpuShootIn=rand(.32,.48)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
+      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);p.cpuShootIn=rand(.32,.48)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
     /* shot selection: Rookie chucks contested/deep, Legend only
        takes the clean one or moves it on */
     const contestMax=.58-.30*d.shotIQ;
@@ -13694,7 +14115,7 @@ function aiThink(p,dt){
       const look=shotLikelihood(p);
       const need=[.30,.42,.52,.60][tier]; /* on the green90/yellow30 scale */
       if(look.prob>=need||Math.random()<d.mistake*.5){
-        p.cpuShootIn=rand(.3,.5)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}}
+        lockShotInitiation(p);p.cpuShootIn=rand(.3,.5)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}}
     if(contest>.45&&Math.random()<d.trick*archOf(p).tend.trick){
       const dir=rim.clone().sub(p.pos).normalize();
       let trickTier=tier===0?0:tier===1?(Math.random()<.35?1:0):
@@ -13905,7 +14326,7 @@ function updatePlayer(p,dt){
     p._stickA=a;
   }else if(p===me())p._stickA=null;
   p.jumpCd=Math.max(0,p.jumpCd-dt);p.diveCd=Math.max(0,(p.diveCd||0)-dt);
-  p.stun=Math.max(0,p.stun-dt*1.4);p.fall=Math.max(0,p.fall-dt*1.35);p.dazed=Math.max(0,(p.dazed||0)-dt*1.45); /* recovery is quick: contact stings, it does not sit you down */
+  p.stun=Math.max(0,p.stun-dt);p.fall=Math.max(0,p.fall-dt);p.dazed=Math.max(0,(p.dazed||0)-dt); /* stagger windows are real seconds: beaten/whiffing defenders do not instantly recover */
   p.openTimer=Math.max(0,p.openTimer-dt);
   p.fakeReward=Math.max(0,(p.fakeReward||0)-dt);
   p.bitFake=Math.max(0,(p.bitFake||0)-dt);
@@ -13936,7 +14357,7 @@ function updatePlayer(p,dt){
   if(p.anim.charge&&G.chargeBy!==p&&!(p.cpuShootIn>0))p.anim.charge=false;
   if(p.finish&&ball.mode!=="dunk"&&G.state==="play")p.finish=null;
   p.plant=clamp(p.plant||0,0,1.2);p.land=clamp(p.land||0,0,1.2);
-  p.reachRecover=clamp(p.reachRecover||0,0,1.8);
+  p.reachRecover=clamp(p.reachRecover||0,0,2.6);
   p.rebGrab=clamp(p.rebGrab||0,0,1.0);
   if(p.y<=0&&p.vy<=0){p.jumpDrive=0;if(p.blockAir&&p.land<=0)p.blockAir=false;}
   for(const k in p.anim)if(typeof p.anim[k]==="number")p.anim[k]=Math.max(0,p.anim[k]-dt);
@@ -14022,6 +14443,8 @@ function updatePlayer(p,dt){
     if(p.y>.05)max*=.25;                           /* airborne: committed */
     if(p!==me())max*=(p.aiSpeedMul==null?1:p.aiSpeedMul)*DEV.ai;
     let desX=mx*max,desZ=mz*max,drifting=false;
+    if(p.anim.fake>0){desX=0;desZ=0;p.y=0;p.vy=0;}
+    else if(pivoting){desX*=.38;desZ*=.38;if(p.y<=.05){p.y=0;p.vy=0;}}
     if(p.anim.charge&&p.shotDrift){
       const gather=p.shotDrift.kind==="fade"?.62:.78;
       desX=p.shotDrift.x*p.shotDrift.speed*gather;
@@ -14055,6 +14478,7 @@ function updatePlayer(p,dt){
     if(p.plant>0)rate*=.62;                         /* planted foot: no glide */
     if(p.reachRecover>0)rate*=.4;                   /* lunge momentum hangs */
     if(p.dazed>0)rate*=.3;                          /* knocked back: slide, don't snap */
+    if(p.stun>0||p.fall>0)rate*=.35;                /* stagger carries: no instant stop/recover */
     if(p.y>.05&&!drifting)rate*=.3;                 /* airborne: no hover-steering */
     if(sprint&&!p.wasSprint&&desMag>2&&p.y<=.05){
       /* turbo engage kick: instant burst + lean + camera FOV pop */
@@ -14099,7 +14523,8 @@ function updatePlayer(p,dt){
           if(q.team!==p.team&&into>2.9&&(p.bumpCd||0)<=0&&q.y<=.05){
             p.bumpCd=.9;
             const pow=(p.def.r.power-q.def.r.power)/60;
-            const knock=clamp((into-2.2)*.55*DEV.bump*(1+pow),.35,3.1);
+            const knock=clamp((into-2.2)*.55*DEV.bump*(1+pow),.35,3.1)*
+              recoveryWindow("bump").knockMul;
             /* directional bump: normal knock + tangential slide from
                relative momentum. Shoulder him while cutting left and
                he staggers left, not straight back every time. */
@@ -14108,19 +14533,23 @@ function updatePlayer(p,dt){
               .42*DEV.momentum;
             q.vel.x+=-nx*knock+tx*tangentRel+p.vel.x*.16*DEV.momentum;
             q.vel.z+=-nz*knock+tz*tangentRel+p.vel.z*.16*DEV.momentum;
-            q.plant=Math.max(q.plant,.15);
             const staggered=into>4.3*DEV.bump&&pow>.15;
-            if(staggered)q.dazed=Math.max(q.dazed||0,.2);
+            const bmp=recoveryWindow("bump");
+            q.plant=Math.max(q.plant,staggered?bmp.plant:.22);
+            if(staggered){q.dazed=Math.max(q.dazed||0,bmp.dazed);
+              q.stun=Math.max(q.stun,bmp.stun);
+              if(p.hasBall)p.openTimer=Math.max(p.openTimer,1.35);}
             p.vel.x*=.9;p.vel.z*=.9;p.plant=Math.max(p.plant,.09);
             if(p===me()||q===me()){G.shake=Math.max(G.shake,.07);
               AudioSys.bump&&AudioSys.bump();}
             if(p.hasBall&&q===me())showPrompt("BUMPED — hold your line!",.9);
             if(q.hasBall&&p===me()&&staggered)showPrompt("BODY BUMP — he's staggered, go!",1.0);}
           if(wall&&into>1.4&&(p.screenHitCd||0)<=0){
-            p.screenHitCd=1.2;p.plant=Math.max(p.plant,.34);
-            p.stun=Math.max(p.stun,.45); /* pick stuns: he's stuck on it */
+            const scr=recoveryWindow("screen");
+            p.screenHitCd=1.2;p.plant=Math.max(p.plant,scr.plant);
+            p.stun=Math.max(p.stun,scr.stun); /* pick stuns: he's stuck on it */
             if(ball.owner&&ball.owner.team===q.team)
-              ball.owner.openTimer=Math.max(ball.owner.openTimer,1.2);
+              ball.owner.openTimer=Math.max(ball.owner.openTimer,scr.open);
             /* screen deflects you around the side you were moving
                toward: normal momentum dies, tangential slide stays */
             const nx=dx/d,nz=dz/d,tx=-nz,tz=nx;
@@ -14195,6 +14624,7 @@ function animatePlayer(p,dt){
   const dunking=ball.mode==="dunk"&&ball.dunkBy===p;
   const dt2=dunking&&p.finish?p.dunkT/p.dunkDur:0;
   const damp=(cur,tgt,rate)=>cur+(tgt-cur)*(1-Math.exp(-rate*dt));
+  if(p.pickedUp||p.anim.fake>0){p.y=0;p.vy=0;} /* pivot feet on floor */
   m.root.position.set(p.pos.x,p.y,p.pos.z);
   if(m.blob){m.blob.position.y=.015-p.y;
     const bs=clamp(1-p.y*.22,.45,1);m.blob.scale.set(bs,bs,1);
@@ -14472,7 +14902,9 @@ function animatePlayer(p,dt){
         lHipZ=.2;rHipZ=-.2;hipsX+=.16*k;}
       else{lHip=-.3;lKnee=.5;rHip=.22;rKnee=.58;   /* slight stagger, knees soft */
         lHipZ=.12;rHipZ=-.12;}}
-  }else if(p.anim.fake>0){aR={x:-2.2,z:-.1,e:-.5};aL={x:-2.0,z:.4,e:-.6};}
+  }else if(p.anim.fake>0){aR={x:-1.9,z:-.18,e:-.7};aL={x:-1.7,z:.42,e:-.8};
+    lHip=.34;rHip=-.18;lKnee=.62;rKnee=.5;lHipZ=.24;rHipZ=-.24;
+    hipsX=.08;hipsZ=0;twist=0;}
   else if(p.anim.block>0||p.rebGrab>0||p.y>.3){
     /* hand tracks the ball on the way up; snap through it at touch.
        Rebound grab: both hands up to secure it mid-air. */
@@ -14486,10 +14918,23 @@ function animatePlayer(p,dt){
     aR={x:-2.5+wob*.45,z:-1.15,e:-.35};aL={x:-2.3-wob*.45,z:1.15,e:-.35};
     hipsX=-.34;hipsZ+=wob*.22;lHip=.42;rHip=-.3;lKnee=.8;rKnee=.55;} /* dazed flail */
   else if(p.anim.steal>0||p.reachRecover>0){
-    const prog=p.anim.steal>0?clamp(1-p.anim.steal/.62,0,1):1;
-    const sweep=Math.sin(prog*Math.PI),droop=p.reachRecover>0?.45:0;
-    aR={x:-1.5-sweep*.55+droop,z:1.15-sweep*2.3,e:-.08};   /* big cross-body swipe */
-    aL={x:.65,z:.85,e:-.9};hipsZ+=.36*sweep;hipsX+=.2*sweep;}
+    /* steal windup reference: pull the reach arm BACK and cock
+       it, feet set wide, torso coiled — then swipe ACROSS the
+       ball into a wide split follow-through, other arm thrown
+       back. Open hand throughout, no punch. Recovery holds the
+       follow-through pose with a droop (hanging reach). */
+    const sw=stealWindupModel(stealAnimProg(p));
+    const droop=p.reachRecover>0?.45:0;
+    const ballLatS=((ball.pos.x-p.pos.x)*fz-(ball.pos.z-p.pos.z)*fx)>=0?1:-1;
+    const reach={x:sw.reachX+droop,z:ballLatS*sw.reachZ,e:sw.reachElbow};
+    const back={x:sw.guardX,z:ballLatS*sw.guardZ,e:sw.guardElbow};
+    if(ballLatS>0){aR=reach;aL=back;}else{aL=reach;aR=back;}
+    const lead=.66*sw.stance,trail=-.48*sw.stance;
+    if(ballLatS>0){rHip=lead;lHip=trail;rKnee=1.02;lKnee=.86;}
+    else{lHip=lead;rHip=trail;lKnee=1.02;rKnee=.86;}
+    lHipZ=.58*sw.stance;rHipZ=-.58*sw.stance;
+    hipsZ+=ballLatS*sw.shift;hipsX+=sw.lean;twist+=ballLatS*sw.twist;
+    m.root.scale.y*=1-sw.drop;}
   else if(p.anim.shove>0){
     const prog=clamp(1-p.anim.shove/.5,0,1),push=Math.sin(prog*Math.PI);
     aR={x:-1.45*push-.2,z:-.55,e:-.15};aL={x:-1.45*push-.2,z:.55,e:-.15};
@@ -14618,8 +15063,8 @@ function animatePlayer(p,dt){
     lHip=.24;lKnee=.66;lHipZ=.26;spinPivotAnkle=-1;
     rHip=swing*.62-.08;rKnee=.52+.92*lift;rHipZ=-.26-.34*lift;
     aR={x:-.82,z:-.78,e:-1.58};aL={x:-1.08,z:.34,e:-1.52};
-    hipsX=.36;hipsZ=turnS*.14;twist=turnS*.42;
-    m.root.scale.y*=.93;}
+    hipsX=.12;hipsZ=turnS*.08;twist=turnS*.3;
+    m.root.scale.y*=.97;}
   if(p.emote&&p.fall<=0&&!p.dive){ /* clap / floor slap silhouette */
     const e=p.emote,t=clamp(e.t/e.dur,0,1),env=Math.sin(t*Math.PI);
     if(e.kind==="clap"){
@@ -14681,6 +15126,10 @@ function animatePlayer(p,dt){
   m.legR.hip.rotation.x=damp(m.legR.hip.rotation.x,rHip,rl);
   m.legR.hip.rotation.z=damp(m.legR.hip.rotation.z,rHipZ,rl);
   m.legR.knee.rotation.x=damp(m.legR.knee.rotation.x,rKnee,rl);
+  if(p.shootHand==="L"&&(dunking||p.anim.shoot>0||p.anim.charge||p.anim.fake>0)){
+    /* lefty: shooting/finishing arm is the left — mirror the pose */
+    const tL={x:aR.x,z:-aR.z,e:aR.e},tR={x:aL.x,z:-aL.z,e:aL.e};
+    aL=tL;aR=tR;}
   m.armL.sh.rotation.x=damp(m.armL.sh.rotation.x,aL.x,ra);
   m.armL.sh.rotation.z=damp(m.armL.sh.rotation.z,aL.z,ra);
   m.armL.el.rotation.x=damp(m.armL.el.rotation.x,aL.e,ra);
@@ -14694,6 +15143,8 @@ function animatePlayer(p,dt){
   if(p.anim.charge){wR=-.55;wL=-.3;}
   if(p.anim.shoot>0){wR=p.y>.25?-.88:-.5;wL=.1;}   /* soft gooseneck, relaxes on landing */
   if(dunking){wR=-.5;wL=.2;}
+  if(p.shootHand==="L"&&(dunking||p.anim.shoot>0||p.anim.charge)){
+    const tw=wL;wL=wR;wR=tw;}
   if(p.anim.block>0||p.y>.3){wR=-.55;wL=-.5;}
   if(p.anim.steal>0){wR=.65;wL=.3;}
   if(p.anim.fake>0){wR=-.7;wL=-.7;}
@@ -14758,7 +15209,10 @@ function resolveDunk(p){
     AudioSys.dunk();
     if(posterEligible(finKindOf(p,shot),archOf(p).id,shot.contest)){
       const near=nearestOpp(p);
-      if(near.who&&near.d<2.2){near.who.stun=Math.max(near.who.stun,.8);
+      if(near.who&&near.d<2.2){const pr=recoveryWindow("poster");
+        near.who.stun=Math.max(near.who.stun,pr.stun);
+        near.who.dazed=Math.max(near.who.dazed||0,pr.dazed);
+        near.who.plant=Math.max(near.who.plant,pr.plant);
         shot.poster=true;
         feed("POSTER",p.def.name+" over "+near.who.def.name);
         AudioSys.gasp();callout("POSTER!");}}
@@ -14771,7 +15225,7 @@ function resolveDunk(p){
     looseBall(V3(-dirB*rand(1.2,2.1),rand(1.6,2.4),sideB*rand(.7,1.5)),
       "glass-miss",{spinVel:-5});
     feed("OFF THE GLASS",p.def.name+" — no good, crash it");
-    G.clock=14;G.clockFrozen=false;
+    G.pendingRebound={team:p.team,rimHit:false};G.clockFrozen=true;
   }else{
     G.reboundLive=true;shot.rimHit=true;
     /* off the iron: approach line + finish curve decide the carom.
@@ -14793,7 +15247,7 @@ function resolveDunk(p){
     ball.pos.set(rim.x+normal.x*.26,rim.y+.06,rim.z+normal.z*.26);
     AudioSys.rim();rimKick(p.team,.7,normal.x,normal.z);
     feed("OFF THE IRON!",p.def.name);
-    G.clock=14;G.clockFrozen=false;
+    G.pendingRebound={team:p.team,rimHit:true};G.clockFrozen=true;
   }
   ball.dunkBy=null;
 }
@@ -14844,7 +15298,7 @@ function firstTouchGrab(){
     if(touch&&(!best||touch.score<best.score))
       best={p,kind:touch.kind,score:touch.score};});
   if(!best)return false;
-  const p=best.p,wasShot=G.lastShotTeam;
+  const p=best.p;
   absorbBallMomentum(p,ball.vel,.14);
   /* grab animation for how he got it */
   if(p.dive){p.dive.secured=true;}                 /* tuck + roll */
@@ -14853,8 +15307,7 @@ function firstTouchGrab(){
   else{p.rebGrab=Math.max(p.rebGrab||0,.5);
     p.plant=Math.max(p.plant,.16);}                /* run-over scoop */
   p.face=Math.atan2(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z);
-  catchBall(p,false,{rebound:true});
-  G.clock=p.team===wasShot?14:24;G.clockFrozen=false;
+  catchBall(p,false,{rebound:true}); /* clock: 24 def / 14 off-rim / keep no-rim */
   if(p===me())showPrompt(p.y>.12?
     "BOARD SECURED — push!":p.def.name+" secures it — push!",1.3);
   return true;
@@ -14866,7 +15319,14 @@ function updateBall(dt){
     const p=ball.owner;
     if(ball.shot&&ball.shot.dunk){/* handled below */}
     const fx=Math.sin(p.face),fz=Math.cos(p.face);
-    if(mocapBall(p)){/* ball synced to mocap hand(s) */}
+    if(p.pickedUp&&!p.anim.charge){
+      /* pivot hold: ball tucked at the hip, never at the head;
+         the fake itself only lifts it to chest height */
+      const fk=p.anim.fake>0?clamp(p.anim.fake/.5,0,1):0;
+      const bh=.98+Math.sin(fk*Math.PI)*.42;
+      const side=(p.shootHand==="L"?-1:1)*.16;
+      ball.pos.set(p.pos.x+fx*.36+fz*side,bh,p.pos.z+fz*.36-fx*side);}
+    else if(mocapBall(p)){/* ball synced to mocap hand(s) */}
     else if(p.dive){ /* secured on the dive: tucked to the chest through the roll */
       ball.pos.set(p.pos.x+fx*.5,.34+p.y,p.pos.z+fz*.5);}
     else if(p.anim.elbow>0){ /* ball tucked to the chest, elbows out */
@@ -15088,7 +15548,7 @@ function updateBall(dt){
                 feed("INTERCEPTED BY "+q.def.name,
                   ball.from.team===0?"THAT LANE WAS SEALED":"READ IT ALL THE WAY");
                 if(ball.from===me())showPrompt("Intercepted — "+q.def.name+" was sitting in that lane!",1.6);
-                catchBall(q,false,{turnover:true});G.clock=24;return;
+                catchBall(q,false,{turnover:true});return; /* flip = fresh 24 */
               }                                       /* deflection */
               /* hand in the lane: pass speed reflects off the contact,
                  defender's run/stick aim sends it to a side — never a
@@ -15110,7 +15570,7 @@ function updateBall(dt){
               AudioSys.block();callout("DEFLECTED!");
               feed("DEFLECTED BY "+q.def.name,"LANE DEFENDER GOT A HAND ON IT");
               if(ball.from===me())showPrompt("Deflected — lane was closed. Lob it or swing it!",1.5);
-              G.clock=Math.max(G.clock,14);return;
+              return; /* deflection: no rim, clock keeps running */
             }else if(isLane&&ball.from===me())
               showPrompt("Threaded it past "+q.def.name+"!",1);
           }}}
@@ -15175,7 +15635,7 @@ function updateBall(dt){
         G.reboundLive=true;
         const vel=ball.vel.clone();
         looseBall(vel,trueAir?"airball":"glass-miss",{spinVel:-5});
-        G.clock=14;G.clockFrozen=false;
+        G.pendingRebound={team:shot.team,rimHit:false};G.clockFrozen=true;
         if(trueAir){
           feed("AIRBALL",shot.shooter.def.name+
             (shot.airKind==="long"?" — way long, missed everything":
@@ -15213,7 +15673,7 @@ function updateBall(dt){
         looseFromContact(contact,"rim-rebound",.3);
         ball.pos.set(rim.x+normal.x*.26,rim.y+.1,rim.z+normal.z*.26);
         AudioSys.rim();rimKick(shot.team,.6,normal.x,normal.z);
-        G.clock=14;G.clockFrozen=false;
+        G.pendingRebound={team:shot.team,rimHit:true};G.clockFrozen=true;
         showPrompt("Off the rim — crash the boards!",1.4);
       }
     }
@@ -15285,10 +15745,8 @@ function updateBall(dt){
           const score=d/(onTop?2.2:reach);
           if((onTop||d<reach)&&score<bd){bd=score;best=p;}});
         if(best){
-          const wasShot=G.lastShotTeam;
           absorbBallMomentum(best,ball.vel,.14);
-          catchBall(best,false,{rebound:true});
-          G.clock=best.team===wasShot?14:24;G.clockFrozen=false;
+          catchBall(best,false,{rebound:true}); /* NBA recovery clock in catchBall */
           if(best.team===0)showPrompt(best.def.name+" secures it — push!",1.3);
           return;}
       }
@@ -15770,7 +16228,7 @@ function tryElbowClear(p){
   p.cool.elbow=3.4;                    /* brief cooldown, no spam */
   p.anim.elbow=.55;p.plant=Math.max(p.plant,.32);
   p.protectUntil=G.time+.85;           /* ball tucked, hard to poke */
-  p.openTimer=Math.max(p.openTimer,1.15);
+  p.openTimer=Math.max(p.openTimer,recoveryWindow("elbow").open);
   const power=.75+(p.def.r.power-70)*.012+(archOf(p).id==="glass"?.25:0);
   crowd.forEach(q=>{
     const dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;
@@ -15779,12 +16237,13 @@ function tryElbowClear(p){
     const tx=-dz/d,tz=dx/d;
     const swing=clamp((Math.sin(p.face)*tx+Math.cos(p.face)*tz)*1.15+
       (p.vel.x*tx+p.vel.z*tz)*.3*DEV.momentum,-1.7,1.7);
-    q.vel.x+=dx/d*3.4*power*fall+tx*swing*fall;
-    q.vel.z+=dz/d*3.4*power*fall+tz*swing*fall;
-    q.stun=Math.max(q.stun,.34*fall+.12);
-    q.dazed=Math.max(q.dazed,.26*fall);
-    q.reachRecover=Math.max(q.reachRecover,.4*fall);
-    q.plant=Math.max(q.plant,.26);
+    q.vel.x+=dx/d*3.9*power*fall+tx*swing*fall;
+    q.vel.z+=dz/d*3.9*power*fall+tz*swing*fall;
+    const elb=recoveryWindow("elbow");
+    q.stun=Math.max(q.stun,elb.stun*fall+.15);
+    q.dazed=Math.max(q.dazed,elb.dazed*fall);
+    q.reachRecover=Math.max(q.reachRecover,elb.reach*fall);
+    q.plant=Math.max(q.plant,elb.plant);
     q.openTimer=0;
   });
   AudioSys.whoosh();AudioSys.gasp&&AudioSys.gasp();
@@ -15824,25 +16283,31 @@ function tryShove(p,q,tier){
   const connect=clamp(.92-Math.max(0,d-1.2)*.35+(faceDot<0?-.25:0)+closing*.04,.25,.97);
   AudioSys.whoosh();
   if(Math.random()>connect){ /* whiff: lunged past him */
-    p.vel.x+=nx*2.2;p.vel.z+=nz*2.2;p.stun=Math.max(p.stun,.3);
+    const sw=recoveryWindow("shoveWhiff");
+    p.vel.x+=nx*2.5;p.vel.z+=nz*2.5;p.stun=Math.max(p.stun,sw.stun);
+    p.reachRecover=Math.max(p.reachRecover,sw.reach);
+    p.plant=Math.max(p.plant,sw.plant);
+    if(q.hasBall)q.openTimer=Math.max(q.openTimer,1.5);
     if(p===me())showPrompt("SHOVE WHIFF — he slipped it!",1.1);
     G.lastAction="shove whiff ("+p.def.name+")";return true;}
   const handler=q.hasBall;
   const strength=.55+(p.def.r.power-q.def.r.power)*.012+(turbo?.3:0)+
     clamp(closing,0,4)*.06-(handler?(q.def.r.handles-75)*.007:0)-
     ((q.protectUntil||0)>G.time?.18:0);
-  const knock=(2.2+1.6*strength)*DEV.bump;
+  const knock=(2.2+1.6*strength)*DEV.bump*
+    recoveryWindow("shove",{strength}).knockMul;
   const tangent=(aimT*1.5+(p.vel.x*tx+p.vel.z*tz)*.35*DEV.momentum);
   q.vel.x+=nx*knock+tx*tangent+p.vel.x*.14*DEV.momentum;
   q.vel.z+=nz*knock+tz*tangent+p.vel.z*.14*DEV.momentum;
   q.shoveImmuneUntil=G.time+2.6;
-  q.plant=Math.max(q.plant,.27);q.openTimer=0;q.trickWindow=0;
+  q.plant=Math.max(q.plant,.4);q.openTimer=0;q.trickWindow=0;
   const downProb=clamp(.02+strength*.18+(turbo?.06:0),.01,.3);
   const down=Math.random()<downProb;
-  if(down){q.fall=Math.max(q.fall,.8);q.stun=Math.max(q.stun,.8);
-    q.dazed=Math.max(q.dazed||0,.48);}
-  else{q.stun=Math.max(q.stun,.26+.2*strength);
-    q.dazed=Math.max(q.dazed||0,.27+.17*strength);}
+  const shr=recoveryWindow("shove",{down,strength});
+  if(down){q.fall=Math.max(q.fall,shr.fall);q.stun=Math.max(q.stun,shr.stun);
+    q.dazed=Math.max(q.dazed||0,shr.dazed);}
+  else{q.stun=Math.max(q.stun,shr.stun);
+    q.dazed=Math.max(q.dazed||0,shr.dazed);}
   if(G.chargeBy===q){G.shotCharge=-1;G.chargeBy=null;q.anim.charge=false;}
   AudioSys.bump();AudioSys.gasp&&AudioSys.gasp();
   G.shake=Math.max(G.shake,down?.2:.12);G.excite=Math.max(G.excite,.55);
@@ -15995,6 +16460,8 @@ function doSpecial(p,ctx){
         aimWeight:1.1,velocityWeight:1.15,actorTransfer:.34,
         otherTransfer:0,aimForce:.7,lift:2.85,maxSpeed:8.5});
       looseFromContact(contact,"putback-rebound",.3);
+      G.lastShotTeam=p.team;G.pendingRebound={team:p.team,rimHit:true};
+      G.clockFrozen=true;
       feed("PUTBACK — OFF THE IRON",p.def.name);AudioSys.rim();return true;}
     showPrompt("Putback whiff — too far from the ball!",1.1);return true;}
   if(ctx.id==="elbow")return tryElbowClear(p);
@@ -16136,16 +16603,17 @@ const MOVES=[
  ["Fadeaway","K then pull stick away or hard sideways","Harder shot, but you drift back/sideways out of the defender\u2019s hand line \u2014 his contest drops hard. A hand up between ball and hoop still contests a little. Power shoots through the fade/contest penalty: strong players keep more percentage fading over a hand. Open elite fade can still be green (90%+); contested fade lives in yellow. +style over contest","LIVE"],
  ["Forward lunge shot","Shoot while running toward the basket","Not a fade: like Curry stopping at speed, your body lunges forward toward the rim as you rise and lands travelling forward","LIVE"],
  ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
- ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest","LIVE"],
- ["Dunk (Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster) — pool widens with turbo tier, signature dunk mixes in. POSTER label/stun/callout is dunk-only: layups, floaters and jumpers never poster","Near the rim HOLD Shoot (K) driving; turbo combos (Shift, F, both) = fancier. TAP Shoot near rim = layup instead","Dunks rating + speed + contest; hold past the 240ms tap window","LIVE"],
+ ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest. Same super-open green rule: no defender within 2.6m, no contact, green look = layup is 100%","LIVE"],
+ ["Dunk (Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster) — pool widens with turbo tier, signature dunk mixes in. POSTER label/stun/callout is dunk-only: layups, floaters and jumpers never poster","Near the rim HOLD Shoot (K) driving; turbo combos (Shift, F, both) = fancier. TAP Shoot near rim = layup instead","Dunks rating + speed + contest; hold past the 240ms tap window. Super open (nearest defender 2.6m+) + green dunk/layup with no defender contact = 100% automatic — bad defense gets punished (a rotating defender can still block it in flight)","LIVE"],
  ["Alley-oop","Turbo flashy pass to cutter at rim","Read-based: teammates cut for the lob when the defense gives it up \u2014 weak side, help defender away from the rim, their man trailing, handler inside the arc in the throw window. Handler only throws it if the read is still there; help rotating to the rim kills it. Receiver bends his knees, jumps and reaches over the rim — and it stays blockable: a defender who reads the lob, gets inside reach and times the jump (Block during the lob flight keeps the swat live through the catch) can swat the finish; out of reach is zero, in reach is a real roll, never automatic. Passer AND cutter inside the arc \u2014 no alley-oop from past the three-point line; a deep lob is just a pass. Same line for dunks, Gamebreaker included","LIVE"],
  ["Alter dunk to layup","Press K again mid-dunk","During dunk flight","LIVE"],
  ["Call pick","Space · TOP (X) · PICK","Teammate sprints to the defender's shoulder and sets a solid screen (running into him plants the defender), then chooses by his profile/spacing: pick & roll, pick & pop/catch, pick → baseline, pick & lob, pick & slip, or pick & seal. His nameplate shows the plan. Teammates also call their own pick sometimes when you're pressured. Top button is Pick/Dive only — it never blocks or steals","LIVE"],
  ["Hang time / vertical","Automatic — by player profile","Slight Vol. 2 hang at the apex of jumpers, fades, layups, finger rolls and dunks — not astronaut gravity. Dunks rating + Power + height + archetype decide who dunks easily: a Curry/Rain type finishes under the rim and rarely dunks, Edwards/Tatum/Wemby types get up, hang, and dunk on a runway. The hang is the block window: time a high jump to meet them at the top","LIVE"],
  ["Switch defender","J / BOTTOM (B) (same button as Pass) · SWITCH touch label","Nearest defender to ball; rapid re-press cycles. Works right after turnovers","LIVE"],
- ["Steal — committed swipe","L / LEFT (Y) (same button as Trick) · STEAL touch label (+ stick aims the lunge). Separate physical button from Block","Big visible swipe: timing pokes it loose, victim dazed/knocked back with stars. Roll = Steals vs Handles, distance, angle, ball exposure/hand distance, dribble height, trick state, handler speed/protection, your momentum + stick aim. Your palm gets a hand\u2019s-breadth of assist; CPU aim has tier-scaled error. Help defense runs on a claim: one help defender per team jumps handler/lane at a time \u2014 your teammates help when you are beaten or he drives into them, CPU help is capped the same way. Miss names the reason + connect % (too far / early / late / behind-protected / aimed away) and you hang; spam hangs longer","LIVE"],
- ["Block — 360° directional swat","K / RIGHT (A) (same button as Shoot) · BLOCK touch label (+ stick direction). Separate physical button from Steal","Forgiving timing window anywhere in the circle around the shooter. Stick at the press carries the jump that way — pull bottom-left, drift bottom-left; neutral jumps straight. Ball leaves along stick + jump/run momentum: drive toward a wing to swat it there, chase from behind toward the rim to send it into the hoop/board and bounce back. Early/closing jumps stay live through the release. Whiff/pump-fake = long airtime + landing recovery","LIVE"],
+ ["Steal — committed swipe","L / LEFT (Y) (same button as Trick) · STEAL touch label (+ stick aims the lunge). Separate physical button from Block","Big visible swipe: timing pokes it loose, victim dazed/knocked back with stars. Roll = Steals vs Handles, distance, angle, ball exposure/hand distance, dribble height, trick state, handler speed/protection, your momentum + stick aim. Your palm gets a hand\u2019s-breadth of assist; CPU aim has tier-scaled error. Help defense runs on a claim: one help defender per team jumps handler/lane at a time \u2014 your teammates help when you are beaten or he drives into them, CPU help is capped the same way. Miss names the reason + connect % (too far / early / late / behind-protected / aimed away) and you hang in a long stagger/recovery window (1.45s+ reach recovery, longer on spam or swiping into a trick) while the handler blows by with an open window — no instant recovery. Success chance is unchanged; the miss is what costs you","LIVE"],
+ ["Block — 360° directional swat","K / RIGHT (A) (same button as Shoot) · BLOCK touch label (+ stick direction). Separate physical button from Steal","Forgiving timing window anywhere in the circle around the shooter. Stick at the press carries the jump that way — pull bottom-left, drift bottom-left; neutral jumps straight. Ball leaves along stick + jump/run momentum: drive toward a wing to swat it there, chase from behind toward the rim to send it into the hoop/board and bounce back. Early/closing jumps stay live through the release. Whiff/pump-fake = long airtime, landing recovery and a 1.7-2.0s no-contest window while the shooter drives/pulls up — jumping at air pays the offense. Success chance is unchanged; the miss is what costs you","LIVE"],
  ["Transition control","Automatic + J / SWITCH anytime","Shot blocked, stolen, loose ball, turnover, opponent rebound or Gamebreaker against you: control flips to defense instantly, best run-back defender auto-selected, button labels morph to Switch/Block/Steal. Manual Switch always works loose/transition","LIVE"],
+ ["Knockback / stagger recovery","Automatic — beat a defender, bait a steal/block, screen, bump, poster","Beaten and whiffing defenders stay staggered in a real recovery window (trick blow-by, steal/block whiff, pump-fake bite, screen, poster, bump, elbow, shove) — knockback carries, contest stays down, and the offense gets the open window to drive, pull up or finish. No instant recovery; Lockdown recovers a touch faster, spam recovers slower. Steal/block success chances are unchanged — balance is the cost of the miss","LIVE"],
  ["AI tiers","Rookie / Street / Pro / Legend per slot","Loose-ball reaction + chase count + turbo/dive, steal/block timing, Trick Counter, help rotation, rebound pursuit, transition get-back, shot selection, trick complexity, get-open reads and lob reads all scale by tier \u2014 teammates too. Off-ball men score spots by separation/lane/role and answer fronting (backdoor, seal, V-cut, relocate) instead of standing sealed. Same steal/block success roll and neutral release quality for everyone; tier is decisions, not hidden make%","LIVE"],
  ["Turbo Block — snatch","Turbo (Shift, ZL/L or ZR, or hold TURBO) + Block (K / RIGHT (A))","Super-high jump, costs turbo, longer recovery — swat can be snatched and kept","LIVE"],
  ["No out of bounds (street rules)","Fence/walls bounce it back","Ball stays live off the fence, chase and save at the edges. My Rules can turn regulation OOB on","LIVE"],
@@ -16158,8 +16626,8 @@ const MOVES=[
  ["Kick Pass","G special · ZL+ZR+Pass · ★ SPECIAL tap","Defender in your chest while moving: low kick pass under his reach, lane risk slashed","LIVE"],
  ["Give-and-Go / Be the Oop","Right-stick flick, then ★ SPECIAL / J","Flick pass, cut, call it back — Be the Oop lobs it for your alley finish, hand over the rim","LIVE"],
  ["Hookup","J / Pass mid-dunk · ★ SPECIAL tap","Pass out of the dunk in mid-air to the open man","LIVE"],
- ["Shove","Defense / off-ball, in range: SPECIAL / ★ SHOVE (turbo = stronger)","Two-hand shove, no dedicated button — emergent Vol.2 physicality. Power vs Power/Handles: stagger, sometimes knockdown and/or ball loose in the shove direction. Grounded only, 2.8s cooldown (3.4 turbo), victim immune 2.6s — no chain-shoving. Whiff leaves you recovering","LIVE"],
- ["Elbow Clear-Out","After securing a rebound, crowded: L / LEFT (Y) or SPECIAL / ★ ELBOW CLEAR","Swing the elbows to knock crowding defenders back and make space. Once per rebound, 3.4s cooldown, no foul. CPU uses it more at higher tiers","LIVE"],
+ ["Shove","Defense / off-ball, in range: SPECIAL / ★ SHOVE (turbo = stronger)","Two-hand shove, no dedicated button — emergent Vol.2 physicality. Power vs Power/Handles: longer knockback/stagger, sometimes knockdown and/or ball loose in the shove direction. Grounded only, 2.8s cooldown (3.4 turbo), victim immune 2.6s — no chain-shoving. Whiff leaves you staggered and recovering while he goes","LIVE"],
+ ["Elbow Clear-Out","After securing a rebound, crowded: L / LEFT (Y) or SPECIAL / ★ ELBOW CLEAR","Swing the elbows to knock crowding defenders back into a longer stagger/recovery and make space. Once per rebound, 3.4s cooldown, no foul. CPU uses it more at higher tiers","LIVE"],
  ["Putback","K / Shoot at the loose rebound · ★ SPECIAL tap","Offensive board near the rim: tip/dunk it back in one motion","LIVE"],
  ["Rebound / loose ball — first touch","JUMP (K / RIGHT (A)) at the board · DIVE · run over it","Whoever the ball touches first secures it — hand-first midair at any point of the jump, a dive onto it, or running over it triggers the grab animation and the ball is his. It never deflects off the first hand/body to whoever else. Same rule for rebounds and loose balls; a block/poke that sent it loose can't instantly re-grab its own touch","LIVE"],
  ["Dive","Mobile: the big red Shoot/Block button (left) for the whole loose-ball possession · J / BOTTOM (B) in reach · Space / TOP (X) · double-tap Shift / turbo","Momentum dive: airborne extension toward the led ball/stick, chest slide, recovery roll to your feet. Run momentum carries into the launch; secure it mid-slide and you tuck into the roll. Dive recovery pays 500","LIVE"],
@@ -16168,10 +16636,17 @@ const MOVES=[
  ["Gamebreaker (Vol. 2 input)","G · ZL+ZR+Shoot · R / Minus / GB tap","Gamebreaker button (or both controller turbos + Shoot) with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","No arrow/ring — read the lane yourself","Stick only picks the teammate; pass selection weighs lane risk and separation, so a sealed man is not treated as open. Lane defender can intercept, or deflect it along his run/stick direction; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk). Fronted teammates cut/seal/relocate to unseal the lane","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Poke sends the ball along your swipe/stick + handler momentum — behind poke squirts ahead, side poke goes to that wing. Miss = hanging reach","LIVE"],
- ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
+ ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Super open at the rim (nearest defender 2.6m+, no contact) reads green for a normal finisher, and that green dunk/layup is 100%. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
  ["Get open / fronted","Automatic — off-ball teammates","Teammates score spots by separation, pass-lane risk, role (line/big/point/slash), weak side and who reserved the area, re-reading as the defense moves. Fronted by their defender they answer: big seals or backdoors, shooter relocates along the arc, slasher/point V-cuts or backdoors \u2014 no more clustering sealed behind a defender","LIVE"],
  ["Music / SFX mix","Pause settings volume sliders","Music sits under the game by default (about 29% effective vs SFX at full) and ducks on makes/blocks, so bounces, swishes, steals and rim sounds read over the track. Rebalance with the SFX/MUSIC sliders","LIVE"],
- ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets","LIVE"],
+ ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets to 24","LIVE"],
+ ["Player identity / Mine","Practice + Choose Players tabs","Curran is always in Current. Mine holds only your saved Create-a-Baller and stays empty until you LOCK IT IN — presets like King never land in Mine, and picking Curran always gives you Curran's name, model and stats. The free-practice panel docks opposite your scorable hoop and collapses with HIDE","LIVE"],
+ ["Shot value (initiation)","Automatic — where you gather","Points are decided where the shot STARTS: inside the arc = 1, beyond the arc = 2. Release, landing and fade drift never change it — a fadeaway gathered inside that drifts past the arc is still 1, and a shot started beyond the arc stays 2 even if momentum carries you in","LIVE"],
+ ["Handedness","Automatic — per player","Shooting, dribbling and finishing use each player's real shooting hand (Basketball-Reference Shoots): Pivot/Brunson and Harbor/Harper shoot left, King shoots right, and the legend lefties (Admiral, Mullin, Manu, Bosh) finish left too. Your baller's hand is a Create-a-Baller toggle and his sleeve mirrors it","LIVE"],
+ ["Pump fake / pivot","Tap Shoot","A tap is a grounded pump fake: feet planted, body upright, ball rises to the chest and settles at the hip while you pivot — no floating lean. Then pass, shoot, or jab-step around the pivot foot","LIVE"],
+ ["Court lines (NBA ratios)","Painted on every court","Regulation proportions at compact scale: corner threes run straight into the arc, 16ft key with lane blocks/hashes, FT circle solid half-dome with the dashed half in the paint, restricted arc, center circle, baselines/sidelines with hash marks. Behind the corner line counts 2","LIVE"],
+ ["Steal animation","L / LEFT (Y) on defense","Windup first: reach arm pulls back and cocks, feet set wide, torso coiled — then the open hand swipes across the ball into a wide split follow-through with the other arm thrown back. Melee-hook swipe and pickup-table reach alternate, no punch animations","LIVE"],
+ ["Shot clock (NBA)","Automatic — watch the clock in the scorebug","24s on every new possession: inbound, make, turnover, steal, interception, defensive rebound. 14s ONLY when the offense rebounds its own shot after it hits the rim. Airball, glass-only, blocked or deflected recovery by the offense keeps the old clock — no free reset. Custom 14s/OFF clock settings scale the full reset","LIVE"],
  ["Player signature trick/dunk assignments","—","Signature pass","NEXT"]];
 const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false};
 function buildMoveList(){
@@ -16187,7 +16662,7 @@ function buildMoveList(){
 function showMoveInfo(){const m=MOVES.find(x=>x[0]===$("moveview").value);
   if(m)$("moveinfo").innerHTML="<b>"+m[0]+"</b> — "+m[1]+"<br>"+m[2];}
 function practicePool(){
-  const pool=[{tab:"mine"}];
+  const pool=savedCustomBaller?[{tab:"mine"}]:[];
   ROSTER_TABS.forEach(t=>{if(t[0]!=="mine")
     visiblePresetPicks(t[0]).forEach(pick=>pool.push(pick));});
   if(practicePick.tab!=="mine"&&
@@ -16200,13 +16675,15 @@ function practicePickFromKey(key){
   const parts=String(key).split(":");return{tab:parts[0],idx:+parts[1]};
 }
 function syncPracticePlayerUI(){
-  const info=pickInfo(practicePick),label=info.nick+" #"+info.number;
+  let info=pickInfo(practicePick);
+  if(!info){practicePick={tab:"current",idx:0};info=pickInfo(practicePick);}
+  const label=info.nick+" #"+info.number;
   const cur=$("p-current");if(cur)cur.textContent=label;
   const small=$("practice-player-name");if(small)small.textContent=label+" ▸";
-  const mineName=savedCustomBaller?
-    (savedCustomBaller.nick||savedCustomBaller.name||"MY BALLER").toUpperCase():
-    pickInfo({tab:"mine"}).nick;
-  const options='<option value="mine">MY BALLER — '+escHtml(mineName)+"</option>"+
+  const options=(savedCustomBaller?
+    '<option value="mine">MY BALLER — '+
+    escHtml((savedCustomBaller.nick||savedCustomBaller.name||"MY BALLER").toUpperCase())+
+    "</option>":"")+
     ROSTER_TABS.filter(t=>t[0]!=="mine").map(t=>
       '<optgroup label="'+escHtml(t[1])+'">'+
       visiblePresetPicks(t[0])
@@ -16222,18 +16699,16 @@ function syncPracticePlayerUI(){
 }
 function setPracticePlayer(pick,opts){
   opts=opts||{};if(!pick)return;
-  if(pickEq(practicePick,pick)&&!opts.force){syncPracticePlayerUI();return;}
-  AudioSys.init();AudioSys.addConfirm();
-  if(practicePick.tab==="mine"&&pick.tab!=="mine")
-    savedCustomBaller=JSON.parse(JSON.stringify(BALLER));
+  if(pick.tab==="mine"&&!savedCustomBaller){
+    AudioSys.init();AudioSys.errorBuzz();syncPracticePlayerUI();return;}
+  const same=pickEq(practicePick,pick);
+  AudioSys.init();if(!same||opts.force)AudioSys.addConfirm();
   practicePick=pick.tab==="mine"?{tab:"mine"}:{tab:pick.tab,idx:pick.idx};
   teamPicks[0]=Object.assign({},practicePick);slotPicked[0]=true;
-  if(practicePick.tab==="mine"){
-    if(savedCustomBaller)
-      Object.assign(BALLER,JSON.parse(JSON.stringify(savedCustomBaller)));
-    applyBaller();
-  }else materializeSlot(0);
+  materializeSlot(0); /* identity re-asserted from the pick: Curran stays Curran */
   frontIdx=0;
+  if(same&&G.mode==="practice"&&!$("practice").hidden){
+    syncPracticePlayerUI();return;}
   refreshPreview();syncPracticePlayerUI();
   if(G.mode==="practice"&&!$("practice").hidden){
     practiceSetup("free");
@@ -16246,7 +16721,16 @@ function cyclePracticePlayer(dir){
   const at=pool.findIndex(pick=>pickEq(pick,practicePick));
   setPracticePlayer(pool[(at+dir+pool.length)%pool.length]);
 }
+function syncPracticePanelSide(){
+  /* panel docks opposite the scorable hoop so it never covers it;
+     re-reads the controlled player's rim, so it flips if sides change */
+  const el=$("practice");if(!el)return;
+  let hoopLeft=true;
+  try{const p=players[G.controlled]||players[0];
+    if(p)hoopLeft=rimPos(p.team).x<0;}catch(_){}
+  el.classList.toggle("dock-left",!hoopLeft);}
 function practiceSetup(kind){
+  syncPracticePanelSide();
   G.mode="practice";document.body.classList.add("practice");
   if(["steal","block","pass","catch"].includes(kind)){
     if(PR.dummy==="off"){PR.dummy="live";$("p-dummy").textContent="DEFENDER: LIVE";}
@@ -16257,7 +16741,7 @@ function practiceSetup(kind){
   const P=players;
   const set=(i,x,z)=>{P[i].pos.set(x,0,z);P[i].vel.set(0,0,0);P[i].y=0;P[i].stun=0;P[i].fall=0;P[i].dive=null;};
   set(0,-5.2,0);set(1,-8.6,-4.4);set(2,-9.4,4.2);set(3,-6.6,.5);set(4,-9,-3.4);set(5,-10,3.2); /* HOME left */
-  G.deadTimer=0;G.state="play";G.clock=24;G.clockFrozen=false;
+  G.deadTimer=0;G.state="play";G.clock=possessionClock();G.clockFrozen=false;G.pendingRebound=null;
   giveBall(P[0]);G.controlled=0;updateControlledLabel();
   const prompts={
    catch:"Catch & Shoot: J pass out, get it back, shoot when the disk under you is green.",
@@ -16282,7 +16766,7 @@ function practiceSetup(kind){
   if(kind==="finish"){set(0,-7.6,0);P[0].vel.set(-4.5,0,0);}
   if(kind==="gb"){G.gbLevel=1;G.gbWindow=30;G.gb=0;}
   if(kind==="catch"){set(0,-6.4,-2.6);}
-  showPrompt(prompts[kind]||"Free practice — no score, no clock. Debug panel top-left.",4.5);
+  showPrompt(prompts[kind]||"Free practice — no score, no clock. Panel docks opposite your hoop; HIDE collapses it.",4.5);
   G.lastAction="scenario: "+kind;
 }
 function exitPractice(){$("practice").hidden=true;PR.slow=1;
@@ -16302,6 +16786,16 @@ function renderPracticePick(){
   const cards=$("pp-cards");cards.innerHTML="";
   const picks=visiblePresetPicks(ppTab);
   cards.classList.toggle("dense",picks.length>12);
+  if(!picks.length){ /* Mine empty state */
+    const empty=document.createElement("div");empty.className="pp-empty";
+    empty.innerHTML="<b>NO BALLER IN MINE YET</b>"+
+      "<span>Mine only holds your own Create-a-Baller. Build one in "+
+      "MY BALLER and LOCK IT IN — he shows up here. Presets like "+
+      "King and Curran live in Current.</span>";
+    const mk=document.createElement("button");
+    mk.textContent="CREATE A BALLER ▸";
+    mk.onclick=()=>{$("practicepick").hidden=true;openCreator();};
+    empty.appendChild(mk);cards.appendChild(empty);}
   picks.forEach(pick=>{
     const info=pickInfo(pick);
     const card=document.createElement("button");
@@ -16312,7 +16806,7 @@ function renderPracticePick(){
       '<div class="body"><b>'+escHtml(info.nick)+'</b></div>';
     card.onclick=()=>{setPracticePlayer(pick);renderPracticePick();};
     cards.appendChild(card);});
-  const info=pickInfo(practicePick);
+  const info=pickInfo(practicePick)||pickInfo({tab:"current",idx:0});
   $("pp-start").textContent="START PRACTICE · "+info.nick+" ▸";}
 function openPracticePick(lesson){
   AudioSys.init();AudioSys.ui();ppLesson=lesson||null;
@@ -16321,9 +16815,14 @@ function openPracticePick(lesson){
   $("practicepick").hidden=false;renderPracticePick();
   try{$("pp-start").focus({preventScroll:true});}catch(_){}}
 function startPractice(){
+  if(practicePick.tab==="mine"&&!savedCustomBaller)
+    practicePick={tab:"current",idx:0};
+  teamPicks[0]=Object.assign({},practicePick);slotPicked[0]=true;
+  materializeSlot(0); /* name/model/stats from the pick, every time */
   G.introMode="none";
   startMatch();G.mode="practice";G.score=[0,0];updateScorebug();
-  $("practice").hidden=false;buildMoveList();syncPracticePlayerUI();practiceSetup("free");
+  $("practice").hidden=false;buildMoveList();syncPracticePlayerUI();
+  syncPracticePanelSide();practiceSetup("free");
   showPrompt(ROSTER[0].name+" #"+ROSTER[0].number+
     " — SWITCH PLAYER: T / D-pad ◀ ▶ / tap PREV-NEXT. Green disk = 90%+ make.",4.2);
   banner("PRACTICE","#22d3ee");
@@ -16404,6 +16903,13 @@ function buildPractice(){
     $("practicepick").hidden=true;startPractice();
     if(ppLesson){practiceSetup(ppLesson);
       showPrompt("LESSON — "+ppLesson.toUpperCase(),5);ppLesson=null;}};
+  $("p-collapse").onclick=e=>{const el=$("practice");
+    const collapsed=el.classList.toggle("collapsed");
+    e.currentTarget.textContent=collapsed?"▸ SHOW":"▾ HIDE";
+    e.currentTarget.setAttribute("aria-expanded",collapsed?"false":"true");
+    e.currentTarget.setAttribute("aria-label",
+      collapsed?"Expand practice panel":"Collapse practice panel");
+    if(!collapsed)syncPracticePanelSide();};
   $("p-prev").onclick=()=>cyclePracticePlayer(-1);
   $("p-next").onclick=()=>cyclePracticePlayer(1);
   $("p-player").onchange=e=>setPracticePlayer(practicePickFromKey(e.target.value));
@@ -16775,6 +17281,7 @@ function startReplay(label,eventT,onDone,opts){
   REPLAY.live={state:G.state,snap:snapState(),deadTimer:G.deadTimer,
     clock:G.clock,possession:G.possession,controlled:G.controlled,defenseContext:G.defenseContext,
     pendingTakeout:G.pendingTakeout,pendingPossession:G.pendingPossession,
+    pendingRebound:G.pendingRebound,clockFrozen:G.clockFrozen,
     ballMode:ball.mode,ballOwner:ball.owner,ballTarget:ball.target,
     ballFrom:ball.from,ballShot:ball.shot,ballDunkBy:ball.dunkBy,
     ballVel:ball.vel.clone(),ballPos:ball.pos.clone(),
@@ -16817,6 +17324,7 @@ function endReplay(){
       Math.min(live.deadTimer,.3):live.deadTimer;
     G.possession=live.possession;G.controlled=live.controlled;G.defenseContext=live.defenseContext;updateTouchLabels();
     G.pendingTakeout=live.pendingTakeout;G.pendingPossession=live.pendingPossession;
+    G.pendingRebound=live.pendingRebound||null;G.clockFrozen=!!live.clockFrozen;
     ball.mode=live.ballMode;ball.owner=live.ballOwner;ball.target=live.ballTarget;
     ball.from=live.ballFrom;ball.shot=live.ballShot;ball.dunkBy=live.ballDunkBy;
     ball.vel.copy(live.ballVel);ball.pos.copy(live.ballPos);
@@ -16940,11 +17448,12 @@ function startMatch(){
   G.lastAnkle=null;
   $("replayui").hidden=true;AudioSys.setReplay(false);
   snapshotMatch();
+  if(teamPicks[0]&&slotPicked[0])materializeSlot(0);
   applyBaller();
   makePlayers();buildPlates();
   G.score=[flowSpot||0,0];G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];
   G.trickCounts={};G.stylePts=0;G.cpuStylePts=0;G.lastStyleName=null;
-  G.clockFrozen=false;G.shotCharge=-1;G.chargeBy=null;G.pendingTakeout=null;
+  G.clockFrozen=false;G.shotCharge=-1;G.chargeBy=null;G.pendingTakeout=null;G.pendingRebound=null;
   G.stats={pts:0,dunks:0,steals:0,blocks:0,tricks:0,bestCombo:0};
   resetTelemetry();G.helpClaim=null;G.helpCd=[0,0];
   $("menu").hidden=true;$("pause").hidden=true;$("win").hidden=true;$("hud").hidden=false;
@@ -16978,7 +17487,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   $("movelist").hidden=true;$("creator").hidden=true;$("courtmenu").hidden=true;$("modemenu").hidden=true;$("teamselect").hidden=true;$("usersetup").hidden=true;$("practicepick").hidden=true;
   creatorOpen=false;PR.slow=1;
   $("hud").hidden=true;$("menu").hidden=false;$("intro").hidden=true;
-  G.score=[0,0];G.clock=24;G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;
+  G.score=[0,0];G.clock=possessionClock();G.pendingRebound=null;G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;
   G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];G.freeze=0;G.shake=0;G.excite=0;G.deadTimer=0;
   G.slowmo=0;G.slowScale=1;G.camPush=0;G.shotCharge=-1;G.chargeBy=null;
   G.pendingTakeout=null;G.pendingPossession=null;G.giveAndGo=null;G.gbActive=0;
@@ -17725,6 +18234,12 @@ function moSelect(p){
   const handMirror=name=>{const c=meta(name);
     if(!c||c.hand==="both")return bs>0;
     return (c.hand==="r")===(bs>0);};
+  /* shooting/finishing hand = the player's shootHand, never whatever
+     side he happened to dribble on before the gather */
+  const domSide=p.shootHand==="L"?-1:1;
+  const domMirror=name=>{const c=meta(name);
+    if(!c||c.hand==="both")return domSide<0;
+    return (c.hand==="r")===(domSide>0);};
   /* directional choice: prefer the native left/right trial whose
      direction AND ball hand both fit; mirror only as the fallback. */
   const dirPick=(list,dir)=>{
@@ -17770,7 +18285,7 @@ function moSelect(p){
     if(p.finish.kind==="layup"||p.finish.kind==="floater"){
       const name=pick(["layup","layup_mar","layup","layup_cos"],p.idx);
       return S(name,{key:"layup-"+name,mode:"scrub",pri:96,phase,weight:.9,
-        yClamp:true,ball:"finish",xz:.1,mirror:handMirror(name)});}
+        yClamp:true,ball:"finish",xz:.1,mirror:domMirror(name)});}
     const standard=arm==="tomahawk"||arm==="twohand"||arm==="statue"||
       arm==="cuff"||arm==="doublepump"||arm==="clutch"||arm==="kiss";
     const seed=p.idx+(p.dunkCount||0)*3;
@@ -17780,7 +18295,9 @@ function moSelect(p){
       mode:"scrub",pri:96,phase,
       yClamp:true,xz:.1,weight:standard?.92:.95,
       mask:standard?"full":"lower",ball:standard?"both":null,
-      mirror:standard?(handMirror(name)!==((p.dunkCount||0)%2===0)):
+      mirror:standard?
+        ((arm==="twohand"||arm==="doublepump"||arm==="kiss")?
+          (domMirror(name)!==((p.dunkCount||0)%2===0)):domMirror(name)):
         ((p.dunkCount||0)%2===0)});}
   if(p.rebGrab>0)return S("rebound_cos",{key:"rebgrab",mode:"scrub",pri:90,
     phase:hang(clamp(1-p.rebGrab/.6,0,1),.46),weight:.94,yClamp:true,xz:.05,
@@ -17805,7 +18322,7 @@ function moSelect(p){
         d>6.4?"shot_three":
         speed>2.4?"jump_shot_mar":
         pick(["shot_mid","jump_shot_mar","shot_three"],p.idx);
-      p._shotClip={name,mirror:handMirror(name)};p._shotPhase=null;}
+      p._shotClip={name,mirror:domMirror(name)};p._shotPhase=null;}
     const name=p._shotClip.name,rel=releaseOf(name);
     let target;
     if(A.shoot>0)target=rel+clamp(1-A.shoot/.95,0,1)*(1-rel)*.55;
@@ -17828,8 +18345,8 @@ function moSelect(p){
       mirror:p._shotClip.mirror});}
   if(A.fake>0){const sel=dirPick(["fake_shot","fake_left"],bs>0?-1:1);
     return S(sel.name,{key:"fake-"+sel.name,mode:"scrub",pri:86,
-      phase:clamp(1-A.fake/.5,0,1)*.72,weight:.92,ball:"both",xz:.12,
-      mirror:sel.mirror});}
+      phase:clamp(1-A.fake/.5,0,1)*.72,weight:.92,ball:null,xz:0,
+      yClamp:true,suppressPitch:true,mirror:sel.mirror});}
   if(A.trick>0&&p.hasBall){const dur=(TRICK_KINDS[p.trickKind]||{}).anim||.5;
     const t=clamp(1-A.trick/dur,0,1),phase=.04+t*.92,k=p.trickKind;
     if(k==="spin"){
@@ -17870,10 +18387,23 @@ function moSelect(p){
       bs>0?1:-1);
     return S(sel.name,{key:"trick-"+k,mode:"scrub",pri:84,phase,
       weight:.95,mask:"lower",mirror:sel.mirror,xz:.15});}
-  if(A.steal>0){const name=pick(["melee_hook","jab","cross_poke","melee_hook"],p.idx);
+  if(A.steal>0){
+    /* steal = windup, then open-hand swipe across the ball
+       (reference: arm pulls back and cocks, wide stance, swipe
+       across, split follow-through with the other arm back).
+       melee_hook and the pickup_table reach alternate; jab/cross
+       punch clips are never used for steals. The scrub lingers
+       on the pull-back and whips through the swipe, and the
+       procedural cocked arm shows during the windup. */
+    if(!p._stealClip)p._stealClip=
+      ((p.idx+(p.stealChain||0))%2===0)?"melee_hook":"pickup_table";
+    const name=p._stealClip;
+    const sw=stealWindupModel(stealAnimProg(p));
     return S(name,{key:"steal-"+name,mode:"scrub",pri:82,
-     phase:clamp(1-A.steal/.62,0,1),
-     mask:"upper",weight:.9,mirror:ballLat>0,xz:.1});}
+     phase:sw.clipPhase,
+     mask:name==="pickup_table"?"full":"upper",weight:sw.mocapWeight,
+     yClamp:true,mirror:ballLat>0,xz:.06});}
+  p._stealClip=null;
   if(A.pass>0){const flashy=ball.flashy||ball.passVia;
     const name=flashy?"pass_behind":
       G.state!=="play"?"pass_inbound":
@@ -18418,7 +18948,7 @@ const MC_CLIP_GROUPS=[
     "layup","layup_mar","layup_cos","dunk1","dunk2","dunk_cos"]],
   ["Pass & pickup",["pass_chest","pass_chest2","pass_behind","pass_inbound",
     "pickup","pickup_table","interact","throw"]],
-  ["Contact & reactions",["melee_hook","jab","cross_poke","hit_chest",
+  ["Contact & reactions",["melee_hook","pickup_table","hit_chest",
     "hit_head","knockback","death","getup","slide_start","slide_loop",
     "slide_exit","roll"]],
   ["Celebrations & idle",["dance","celeb_arms","idle_fold","idle_talk",
@@ -19352,8 +19882,9 @@ syncRotateButton();
 requestAnimationFrame(frame);
 
 /* Balance tests: shot bands (green90+/yellow30-89/red<30),
-   Power through contest, CPU release neutrality, audio mix.
-   Pure-model scenarios — no live players needed. */
+   Power through contest, CPU release neutrality, NBA shot
+   clock, super-open green finish, stagger/recovery windows,
+   audio mix. Pure-model scenarios — no live players needed. */
 function balanceTests(){
   const M=o=>shotProbModel(Object.assign({d:6.5,two:true,shots:88,
     power:75,contest:0,rawContest:0,fade:false,speed:0,setFeet:true,
@@ -19439,6 +19970,114 @@ function balanceTests(){
     checks.push({name:"forced tap layup / hold dunk via selectFinish",
       prob:1,color:"green",ok:layOk&&dunkOk,
       detail:"layOk "+layOk+" dunkOk "+dunkOk+" canDunk "+vertOf(p).canDunk});}
+  /* NBA clock: 24 possession / 14 offensive rebound off rim */
+  const clk=(team,pending,poss,full)=>shotClockRecovery(team,pending,poss,full==null?24:full);
+  checks.push({name:"NBA clock 24 possession, 14 off-reb rim only",
+    prob:1,color:"green",
+    ok:clk(1,null,0)===24&&clk(0,null,0)===null&&
+      clk(0,{team:0,rimHit:true},0)===14&&
+      clk(1,{team:0,rimHit:true},0)===24&&
+      clk(0,{team:0,rimHit:false},0)===null&&
+      clk(1,{team:0,rimHit:false},0)===24&&
+      clk(0,{team:0,rimHit:true},0,14)===14&&
+      clk(1,null,0,14)===14,
+    detail:"flip24 offRim14 defReb24 offNoRimKeep"});
+  /* super-open green dunk/layup, no contact = 100% */
+  const fin=o=>finishProbModel(Object.assign({kind:"layup",baseProb:.88,
+    lookProb:.92,nearestDef:3.1,contest:0,contact:0},o));
+  checks.push({name:"super open green dunk/layup no contact = 100%",
+    prob:fin({}).prob,color:"green",
+    ok:fin({}).prob===1&&fin({kind:"dunk"}).prob===1&&
+      fin({contact:.4}).prob===.88&&fin({nearestDef:2.2}).prob===.88&&
+      fin({lookProb:.89}).prob===.88&&fin({kind:"floater"}).prob===.88&&
+      fin({contest:.2}).prob===.88,
+    detail:"contact/close/yellow/floater/contest keep roll"});
+  /* stagger / defender recovery: longer, not instant */
+  const rSteal=recoveryWindow("steal",{}),
+    rStealChain=recoveryWindow("steal",{chain:2}),
+    rStealLock=recoveryWindow("steal",{lockdown:true}),
+    rStealTrick=recoveryWindow("steal",{intoTrick:true}),
+    rLane=recoveryWindow("lane",{}),
+    rBlock=recoveryWindow("block",{}),
+    rBlockTurbo=recoveryWindow("block",{turbo:true}),
+    rPump=recoveryWindow("block",{pumpFake:true}),
+    rTrick=recoveryWindow("trick",{beaten:true}),
+    rAnkles=recoveryWindow("trick",{ankles:true});
+  checks.push({name:"stagger/recovery longer, rewards offense",
+    prob:rSteal.reach,color:"green",
+    ok:rSteal.reach>=1.45&&rSteal.stun>=.85&&rSteal.open>=1.7&&
+      rStealChain.reach>rSteal.reach&&rStealTrick.open>=2.0&&
+      rStealLock.reach<rSteal.reach&&rStealLock.reach>=1.2&&
+      rLane.reach>=1.3&&rLane.stun>=.75&&
+      rBlock.bitFake>=1.7&&rBlock.landDur>=.72&&rBlock.jumpCd>=2.0&&
+      rBlockTurbo.jumpCd>rBlock.jumpCd&&rPump.bitFake>=2.0&&
+      rTrick.stun>=.8&&rTrick.open>=1.8&&rAnkles.fall>=1.25&&
+      recoveryWindow("poster").stun>=1.1&&
+      recoveryWindow("screen").open>=1.6,
+    detail:"stealReach "+rSteal.reach+" blockBitFake "+rBlock.bitFake+
+      " trickOpen "+rTrick.open});
+  {const w0=stealWindupModel(.14),w1=stealWindupModel(.28),
+     w2=stealWindupModel(.44),w3=stealWindupModel(1);
+   checks.push({name:"steal windup: pull back, swipe across, follow through",
+     prob:w2.swipe,color:"green",
+     ok:w0.phase==="windup"&&w1.reachX>.8&&w1.reachZ>1&&
+       w1.reachElbow<-1.2&&w1.stance>=1&&
+       w2.phase==="swipe"&&Math.abs(w2.reachZ)<.25&&w2.reachX<-1.1&&
+       w3.phase==="follow"&&w3.reachZ<-1.2&&w3.guardX>.9&&
+       w3.stance>w1.stance&&w0.mocapWeight<.6&&w3.mocapWeight>=.9&&
+       w1.clipPhase<.2&&w3.clipPhase===1,
+     detail:"cocked x"+w1.reachX.toFixed(2)+" cross z"+
+       w2.reachZ.toFixed(2)+" follow z"+w3.reachZ.toFixed(2)});}
+  {const cur=visiblePresetPicks("current"),
+     rainPick=cur.find(p=>pickInfo(p)&&pickInfo(p).nick==="RAIN"),
+     kingPick=cur.find(p=>pickInfo(p)&&pickInfo(p).nick==="KING"),
+     mine=visiblePresetPicks("mine");
+   checks.push({name:"Curran always in Current; Mine only saved custom",
+     prob:cur.length/10,color:"green",
+     ok:!!rainPick&&pickInfo(rainPick).number===30&&
+       (!kingPick||pickInfo(kingPick).number===23)&&
+       (savedCustomBaller?
+         mine.length===1&&pickInfo(mine[0]).nick===
+           (savedCustomBaller.nick||savedCustomBaller.name).toUpperCase():
+         mine.length===0&&pickInfo({tab:"mine"})===null),
+     detail:"current "+cur.map(p=>pickInfo(p).nick).join("/")+
+       " mine "+mine.length});}
+  {const fake={team:0,pos:{x:-COURT.rimX+5.4,z:0},shotInit:null};
+   const initIn=lockShotInitiation(fake);
+   fake.pos.x=-COURT.rimX+7.2; /* fade drift past the arc */
+   const driftTwo=shotInitiation(fake).two;
+   fake.shotInit=null;fake.pos.x=-COURT.rimX+7.2;
+   const initOut=lockShotInitiation(fake);
+   fake.pos.x=-COURT.rimX+5.4; /* momentum carries him in */
+   checks.push({name:"shot points lock at initiation, not fade drift",
+     prob:initIn.dist/10,color:"green",
+     ok:initIn.two===false&&driftTwo===false&&
+       initOut.two===true&&shotInitiation(fake).two===true&&
+       shotTwoAtDist(COURT.arc)===false&&
+       shotTwoAtDist(COURT.arc+.01)===true,
+     detail:"initIn "+initIn.dist.toFixed(1)+"m=1 initOut "+
+       initOut.dist.toFixed(1)+"m=2"});}
+  {const byNick={};
+   ROSTER_TABS.forEach(t=>t[2]().forEach(pr=>{
+     byNick[String(pr.nick||"").toUpperCase()]=shootHandForPreset(pr);}));
+   const lefties=Object.keys(byNick).filter(k=>byNick[k]==="L").sort();
+   checks.push({name:"handedness audit: Brunson/Harper left, King right",
+     prob:lefties.length/10,color:"green",
+     ok:byNick.PIVOT==="L"&&byNick.HARBOR==="L"&&byNick.KING==="R"&&
+       byNick.RAIN==="R"&&byNick.SLIM==="R"&&
+       lefties.every(k=>["PIVOT","HARBOR","ADMIRAL","MULLIN","MANU",
+         "BOSH","QUAKE"].includes(k)),
+     detail:"lefties "+lefties.join("/")});}
+  checks.push({name:"court lines NBA ratios at compact scale",
+    prob:COURT_MARKS.paintHalfW*2/(COURT.W*2),color:"green",
+    ok:Math.abs(COURT_MARKS.paintHalfW*2/(COURT.W*2)-16/50)<.005&&
+      Math.abs(COURT_MARKS.paintLen/COURT.L-19/47)<.005&&
+      Math.abs(COURT_MARKS.cornerZ/COURT.arc-22/23.75)<.005&&
+      COURT_MARKS.laneTicks.length===3&&
+      shotTwoAt({x:COURT.rimX-.4,z:COURT_MARKS.cornerZ+.3},1)===true&&
+      shotTwoAt({x:COURT.rimX-5,z:0},1)===false,
+    detail:"paint "+(COURT_MARKS.paintHalfW*2).toFixed(2)+"m cornerZ "+
+      COURT_MARKS.cornerZ.toFixed(2)});
   const lv=AudioSys.levels();
   checks.push({name:"music under SFX",prob:lv.music,color:"yellow",
     ok:lv.music<lv.sfx*.5,detail:JSON.stringify(lv)});
@@ -19462,6 +20101,9 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   openTeamSelect,closeTeamSelect,renderTeamSelect,pickTeamPlayer,ROSTER,openModelCheck,closeModelCheck,MC,
   get mocapClips(){return MOCLIPS;},loadMocapClips,mcApplyAnim,mcAnimTick,moSelect,applyMocap,mocapBall,
   get practicePick(){return practicePick;},setPracticePlayer,cyclePracticePlayer,startPractice,
+  pickInfo,syncPracticePanelSide,lockShotInitiation,shotInitiation,shotTwoAtDist,
+  shootHandForPreset,COURT_MARKS,shotTwoAt,
+  get savedCustomBaller(){return savedCustomBaller;},
   setFront(i){frontIdx=i;renderFrontPlayer();},
   get lastInput(){return lastInput;},get device(){return DEVICE;},detectDeviceLayout,
   get kbFocus(){return kbFocus;},get embedded(){return EMBEDDED;},
@@ -19488,6 +20130,8 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get diskLook(){return G.diskLook||null;},
   clearStaleMotion,contestAt,animatePlayer,updatePlayer,skipReplay,startPresentation,spawnSparks,willWinSim,
   shotProbModel,powerFactor,shotColor,releaseWindow,cpuShootQuality,
+  finishProbModel,shotClockRecovery,possessionClock,offensiveReboundClock,recoveryWindow,
+  stealWindupModel,stealAnimProg,
   getOpenTarget,frontedInfo,frontedResponse,lobRead,claimHelp,balanceTests,alleyBlockProb,
   posterEligible,sanitizeFinishName,finishKindFor,tryShootPress,tryShootRelease,
   telemetry:()=>telemetrySummary(),audioLevels:()=>AudioSys.levels(),
