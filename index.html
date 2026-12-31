@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <!-- Fonts are embedded below: artifact preview blocks Google Fonts. -->
@@ -962,6 +962,26 @@
   .th-score{font-family:Anton,sans-serif;font-size:34px;line-height:1.05;color:#ffd23f;
     text-shadow:2.5px 2.5px 0 #7a2e16,4px 4px 0 rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
   .teamhud.pop{animation:scorepop .55s ease-out}
+  .th-score{position:relative}
+  .th-score>span:first-child{display:inline-block}
+  .th-score>span:first-child.num-pop{animation:numpop .6s ease-out}
+  @keyframes numpop{0%{transform:scale(1.45);color:#fff}
+    55%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .score-plus{position:absolute;top:-4px;margin-left:8px;
+    font-family:Anton,sans-serif;font-size:24px;color:#2ee66b;
+    text-shadow:2px 2px 0 #0a0f1e;opacity:0;pointer-events:none;
+    white-space:nowrap}
+  .teamhud.away .score-plus{margin-left:0;margin-right:8px;
+    right:100%;color:#ff6fae}
+  .score-plus.minus{color:#ff4747}
+  .score-plus.show{animation:pluspop 1.15s ease-out forwards}
+  @keyframes pluspop{0%{opacity:0;transform:translateY(10px) scale(.6)}
+    18%{opacity:1;transform:translateY(0) scale(1.25)}
+    38%{transform:translateY(-3px) scale(1)}
+    75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+  @media(prefers-reduced-motion:reduce){
+    .score-plus.show,.th-score>span:first-child.num-pop{animation:none}
+    .score-plus.show{opacity:1}}
   #topmid{position:absolute;top:calc(6px + var(--safe-top));left:50%;
     transform:translateX(-50%);width:min(430px,calc(42 * var(--vw)));text-align:center;pointer-events:none}
   #feed{position:static;text-align:center}
@@ -1898,14 +1918,14 @@
     <div class="th-name">HOME <span id="gblabel">GB</span></div>
     <div class="th-bar gb"><i id="gbfill"></i></div>
     <div class="th-bar turbo"><i id="turbofill"></i></div>
-    <div class="th-score" id="score-home">0</div>
+    <div class="th-score"><span id="score-home">0</span><span class="score-plus" id="plus-home"></span></div>
   </div>
   <div class="teamhud away" id="cpugbwrap">
     <div class="th-logo" id="logo-away" aria-hidden="true"></div>
     <div class="th-name"><span id="cpugblabel">GB</span> AWAY</div>
     <div class="th-bar gb"><i id="cpugbfill"></i></div>
     <div class="th-bar turbo"><i id="cputurbofill"></i></div>
-    <div class="th-score" id="score-away">0</div>
+    <div class="th-score"><span id="score-away">0</span><span class="score-plus" id="plus-away"></span></div>
   </div>
   <div id="topmid">
     <div id="feed"></div>
@@ -2043,13 +2063,13 @@
         <div class="ctlrow"><b>LEFT STICK</b><span>Move · aim passes, steals and blocks</span></div>
         <div class="ctlrow"><b>SHOOT / BLOCK</b><span>Red, biggest, left of both: shoot on offense (near rim: tap = layup · hold = dunk) · block on defense · dive (red) for a loose ball</span></div>
         <div class="ctlrow"><b>TRICK / STEAL</b><span>Yellow, diagonal right of Shoot: trick on offense · steal on defense · jump/rebound on a loose ball</span></div>
-        <div class="ctlrow"><b>PASS / SWITCH</b><span>Green, smaller, under Trick: pass on offense · switch on defense or a loose ball</span></div>
+        <div class="ctlrow"><b>PASS / SWITCH</b><span>Green, smaller, under Trick: pass on offense · switch on defense or a loose ball · <b>shot-fake pass:</b> hold SHOOT, then slide the same thumb onto PASS (or tap PASS with your other thumb) before the ball leaves your hands</span></div>
         <div class="ctlrow"><b>EMOTE</b><span>Small button: random celebration/taunt — tap it right after a make, move to cancel</span></div>
         <div class="ctlrow"><b>TURBO · PICK/GB</b><span>Tap TURBO to toggle auto-turbo on/off for the rest of the game — on: sprint + turbo tier, meter drains as you move; off: stick pushed far still sprints free, no tier, no drain · small button: PICK on offense (white arrow marks your pick setter) — gold GB only on offense with the ball when ready, never on defense — DIVE on defense, loose ball or shot in the air</span></div>
         <div class="ctlrow"><b>MENUS</b><span>Tap · 🔊 top-right for sound · ⟳ icon top-left for landscape · stick appears wherever your left thumb lands</span></div>
         <h3 class="ctl-device">🎮 CONTROLLER</h3>
         <div class="ctlrow"><b>LEFT STICK / D-PAD</b><span>Move · menu hover</span></div>
-        <div class="ctlrow"><b>BOTTOM (B)</b><span>Pass · Switch · Dive for a loose ball</span></div>
+        <div class="ctlrow"><b>BOTTOM (B)</b><span>Pass · Switch · Dive for a loose ball · hold RIGHT (A) to gather, press BOTTOM (B) = shot-fake pass</span></div>
         <div class="ctlrow"><b>RIGHT (A)</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
         <div class="ctlrow"><b>LEFT (Y)</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>TOP (X)</b><span>Pick · Dive</span></div>
@@ -2060,7 +2080,7 @@
         <div class="ctlrow"><b>MENUS</b><span>RIGHT = yes / accept · BOTTOM or − = back</span></div>
         <h3 class="ctl-device">⌨️ PC</h3>
         <div class="ctlrow"><b>WASD / ARROWS</b><span>Move · aim passes, steals and blocks</span></div>
-        <div class="ctlrow"><b>J</b><span>Pass · Switch · Dive for a loose ball</span></div>
+        <div class="ctlrow"><b>J</b><span>Pass · Switch · Dive for a loose ball · hold K to gather, press J = shot-fake pass</span></div>
         <div class="ctlrow"><b>K</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
         <div class="ctlrow"><b>L</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>SPACE</b><span>Pick · Dive</span></div>
@@ -2219,9 +2239,9 @@
     <div class="box controls" style="margin-top:14px">
       <h2>CONTROLS</h2>
       <div class="ctlrow"><b>MOVE</b><span>Left stick / D-pad / WASD</span></div>
-      <div class="ctlrow"><b>J · BOTTOM (B)</b><span>Pass · Switch · Dive (loose ball close)</span></div>
+      <div class="ctlrow"><b>J · BOTTOM (B)</b><span>Pass · Switch · Dive (loose ball close) · hold Shoot + press Pass = shot-fake pass</span></div>
       <div class="ctlrow"><b>K · RIGHT (A)</b><span>Shoot (near rim: tap = layup · hold = dunk) · <b>Block</b> · Jump/Putback (loose)</span></div>
-      <div class="ctlrow"><b>L · LEFT (Y)</b><span>Trick · <b>Steal</b> · Cut — separate button from Block</span></div>
+      <div class="ctlrow"><b>L · LEFT (Y)</b><span>Trick · <b>Steal</b> — separate button from Block</span></div>
       <div class="ctlrow"><b>SPACE · TOP (X)</b><span>Pick · Dive — never Block, never Steal</span></div>
       <div class="ctlrow"><b>RIGHT STICK FLICK</b><span>Directional pass toward the flick</span></div>
       <div class="ctlrow"><b>SHIFT · ZL+ZR</b><span>Turbo (hold Shift) · controller both turbos + button = specials</span></div>
@@ -4038,8 +4058,10 @@
      Shoot/Block/Dive red (biggest), Trick/Steal/Jump yellow with
      dark text, Pass/Switch green. Only labels change. */
   body.touch #touchbtns .slot-b span{text-shadow:none}
-  body.touch #touchbtns .tbtn[data-label]:active{
-    background:#fff3df;color:#17102b}
+  body.touch #touchbtns .tbtn[data-label]:active,
+  body.touch #touchbtns .tbtn.slide-active{
+    background:#fff3df;color:#17102b;
+    box-shadow:0 0 0 4px rgba(255,210,63,.85),0 6px 18px rgba(0,0,0,.45)}
   /* SPECIAL pill: compact, right above the cluster, never center court */
   body.phone.touch #specialbtn{right:calc(10px + var(--safe-right));
     bottom:calc(148px + var(--touch-bottom));
@@ -4596,8 +4618,8 @@
      takeover. JS mirror: LANE_GEOM / presentationLaneModel,
      checked in balanceTests.
      ================================================================ */
-  body{--lane-gap:14px;
-    --lane-feed-top:calc(108px + var(--safe-top));--lane-feed-h:64px;
+  body{--lane-gap:10px;
+    --lane-feed-top:calc(96px + var(--safe-top));--lane-feed-h:56px;
     --lane-banner-h:72px;--lane-callout-h:46px;
     --lane-feed-bottom:calc(var(--lane-feed-top) + var(--lane-feed-h));
     --lane-callout-top:calc(var(--lane-feed-bottom) + var(--lane-gap));
@@ -4606,8 +4628,8 @@
     --lane-banner-pref:calc(26 * var(--vh));
     --lane-under-banner:calc(max(var(--lane-banner-top),
       var(--lane-banner-pref)) + var(--lane-banner-h) + var(--lane-gap))}
-  body.phone{--lane-feed-top:calc(76px + var(--safe-top));
-    --lane-feed-h:62px;--lane-banner-h:46px;--lane-callout-h:32px}
+  body.phone{--lane-gap:8px;--lane-feed-top:calc(62px + var(--safe-top));
+    --lane-feed-h:46px;--lane-banner-h:46px;--lane-callout-h:30px}
   body.phone.portrait{--lane-banner-pref:calc(34 * var(--vh))}
   body.practice{--lane-feed-top:calc(14px + var(--safe-top))}
   #topmid,body.phone.playing #topmid,body.stage-rotated.playing #topmid,
@@ -4641,8 +4663,8 @@
     transform:translateX(-50%) rotate(-3deg);
     font-size:min(clamp(20px,calc(4.5 * var(--vw)),38px),
       calc(7 * var(--vh)))!important;line-height:1.05;
-    max-width:calc(94 * var(--vw));white-space:normal!important;
-    text-align:center}
+    width:max-content;max-width:calc(97 * var(--vw));
+    white-space:nowrap!important;text-align:center}
   #callout.show{animation:calloutlanepop 1.15s ease-out forwards}
   /* shot callout+% reads through the make + banner payoff */
   #callout.show.shot{animation-duration:2.4s}
@@ -4652,8 +4674,8 @@
     24%{transform:translate(-50%,0) rotate(-3deg) scale(1)}
     78%{opacity:1}100%{opacity:0}}
   body.phone #callout{top:var(--lane-callout-top)!important;
-    font-size:min(clamp(18px,calc(4.5 * var(--vw)),26px),
-      calc(7 * var(--vh)))!important}
+    font-size:min(clamp(15px,calc(3.9 * var(--vw)),24px),
+      calc(6.5 * var(--vh)))!important}
   /* black shot-% box deleted: % lives in the yellow callout */
   #shotprob{display:none!important}
   /* bottom combo lane: total over chain, two marker lines */
@@ -4935,13 +4957,13 @@
   /* sound/pause: smaller, diagonal up-right, hugging the
      right edge under the AWAY card (pause highest/rightmost) */
   body.phone.playing #topbtns{
-    top:calc(58px + var(--safe-top));
+    top:calc(67px + var(--safe-top));
     right:calc(6px + var(--safe-right));gap:0}
   body.phone.playing #topbtns .iconbtn{
     min-width:32px;min-height:32px;width:32px;height:32px;
     padding:2px;font-size:11px}
   body.phone.playing #soundbtn{
-    top:calc(66px + var(--safe-top));
+    top:calc(75px + var(--safe-top));
     right:calc(42px + var(--safe-right));
     width:32px;height:32px;font-size:14px}
   /* small white arrow above the pick setter's head, only
@@ -4955,6 +4977,28 @@
     from{margin-top:0}to{margin-top:4px}}
   @media(prefers-reduced-motion:reduce){
     #pickarrow{animation:none}}
+
+  /* Mobile zoom lockout (ver 1.0.32): rapid TRICK taps + a
+     joystick thumb must never double-tap/pinch/text zoom the
+     page in any browser. Game surface = touch-action:none;
+     menus keep vertical scroll (pan-y) but no pinch/double-tap
+     zoom; no text selection or long-press callout anywhere
+     except real text inputs. */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body,#game,canvas,#hud,#touch,#stick,#stickbase,.tbtn,
+  #topbtns,#topbtns button,#soundbtn,#pausebtn,#rotatebtn,
+  .teamhud,#callout,#banner,#feed,#combotext{
+    touch-action:none!important;
+    -webkit-user-select:none!important;user-select:none!important;
+    -webkit-touch-callout:none!important}
+  body *{-webkit-tap-highlight-color:transparent}
+  .overlay,.overlay *{
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none}
+  .overlay{touch-action:pan-y}
+  .overlay button,.overlay select{touch-action:manipulation}
+  .overlay input[type="text"],.overlay textarea{
+    -webkit-user-select:text;user-select:text}
 </style>
 
 
@@ -7679,8 +7723,10 @@ function containBall(){
    catch, so they survive. */
 function clearShotState(p){
   if(G.chargeBy===p){G.chargeBy=null;G.shotCharge=-1;}
-  p.anim.charge=false;p.cpuShootIn=0;p.fadeDir=null;p.fadeHold=0;
-  p.shotFaceHold=0;p._shotChestYaw=0;p.shotInit=null;}
+  if(G.finishPress&&G.finishPress.p===p)G.finishPress=null;
+  p.anim.charge=false;p.cpuShootIn=0;p.cpuShootTotal=0;
+  p.cpuShotFakePlan=null;p.fadeDir=null;p.fadeHold=0;
+  p.shotDrift=null;p.shotFaceHold=0;p._shotChestYaw=0;p.shotInit=null;}
 function clearStaleMotion(p){
   p.openTimer=0;p.fakeReward=0;p.bitFake=0;clearShotState(p);
   p.stealContact=null;p.blockContact=null;
@@ -9184,13 +9230,14 @@ function renderFrontStage(dt){
    on every loading cover. Bump it on EVERY commit/push so the cover
    always says which build is live. Counting: ver 1.0 baseline, +26
    pushed phases = ver 1.0.26 live; ver 1.0.27 added this stamp.
-   Ver 1.0.30 pushed; this build is the next patch, ver 1.0.31
-   (native mobile landscape placement: touch cluster, prompt
-   and presentation lanes anchored to the real bottom edge).
+   Ver 1.0.31 pushed; this build is the next patch, ver 1.0.32
+   (explicit shot-fake pass cancel + mobile SHOOT->PASS slide,
+   CPU shot-fake reads, and a longer multi-angle game-winner
+   replay before the win screen).
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.31";
+const GAME_VERSION="1.0.32";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -10310,15 +10357,50 @@ const stickVec={x:0,z:0};
   const pressBtn=(b,e)=>{
     AudioSys.init();
     const rec={btn:b,act:b.dataset.act,sx:e.clientX,sy:e.clientY,
-      swiping:b.dataset.swipe==="1"};
+      swiping:b.dataset.swipe==="1",slid:false};
     activePointers.set(e.pointerId,rec);
+    b.classList.add("slide-active");
     /* TURBO is a tap on/off toggle, not a hold */
     if(rec.act==="turbo")toggleAutoTurbo();
     else if(!rec.swiping)press(rec.act);
     return rec;};
+  /* Shot-fake pass, one thumb (ver 1.0.32): hold SHOOT to gather,
+     slide the same thumb onto PASS and the pass fires on entry —
+     the SHOOT release is eaten, so no pump fake / shot follows.
+     Only the offense PASS label qualifies (never SWITCH), the
+     thumb must actually travel and land nearer PASS than SHOOT,
+     so a drifting hold does not cancel by accident. A second
+     thumb tapping PASS while SHOOT is held already worked and
+     still does. */
+  const slideBtn=(e)=>{
+    const rec=activePointers.get(e.pointerId);
+    if(!rec||rec.slid||rec.act!=="shoot")return;
+    if(Math.hypot(e.clientX-rec.sx,e.clientY-rec.sy)<18)return;
+    const passBtn=tbtns.find(b=>b.dataset.act==="pass"&&
+      b.dataset.label==="PASS");
+    if(!passBtn)return;
+    const center=b=>{const r=b.getBoundingClientRect();
+      return{x:r.left+r.width/2,y:r.top+r.height/2,
+        r:Math.max(34,Math.min(r.width,r.height)*.62)};};
+    const pc=center(passBtn),sc=center(rec.btn);
+    const dPass=Math.hypot(e.clientX-pc.x,e.clientY-pc.y);
+    const dShoot=Math.hypot(e.clientX-sc.x,e.clientY-sc.y);
+    if(dPass>pc.r||dPass>=dShoot)return;
+    rec.slid=true;rec.act="pass";
+    rec.btn.classList.remove("slide-active");
+    passBtn.classList.add("slide-active");rec.btn=passBtn;
+    /* eat the shoot press/release entirely: if the gather has not
+       been processed yet this is a plain pass, if it has, the
+       explicit shot-fake cancel in handleUserActions owns it */
+    delete inputBuffer.shoot;delete input.pressed.shoot;
+    if(input.released)delete input.released.shoot;
+    input.held.shoot=false;
+    press("pass");
+    if(navigator.vibrate)navigator.vibrate(14);};
   const releaseBtn=(e,cancelled)=>{
     const rec=activePointers.get(e.pointerId);if(!rec)return;
     activePointers.delete(e.pointerId);
+    if(rec.btn)rec.btn.classList.remove("slide-active");
     if(rec.swiping){
       if(!cancelled){
         const d=logicalDelta(e.clientX-rec.sx,e.clientY-rec.sy);
@@ -10330,6 +10412,7 @@ const stickVec={x:0,z:0};
     b.addEventListener("pointerdown",e=>{e.preventDefault();
       try{b.setPointerCapture(e.pointerId);}catch(_){}
       pressBtn(b,e);});
+    b.addEventListener("pointermove",slideBtn);
     b.addEventListener("pointerup",e=>releaseBtn(e,false));
     b.addEventListener("pointercancel",e=>releaseBtn(e,true));
     b.addEventListener("lostpointercapture",e=>releaseBtn(e,true));
@@ -10350,6 +10433,7 @@ const stickVec={x:0,z:0};
       try{cluster.setPointerCapture(e.pointerId);}catch(_){}
       pressBtn(best,e);}});
   if(cluster){
+    cluster.addEventListener("pointermove",slideBtn);
     cluster.addEventListener("pointerup",e=>releaseBtn(e,false));
     cluster.addEventListener("pointercancel",e=>releaseBtn(e,true));
     cluster.addEventListener("lostpointercapture",e=>releaseBtn(e,true));}
@@ -11038,10 +11122,10 @@ setInterval(()=>{try{renderPadTest();}catch(_){}},200);
    always show on top. */
 const LANE_GAP=14;
 const LANE_GEOM={
-  desktop:{feedTop:108,feedH:64,bannerH:72,calloutH:46,gap:LANE_GAP,pref:.26},
-  phone:{feedTop:76,feedH:62,bannerH:46,calloutH:32,gap:LANE_GAP,pref:.26},
-  portrait:{feedTop:76,feedH:62,bannerH:46,calloutH:32,gap:LANE_GAP,pref:.34},
-  practice:{feedTop:14,feedH:64,bannerH:72,calloutH:46,gap:LANE_GAP,pref:.26}};
+  desktop:{feedTop:96,feedH:56,bannerH:72,calloutH:46,gap:10,pref:.26},
+  phone:{feedTop:62,feedH:46,bannerH:46,calloutH:30,gap:8,pref:.26},
+  portrait:{feedTop:62,feedH:46,bannerH:46,calloutH:30,gap:8,pref:.34},
+  practice:{feedTop:14,feedH:56,bannerH:72,calloutH:46,gap:10,pref:.26}};
 function presentationLaneModel(kind,h,safeTop){
   const g=LANE_GEOM[kind]||LANE_GEOM.desktop;
   const feedTop=g.feedTop+(safeTop||0),feedBottom=feedTop+g.feedH;
@@ -11601,6 +11685,7 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   ball.alleyLegal=alleyLegal&&!!opts.alleyFor;
   ball.passFromInsideArc=insideArc(p.pos,p.team);
   ball.specialPass=opts.special||null;ball.specialStyle=opts.style||0;ball.lobbedCalled=false;
+  ball.shotFakeCrown=!!opts.shotFakeCrown;ball.shotFake=!!opts.shotFake;
   if(opts.fromY)ball.pos.y=Math.max(ball.pos.y,opts.fromY);
   /* else ball.pos already sits in the palm grip: pass from there */
   const d0=dist2d(p.pos,target.pos);
@@ -11694,11 +11779,15 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
     stylePoints(from,ball.specialPass,ball.specialStyle||
       (ball.specialPass==="BACK 2 PAPA!"?STYLE.backboard:
        ball.specialPass==="KICK PASS!"?STYLE.kick:
-       ball.specialPass==="HOOKUP!"?STYLE.midair:STYLE.dish));
+       ball.specialPass==="HOOKUP!"?STYLE.midair:STYLE.dish),
+      {crown:!!ball.shotFakeCrown});
+  if(wasPass&&ball.shotFake&&from&&from.team===p.team)
+    p.openTimer=Math.max(p.openTimer,ball.shotFakeCrown?1.15:.55);
   if(wasPass&&p.team===0&&ball.laneDef&&nearestOpp(p).d<.85){
     p.plant=Math.max(p.plant,.34);
     if(p===me())showPrompt("Caught it sealed — defender on your back!",1.2);}
   ball.flashy=false;ball.giveAndGo=null;ball.specialPass=null;ball.laneDef=null;
+  ball.shotFake=false;ball.shotFakeCrown=false;
 }
 /* Contest detail: the same contest math, plus WHY — whether a
    defender's hand is actually up in the shot line (handInLine),
@@ -11912,7 +12001,7 @@ function shotLikelihood(p,opts){
     gbLevel,speed,setFeet,wideOpen,ceiling,closeout,closeoutSpeed,
     closeoutDist,handInLine:cDetail.handInLine,
     handContest:cDetail.handContest,contestDetail:cDetail,
-    label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
+    label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED · TOUGH ONE"};
 }
 /* Top shot callout is context-accurate, never a random line:
    the label must describe THIS shot. Fade = his signature fade
@@ -11964,16 +12053,16 @@ function shotLabelModel(o,rot){
   if(o.d>=7.5&&o.two){
     if(o.color==="red"&&(o.prob||0)<=.15)return "PRAYER";
     return o.wideOpen||o.nearestDef>=2.6?
-      "DEEP — WIDE OPEN":"DEEP LOOK";}
+      "DEEP · WIDE OPEN":"DEEP LOOK";}
   if(o.wideOpen||o.nearestDef>=2.6)
-    return o.setFeet?"WIDE OPEN — FEET SET":"WIDE OPEN — LET IT FLY";
+    return o.setFeet?"WIDE OPEN · FEET SET":"WIDE OPEN · LET IT FLY";
   if(o.setFeet)return "FEET SET";
   if(o.speed>2.4)return "ON THE MOVE";
   if(o.color==="yellow")return pickRot(YELLOW_LINES,r.yellow);
   const pool=[];
   if(o.d>=7.5||(o.prob!=null&&o.prob<=.15))pool.push("PRAYER");
   if(o.heatCheck)pool.push("HEAT CHECK");
-  return pool.length?pickRot(pool,r.red):"RED — TOUGH ONE";}
+  return pool.length?pickRot(pool,r.red):"RED · TOUGH ONE";}
 function shotCommentary(look,sigFade){
   const label=shotLabelModel(Object.assign({},look,{sigFade}),_lineIdx);
   if(GREEN_LINES.includes(label)||label==="AUTOMATIC")_lineIdx.green++;
@@ -12440,6 +12529,165 @@ function captureShotDrift(p){
   }else p.shotDrift=null;
   return p.shotDrift;
 }
+/* Shot-fake pass (ver 1.0.32): explicit cancel out of a live
+   gather while the ball is still in his hands — jumper charge,
+   finish-range tap/hold read, or a CPU gather. This replaces the
+   old accidental behavior (any pass press silently cleared the
+   charge) with a named, balanced move:
+   - early (before the pump-fake threshold): just a pass out of
+     the gather, slightly worse lane, no style, nobody bites.
+   - sweet (convincing gather, charge .32-.98): the fake is
+     real — a close CPU defender can bite and leave his feet,
+     the lane opens, style pays on the catch (crown + fakeout
+     bonus only if he actually bit / was already airborne).
+   - late (past .98, ball still in hand): still legal until
+     release, but the lane is riskier and the plant is longer —
+     bailing at the last instant costs you.
+   Balance: one combo link paid on the catch (intercepted =
+   nothing), repeat halving applies, 1.15s fake cooldown, and
+   the receiver's open window is earned by the bite, not free.
+   The user defender is never forced to jump at a CPU fake. */
+function shotFakePassModel(o){
+  o=o||{};
+  const charge=o.charge==null?0:o.charge,held=o.held==null?0:o.held;
+  const finish=!!o.finish;
+  const phase=finish?(held<.10?"early":held<=.24?"sweet":"late"):
+    (charge<.32||held<.24)?"early":charge<=.98?"sweet":"late";
+  const convincing=phase==="sweet";
+  const defDist=o.defDist==null?9:o.defDist;
+  const airborne=!!o.defAirborne;
+  const fakeBite=o.fakeBite==null?.3:o.fakeBite;
+  const biteProb=convincing&&defDist<3.1&&!airborne?
+    clamp((.22+fakeBite*.75)*clamp(1.2-defDist*.18,.45,1.05),0,.72):0;
+  let riskMul=phase==="early"?1.12:phase==="late"?1.32:
+    airborne?.72:defDist<2.2?.92:1;
+  if(o.laneSealed)riskMul*=1.08;
+  /* CPU read: tier sets the base appetite, the situation scales
+     it — pass up a clean look rarely, bail out of a smothered
+     gather to an open man often, almost never on a dying clock
+     or into a sealed lane. Elite shooters keep their shot. */
+  const tier=clamp(o.tier==null?1:o.tier,0,3);
+  let cpuProb=[.035,.09,.16,.24][tier];
+  const contest=o.contest==null?.3:o.contest;
+  const openSep=o.openSep==null?1.8:o.openSep;
+  const laneRisk=o.laneRisk==null?.3:o.laneRisk;
+  const clock=o.clock==null?24:o.clock;
+  if(contest<.18)cpuProb*=.45;else if(contest>.5)cpuProb*=1.35;
+  if(openSep>2.4)cpuProb*=1.3;else if(openSep<1.4)cpuProb*=.35;
+  if(laneRisk>.55)cpuProb*=.3;else if(laneRisk<.22)cpuProb*=1.15;
+  if(clock<2.5)cpuProb*=.25;else if(clock<5)cpuProb*=.65;
+  cpuProb*=.55+(o.passIQ==null?.55:o.passIQ)*.7;
+  cpuProb*=.7+(o.tendPass==null?1:o.tendPass)*.3;
+  if((o.shots||0)>=90&&contest<.35)cpuProb*=.6;
+  cpuProb=clamp(cpuProb,0,.42);
+  return {phase,convincing,eligible:o.ballHeld!==false&&
+      (finish||charge>0||!!o.cpuGather),
+    biteProb:+biteProb.toFixed(3),riskMul:+riskMul.toFixed(3),
+    style:phase==="sweet"?500:phase==="late"?250:0,
+    crown:convincing&&airborne,
+    plant:phase==="early"?.22:phase==="late"?.42:.30,
+    cooldown:1.15,receiverOpen:airborne?.95:convincing?.55:.3,
+    cpuProb:+cpuProb.toFixed(3)};}
+function shotGatherState(p){
+  if(!p||!p.hasBall)return null;
+  if(G.chargeBy===p&&G.shotCharge>=0)
+    return {kind:"jumper",charge:G.shotCharge,
+      held:G.time-(G.chargeAt||G.time)};
+  if(G.finishPress&&G.finishPress.p===p)
+    return {kind:"finish",finish:true,charge:.55,
+      held:G.time-G.finishPress.at};
+  if(p.cpuShootIn>0){
+    const total=p.cpuShootTotal||.4;
+    return {kind:"cpu",cpuGather:true,
+      charge:clamp(.15+.8*(1-p.cpuShootIn/total),0,1),
+      held:Math.max(0,total-p.cpuShootIn)};}
+  return null;}
+function tryShotFakePass(p,dirX,dirZ,opts){
+  opts=opts||{};
+  const gather=shotGatherState(p);
+  if(!gather)return false;
+  if(p.cool.pass>0)return false;
+  const target=opts.target||choosePassTarget(p,dirX,dirZ,opts.mag);
+  if(!target)return false; /* no receiver: shot stays alive */
+  const near=nearestOpp(p);
+  const airborne=!!(near.who&&(near.who.y>.18||near.who.bitFake>0||
+    near.who.blockAir));
+  const model=shotFakePassModel(Object.assign({},gather,{
+    defDist:near.d,defAirborne:airborne,
+    fakeBite:near.who&&near.who.diff?near.who.diff.fakeBite:.3}));
+  /* defender bite: CPU defenders only — the user's man jumps
+     only when the user presses Block, never by script */
+  let bit=false;
+  if(model.biteProb>0&&near.who&&near.who!==me()&&
+     near.who.y<=.05&&near.who.jumpCd<=0&&near.who.fall<=0&&
+     Math.random()<model.biteProb){
+    bit=true;const q=near.who;
+    q.vy=4.7*vertOf(q).jumpMul;q.y=Math.max(q.y,.01);
+    q.jumpCd=Math.max(q.jumpCd,2.0);q.landDur=.85;
+    q.blockAir=true;q.pendingBlock=null;q.bitFake=2.0;
+    q.anim.block=Math.max(q.anim.block||0,.6);
+    applyDefenseMomentum(q,defenseAim(q,p.pos),0,0,2.6,.95);
+    recordDefense("block",q,{result:"miss",
+      reason:"shot-fake-pass",prob:0});}
+  const crown=model.crown||bit;
+  const info=Object.assign({},passLaneInfo(p,target,
+    !!(opts.flashy||bit||airborne)));
+  info.risk=clamp(info.risk*model.riskMul*(bit?.78:1),.02,.95);
+  /* ball leaves from the gather grip, not the dribble spot:
+     refresh the pose, then read both palms like launchShot */
+  if(p.mesh&&typeof animatePlayer==="function")animatePlayer(p,1/60);
+  try{
+    const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
+    if(fl&&fr)ball.pos.copy(bothGripCenter(fl,fr));
+  }catch(_){}
+  const faceTarget=Math.atan2(target.pos.x-p.pos.x,
+    target.pos.z-p.pos.z);
+  const ok=startPass(p,dirX,dirZ,!!(opts.flashy||bit||airborne),
+    opts.mag==null?1:opts.mag,!!opts.giveAndGo,
+    {target,info,shotFake:true,shotFakeCrown:crown,
+     special:model.style>0?"SHOT-FAKE PASS!":null,
+     style:model.style});
+  if(!ok)return false;
+  /* animation blend: shot clip crossfades into the pass clip
+     (mocap pri 88 -> 80, .07s fade), chest turns to the
+     receiver instead of staying squared to the rim, feet plant */
+  p.anim.pass=Math.max(p.anim.pass,.38);
+  p.plant=Math.max(p.plant,model.plant);
+  p.passFace=faceTarget;p.passFaceUntil=G.time+.45;
+  p.shotFakeCd=model.cooldown;p.lastShotFakeAt=G.time;
+  p.vel.x*=.38;p.vel.z*=.38;p.speedNow*=.38;
+  p.openTimer=0;p.fakeReward=0;
+  if(bit)feed("SHOT FAKE — HE BIT!","AIRBORNE — "+target.def.name+" IS OPEN");
+  else if(model.convincing)feed("SHOT-FAKE PASS",p.def.name+" → "+target.def.name);
+  if(p===me())showPrompt(bit?"He bit on the shot fake — feed is away!":
+    model.phase==="late"?"Late bail-out — risky lane!":
+    model.convincing?"Shot-fake pass!":"Pass out of the gather",1.3);
+  G.lastAction="shot-fake pass ("+p.def.name+" -> "+target.def.name+
+    ", "+model.phase+(bit?", bit":crown?", crown":"")+")";
+  return true;}
+/* CPU gather: one planned read per shot, decided as the gather
+   starts (not a per-tick reroll). The cancel fires mid-gather
+   only if the receiver is still open and the lane still sane;
+   otherwise he takes the shot he started. */
+function beginCpuShot(p,dur){
+  p.cpuShootIn=dur;p.cpuShootTotal=dur;p.anim.charge=true;
+  p.cpuShotFakePlan=null;
+  if((p.shotFakeCd||0)>0)return;
+  const mates=teammates(p).map(m=>{
+    const info=passLaneInfo(p,m,false);
+    return {m,open:nearestOpp(m).d,risk:info.risk,
+      sealed:info.sealed,
+      score:nearestOpp(m).d*1.2-info.risk*2.4-(info.sealed?1.2:0)};})
+    .sort((a,b)=>b.score-a.score)[0];
+  if(!mates)return;
+  const d=aiDiff(p);
+  const model=shotFakePassModel({cpuGather:true,charge:.55,held:.25,
+    tier:aiTier(p),contest:contestAt(p),openSep:mates.open,
+    laneRisk:mates.risk,clock:G.clock,passIQ:d.passIQ,
+    tendPass:archOf(p).tend.pass,shots:p.def.r.shots});
+  if(Math.random()<model.cpuProb)
+    p.cpuShotFakePlan={target:mates.m,
+      at:dur*rand(.38,.62),prob:model.cpuProb};}
 function tryShootPress(p,dirX,dirZ){
   if(ball.mode==="dunk"&&ball.dunkBy===p){alterDunkToLayup(p);return;}
   if(!p.hasBall){ /* call for the ball */
@@ -14233,7 +14481,8 @@ function stepIntro(dt){
 $("intro").addEventListener("pointerdown",e=>{e.preventDefault();
   if(!introJumpPress())skipIntro();});
 function callout(text){
-  const c=$("callout");if(!c)return;c.textContent=text;
+  const c=$("callout");if(!c)return;
+  c.textContent=String(text).replace(/\s*—\s*/g," · ");
   laneReset(c);c.dataset.lane="callout";
   c.classList.remove("show","shot");void c.offsetWidth;
   c.classList.add("show");
@@ -14253,7 +14502,8 @@ function showShotProb(prob,label){
   const pct=shotProbText(prob);
   G.lastShotProb={prob:clamp(prob,0,1),label:label||"",text:pct,at:G.time};
   const c=$("callout");if(!c)return;
-  c.textContent=(label?label+" \u00b7 ":"")+pct;
+  c.textContent=(label?String(label).replace(/\s*—\s*/g," · ")+
+    " \u00b7 ":"")+pct;
   laneReset(c);c.dataset.lane="callout";
   c.classList.remove("show","shot");void c.offsetWidth;
   c.classList.add("show","shot");
@@ -14301,6 +14551,7 @@ function takeOutAfterScore(scoringTeam){
 }
 /* ---------------- scoring / possession flow ---------------- */
 function onScore(team,pts,shot){
+  const oldScore=G.score.slice();
   G.reboundLive=false;G.gbActive=0;G.pendingRebound=null;
   let swing="";
   const rules=modeRules();
@@ -14356,6 +14607,13 @@ function onScore(team,pts,shot){
     willWinSim(team,0,0);
   const presTier=winner?(shot&&shot.gbLevel?3:2):(shot&&shot.gbLevel||0);
   G.lastWinTier=winner?presTier:0;
+  if(winner)G.lastWinShot={team,kind:shot&&shot.kind?shot.kind:
+      shot&&shot.dunk?"dunk":"shot",
+    dunk:!!(shot&&shot.dunk&&shot.kind==="dunk"),
+    alley:!!(shot&&shot.alley),gbLevel:shot&&shot.gbLevel||0,
+    two:!!(shot&&shot.two),dist:shot&&shot.dist||0,
+    label:shot&&shot.label||"GAME WINNER",
+    shooter:shot&&shot.shooter?shot.shooter.idx:null};
   const rimS=rimPos(team);
   if(winner){
     spawnSparks(rimS.x,rimS.y,rimS.z,presTier===3?230:150,SPARK_GOLD,3.8,3.4);
@@ -14373,8 +14631,8 @@ function onScore(team,pts,shot){
     spawnSparks(rimS.x,rimS.y,rimS.z,shot.gbLevel===2?95:42,SPARK_GOLD,3.0,2.8);
     if(G.pres)G.pres.dur=Math.max(G.pres.dur,G.pres.t+1.1);
     AudioSys.cheer(shot.gbLevel===2?1.8:1.3);
-    banner((team===0?"HOME +":"AWAY +")+pts+swing,team===0?"#2ee66b":"#ff6fae");
-  }else banner((team===0?"HOME +":"AWAY +")+pts+swing,team===0?"#2ee66b":"#ff6fae");
+  } /* no big center HOME/AWAY +points: the scorecard number
+       pops +1/+2 and lands on the new score instead */
   /* soundboard by outcome */
   const bankShot=!!(shot&&shot.boardHit); /* real glass contact only */
   if(shot&&shot.gbLevel)AudioSys.gbMake();
@@ -14384,7 +14642,8 @@ function onScore(team,pts,shot){
   else if(shot&&shot.look==="green")AudioSys.swish(); /* pure */
   else{AudioSys.rim();AudioSys.swish();} /* rim-in */
   if(!winner&&!(shot&&shot.gbLevel))AudioSys.cheer(1);
-  updateScorebug(team);
+  updateScorebug(team,pts,
+    Math.max(0,oldScore[1-team]-G.score[1-team]),oldScore);
   if(shot&&shot.gbLevel){clearTimeout(gbSwingTimer);
     gbSwingTimer=setTimeout(()=>{const w=$("gbswing");if(w)w.classList.remove("show");},650);}
   /* No duplicate #swing line: the banner already reads
@@ -14426,9 +14685,14 @@ function endMatch(winner){
       G.state="over";REPLAY.offer=null;
       if(startReplay(G.lastWinTier===3?"GB GAME WINNER — LET'S GOOOOO":"GAME WINNER",
         G.time,()=>showWin(winner),{auto:true,tier:G.lastWinTier||2,
+          winner:true,winnerShot:G.lastWinShot||null,team:winner,
           shooter:G.lastScorerPlayer?G.lastScorerPlayer.idx:null}))return;}
     else if(SET.replay==="manual"){
-      REPLAY.offer={label:"GAME WINNER",eventT:G.time,kind:"score",clipStart:null,until:G.time+30};
+      REPLAY.offer={label:G.lastWinTier===3?"GB GAME WINNER":"GAME WINNER",
+        eventT:G.time,kind:"score",clipStart:null,until:G.time+30,
+        tier:G.lastWinTier||2,winner:true,
+        winnerShot:G.lastWinShot||null,team:winner,
+        shooter:G.lastScorerPlayer?G.lastScorerPlayer.idx:null};
       REPLAY.last=REPLAY.offer;}}
   showWin(winner);
   syncReplayOffer();
@@ -14441,7 +14705,7 @@ function showWin(winner){
   if(currentMode==="tour"&&winner===0){
     tourStop=Math.min(tourStop+1,TOUR.length);
     feed("LEGEND TOUR",tourStop>=TOUR.length?"TOUR CHAMPION!":"ADVANCE — STOP "+(tourStop+1)+" NEXT");}
-  $("winTitle").textContent=winner===0?"HOME WINS!":"AWAY WINS";
+  $("winTitle").textContent=winner===0?"YOU WON!":"AWAY WINS";
   $("winTitle").style.color=winner===0?"#2ee66b":"#ff6fae";
   $("winSub").textContent="Home "+G.score[0]+" — "+G.score[1]+" Away. "+
     (winner===0?"You ran the court.":"They ran it back on you. Rematch?");
@@ -14453,12 +14717,44 @@ function showWin(winner){
   $("win").hidden=false;$("hud").hidden=true;document.body.classList.remove("playing");
   const rb=$("rematchbtn");if(rb)setTimeout(()=>rb.focus({preventScroll:true}),60);
 }
-function updateScorebug(popTeam){
-  $("score-home").textContent=G.score[0];$("score-away").textContent=G.score[1];
-  if(popTeam!=null){const el=$(popTeam===0?"gbwrap":"cpugbwrap");
-    el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}
-  /* no rules text in the HUD — the player knows */
-}
+function scorePopModel(oldScore,team,pts,minus){
+  const from=(oldScore||[0,0]).slice();
+  const to=from.slice();to[team]+=pts||0;
+  if(minus)to[1-team]=Math.max(0,to[1-team]-minus);
+  return {from,to,plus:"+"+(pts||0),
+    minusText:minus?"\u2212"+minus:null,holdMs:620};}
+let scorePopTimer=null;
+function updateScorebug(popTeam,pts,minus,oldScore){
+  const home=$("score-home"),away=$("score-away");
+  if(!home||!away)return;
+  clearTimeout(scorePopTimer);
+  if(popTeam==null||!pts||G.reducedMotion){
+    home.textContent=G.score[0];away.textContent=G.score[1];
+    if(popTeam!=null&&pts)showScorePlus(popTeam,pts,minus);
+    return;}
+  const model=scorePopModel(oldScore||G.score,popTeam,pts,minus);
+  home.textContent=model.from[0];away.textContent=model.from[1];
+  showScorePlus(popTeam,pts,minus);
+  const final=G.score.slice();
+  scorePopTimer=setTimeout(()=>{
+    home.textContent=final[0];away.textContent=final[1];
+    [home,away].forEach((el,i)=>{
+      if(model.from[i]!==final[i]){
+        el.classList.remove("num-pop");void el.offsetWidth;
+        el.classList.add("num-pop");}});
+  },model.holdMs);}
+function showScorePlus(team,pts,minus){
+  const badge=$(team===0?"plus-home":"plus-away");
+  if(badge){badge.textContent="+"+pts;
+    badge.classList.remove("show","minus");void badge.offsetWidth;
+    badge.classList.add("show");}
+  if(minus){const other=$(team===0?"plus-away":"plus-home");
+    if(other){other.textContent="\u2212"+minus;
+      other.classList.remove("show");void other.offsetWidth;
+      other.classList.add("show","minus");}}
+  const el=$(team===0?"gbwrap":"cpugbwrap");
+  if(el){el.classList.remove("pop");void el.offsetWidth;
+    el.classList.add("pop");}}
 
 /* ---------------- AI ---------------- */
 /* Off-ball spacing roles, by stats — nobody is a headless chicken:
@@ -14889,8 +15185,22 @@ function aiThink(p,dt){
       if(G.giveAndGo.t<1.5&&nearestOpp(G.giveAndGo.passer).d>1.6)
         startPass(p,G.giveAndGo.passer.pos.x-p.pos.x,G.giveAndGo.passer.pos.z-p.pos.z,false,1,false);
       return;}
-    if(p.cpuShootIn>0){p.cpuShootIn-=dt;p.aiTarget.copy(p.pos);
-      if(p.cpuShootIn<=0&&p.hasBall){p.anim.charge=false;releaseShot(p,cpuShootQuality(p),0);}
+    if(p.cpuShootIn>0){p.aiTarget.copy(p.pos);
+      /* planned shot-fake read: fire mid-gather only if the
+         receiver/lane/clock still say yes, else take the shot */
+      const plan=p.cpuShotFakePlan;
+      if(plan&&p.cpuShootIn<=plan.at){
+        p.cpuShotFakePlan=null;
+        const t=plan.target;
+        if(t&&t.team===p.team&&G.clock>1.2&&
+           nearestOpp(t).d>1.25){
+          const info=passLaneInfo(p,t,false);
+          if(!info.sealed&&info.risk<.62&&
+             tryShotFakePass(p,t.pos.x-p.pos.x,t.pos.z-p.pos.z,
+               {target:t,cpu:true}))return;}}
+      p.cpuShootIn-=dt;
+      if(p.cpuShootIn<=0&&p.hasBall){p.anim.charge=false;
+        p.cpuShotFakePlan=null;releaseShot(p,cpuShootQuality(p),0);}
       return;}
     const distRim=dist2d(p.pos,rim),contest=contestAt(p);
     if(p.team===1&&G.cpuGbLevel>0&&distRim<7&&Math.random()<.5){activateGamebreaker(p);return;}
@@ -14961,8 +15271,8 @@ function aiThink(p,dt){
            shotLikelihood(p).prob>=.40){
           TELEMETRY.variety.catchShoot++;
           lockShotInitiation(p);
-          p.cpuShootIn=rand(.26,.4)/releaseSpeed(p);
-          p.anim.charge=true;captureShotDrift(p);return;}
+          beginCpuShot(p,rand(.26,.4)/releaseSpeed(p));
+          captureShotDrift(p);return;}
         p.catchCd=1.2;}}
     /* pass ahead: clear lane runner ahead beats the pull-up,
        even when the handler himself is open in transition */
@@ -14979,7 +15289,7 @@ function aiThink(p,dt){
         startPass(p,ahead.m.pos.x-p.pos.x,ahead.m.pos.z-p.pos.z,false);
         return;}}
     if(G.clock<4.5){ if(distRim<3.2)startDunk(p,false,0);
-      else{lockShotInitiation(p);p.cpuShootIn=.3/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);} return;}
+      else{lockShotInitiation(p);beginCpuShot(p,.3/releaseSpeed(p));captureShotDrift(p);} return;}
     const screener=teammates(p).find(m=>m.screenPhase==="go");
     if(screener){
       /* feed the coverage answer: a ball-watch/miscommunication
@@ -15042,7 +15352,7 @@ function aiThink(p,dt){
        Math.random()<d.shotIQ*(.5+shotProfile(p).fadeBias*.45+
        shotProfile(p).stepbackBias*.4)*archOf(p).tend.shoot){ /* CPU fade/stepback */
       const away=p.pos.clone().sub(nearestOpp(p).who.pos);away.y=0;away.normalize();
-      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);p.cpuShootIn=rand(.32,.48)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
+      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);beginCpuShot(p,rand(.32,.48)/releaseSpeed(p));captureShotDrift(p);return;}
     /* shot selection: Rookie chucks contested/deep, Legend only
        takes the clean one or moves it on. Lane commit suppresses
        the pull-up outright; inside finish range there is no
@@ -15062,7 +15372,7 @@ function aiThink(p,dt){
         /* on the green90/yellow30 scale; corner/line shooters
            need less, bigs need more from long range */
         if(look.prob>=need||Math.random()<d.mistake*.5){
-          lockShotInitiation(p);p.cpuShootIn=rand(.3,.5)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
+          lockShotInitiation(p);beginCpuShot(p,rand(.3,.5)/releaseSpeed(p));captureShotDrift(p);return;}
         p.pullupCd=1.4; /* read failed: drive/pass, don't reroll */
       }else p.pullupCd=.9;}
     if(contest>.45&&Math.random()<d.trick*archOf(p).tend.trick){
@@ -15297,6 +15607,7 @@ function updatePlayer(p,dt){
   p.fakeReward=Math.max(0,(p.fakeReward||0)-dt);
   p.bitFake=Math.max(0,(p.bitFake||0)-dt);
   p.lobWindow=Math.max(0,(p.lobWindow||0)-dt);
+  p.shotFakeCd=Math.max(0,(p.shotFakeCd||0)-dt);
   p.trickWindow=Math.max(0,(p.trickWindow||0)-dt);
   p.stealRecover=Math.max(0,(p.stealRecover||0)-dt);
   p.reachRecover=Math.max(0,(p.reachRecover||0)-dt);
@@ -15543,6 +15854,8 @@ function updatePlayer(p,dt){
     const handler=ball.owner;
     const shotLock=shotFacingActive(p);
     if(shotLock){faceRimNow(p);want=p.face;}
+    else if(p.anim.pass>0&&p.passFace!=null&&G.time<(p.passFaceUntil||0))
+      want=p.passFace; /* shot-fake pass: chest turns to receiver */
     else if(creatorOpen&&p.idx===0)want=p.face;
     else if(typeof UNI!=="undefined"&&UNI.open)want=p.face;
     else if(pivoting&&p===me()&&Math.hypot(input.x,input.z)>.3)
@@ -17820,7 +18133,10 @@ function handleUserActions(){
   const mag=Math.hypot(input.rawX,input.rawZ);
   const dx=mag>.05?input.rawX:0,dz=mag>.05?input.rawZ:0;
   if(buffered("flickpass")){consume("flickpass");
-    if(p.hasBall)startPass(p,input.flickX,input.flickZ,input.tier>0,1,true);}
+    if(p.hasBall&&shotGatherState(p))
+      tryShotFakePass(p,input.flickX,input.flickZ,
+        {flashy:input.tier>0,mag:1,giveAndGo:true});
+    else if(p.hasBall)startPass(p,input.flickX,input.flickZ,input.tier>0,1,true);}
   if(buffered("pickclick")){consume("pickclick");
     /* R3: click = call pick · double-click = double pick (second
        teammate screens too). Works handler or give-and-go locked. */
@@ -17860,6 +18176,10 @@ function handleUserActions(){
         p.vy=3.1*vertOf(p).jumpMul;p.y=Math.max(p.y,.02);p.landDur=.5;}
       startPass(p,mate.pos.x-p.pos.x,mate.pos.z-p.pos.z,true,1,false,
         {target:mate,fromY:1.35+p.y});}
+    else if(p.hasBall&&shotGatherState(p)){
+      /* explicit shot-fake cancel: Pass while SHOOT is held
+         (keyboard J+K, pad B+A, mobile slide/second thumb) */
+      tryShotFakePass(p,dx,dz,{flashy:input.tier>0,mag});}
     else if(p.hasBall&&input.tier>=3){
       const ctx=specialContext(p);
       if(ctx&&["heezay","back2papa","kick"].includes(ctx.id))doSpecial(p,ctx);
@@ -17959,8 +18279,9 @@ const MOVES=[
  ["Bot transition lane commit","Automatic — CPU + teammate handlers","On a fastbreak the handler reads the lane: no defender between him and the rim plus speed toward it means he commits to the drive — ordinary pull-up jumpers are suppressed, he sprints straight at the rim, and the finish read starts at the same 3.4m finish range you get (dunk/layup/finger roll, floater only if a defender protects the rim). A clear lane runner ahead gets the pass-ahead instead of the handler's midrange pull-up. A failed pull-up read cools down instead of rerolling every AI tick, so higher tiers make better reads rather than rolling more often. Exceptions: elite shooter wide open past the arc, the lane closes, or the shot clock runs low","LIVE"],
  ["Bot shot variety by role","Automatic — CPU + teammate handlers","Dunkers force the dunk in the open (lane commit, low contest, big/slasher role) instead of defaulting to layups, with the dunk pool widening by Dunks rating. Line shooters catch-and-shoot open corner/wing/top long balls instead of driving a good look into traffic; point guards take the open long one sometimes, slashers less, bigs almost never chuck it. Kick-outs find the open corner/wing shooter (Shots 80+, separation 2.2m+) before a contested drive. Difficulty still sets read speed and shot quality — variety comes from role and openness, not from lower tiers rolling more often","LIVE"],
  ["Pick coverage + screener reads","Automatic — every screen, both teams","When a screen sets, the two defenders call over, under, switch, hedge or drop (weighted by their tier, handler shooting and screener pop/roll threat; they never switch you off your man for you). The screener then answers the coverage instead of a pre-locked plan: roll/lob vs over, pop/re-screen vs under, slip/seal vs switch, slip/short-roll vs hedge, pop/short-roll vs drop, baseline to the empty corner. Lower difficulties ball-watch (screener's man drifts slow, watching the ball) or miscommunicate (both chase the handler) much more often, and CPU handlers feed the gift by pass IQ","LIVE"],
- ["Instant replay speed","Automatic — after big makes","Replays are not exact-speed: regular clips play at 0.9x live speed, Gamebreaker Lv1 slower, game-winner and GB-winner clips deepest slow-mo. The bottom-right label shows the speed; any button skips","LIVE"],
- ["Score presentation lanes","Automatic — top + bottom","Top stack, separate lanes: move name + style points under the scorecards, one yellow Permanent Marker callout carrying the make % itself (CONTESTED LOOK · 76% MAKE — no black box, no duplicate label), then the HOME +1 / AWAY +2 banner underneath, never on top of either however short the screen. Bottom lane is the combo: COMBO total over the chain (CROSSOVER → EURO STEP) at +0.8s after a banked make. Gamebreaker +/− boxes lane under the banner; the banner itself carries the swing text, so there is no duplicate swing line","LIVE"],
+ ["Shot-fake pass","Hold Shoot to gather, then Pass before the ball leaves your hands — PC hold K + J · pad hold RIGHT (A) + BOTTOM (B) · phone slide SHOOT→PASS with one thumb (or second-thumb PASS) · right-stick flick works too","Explicit cancel out of the gather (jumper or layup/dunk read). Cancel too early and it is just a pass — nobody bites, no style. Cancel in the convincing window and a close defender can bite and leave his feet: lane opens, receiver is open, style pays on the catch with a crown if he bit. Bail at the last instant and the lane is riskier with a longer plant. CPU shooters read it too — higher tiers pass out of smothered gathers to open teammates, almost never on a dying clock or into a sealed lane. Short cooldown stops gather-pass farming","LIVE"],
+ ["Instant replay / game winner","Automatic — after big makes; any button skips","Regular highlights: one smooth sideline angle at 0.9x. Game winner: a longer three-angle sequence before YOU WON — broadcast of the whole play, a low player close-up tracking the shooter (or dunker), then ball + rim (behind the rim for a jumper, under it for a dunk), ending on a celebration hold. GB winners run deeper slow-mo. Reduced motion gets one calm angle; replay Off goes straight to the win screen","LIVE"],
+ ["Score presentation lanes","Automatic — top + bottom","No big center HOME/AWAY +points: the scoring team's scorecard pops +1/+2 beside its number, then the number lands on the new score (GB minus pops on the other card). Feed (move + style points) and the one-row yellow callout (no em dashes, e.g. WIDE OPEN · LET IT FLY · 54% MAKE) sit tight under the scorecards, clear of the hoop/rim view. GAME WINNER still gets the big banner. Bottom lane is the combo total over the chain","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets to 24","LIVE"],
  ["Player identity / Mine","Practice + Choose Players tabs","Curran is always in Current. Mine holds only your saved Create-a-Baller and stays empty until you LOCK IT IN — presets like King never land in Mine, and picking Curran always gives you Curran's name, model and stats. The free-practice panel docks opposite your scorable hoop and collapses with HIDE","LIVE"],
  ["Shot value (initiation)","Automatic — where you gather","Points are decided where the shot STARTS: inside the arc = 1, beyond the arc = 2. Release, landing and fade drift never change it — a fadeaway gathered inside that drifts past the arc is still 1, and a shot started beyond the arc stays 2 even if momentum carries you in","LIVE"],
@@ -18563,6 +18884,9 @@ function queueReplay(label,delay,kind,clipStart,tier){
   if(SET.replay==="off"||G.mode==="practice"||REPLAY.playing)return;
   const cand={label,eventT:G.time,kind:kind||"live",tier:tier||0,
     shooter:G.lastScorerPlayer?G.lastScorerPlayer.idx:null,
+    winner:(tier||0)>=2,
+    winnerShot:(tier||0)>=2?(G.lastWinShot||null):null,
+    team:G.lastScorer,
     clipStart:clipStart==null?null:clipStart};
   REPLAY.last=cand; /* pause-menu viewing candidate */
   if(cand.kind!=="score")return; /* live play: no auto, no offer, no interruption */
@@ -18585,13 +18909,72 @@ function syncPauseReplay(){
   b.hidden=!ok;
   if(ok)b.textContent="REPLAY — "+c.label;
 }
+/* Game-winner replay (ver 1.0.32): three dramatic angles before
+   YOU WON — broadcast (the whole play), player close (shooter /
+   dunker tracked low), ball+rim (behind the rim for a jumper,
+   under it for a dunk) — then a celebration hold on the last
+   frame. GB winners run deeper slo-mo. Ordinary highlights keep
+   the single smooth sideline angle. Any input skips the whole
+   sequence; reduced motion gets one calm angle. */
+function winnerReplayModel(shot,tier,reduced){
+  const dunk=!!(shot&&(shot.dunk||shot.kind==="dunk"||
+    shot.kind==="finish"||shot.alley));
+  const gb=(tier||0)>=3||!!(shot&&shot.gbLevel);
+  const kind=gb?(dunk?"gb-dunk":"gb-shot"):(dunk?"dunk":"shot");
+  if(reduced)return {kind,dunk,gb,reduced:true,hold:.25,
+    angles:[{name:"BROADCAST",mode:"broadcast",from:-2.4,to:.2,
+      speed:.85,fov:44}],
+    total:+((2.6/.85)+.25).toFixed(2)};
+  const sp=gb?[.58,.42,.35]:[.66,.48,.40];
+  const angles=[
+    {name:"BROADCAST",mode:"broadcast",from:-2.6,to:.45,
+      speed:sp[0],fov:44},
+    {name:dunk?"DUNKER":"PLAYER",mode:dunk?"dunk-player":"player",
+      from:-1.45,to:.55,speed:sp[1],fov:dunk?40:38},
+    {name:dunk?"RIM":"BALL + RIM",mode:dunk?"dunk-rim":"rim",
+      from:-.95,to:.75,speed:sp[2],fov:dunk?42:34}];
+  const hold=gb?1.1:.9;
+  const total=angles.reduce((a,x)=>a+(x.to-x.from)/x.speed,0)+hold;
+  return {kind,dunk,gb,reduced:false,hold,angles,
+    total:+total.toFixed(2)};}
+function setupReplayAngle(idx,first){
+  const seq=REPLAY.seq;if(!seq)return;
+  seq.idx=idx;seq.holdT=0;seq.holding=false;
+  const a=seq.model.angles[idx];
+  const frames=REPLAY.frames;
+  REPLAY.t=Math.max(frames[0].t,seq.eventT+a.from);
+  REPLAY.endT=Math.min(frames[frames.length-1].t,seq.eventT+a.to);
+  if(REPLAY.endT<=REPLAY.t)REPLAY.endT=frames[frames.length-1].t;
+  REPLAY.speed=a.speed;REPLAY.sparked=false;REPLAY.cut=true;
+  const label=(seq.model.gb?"GB GAME WINNER":"GAME WINNER")+
+    (seq.model.angles.length>1?
+      " · ANGLE "+(idx+1)+"/"+seq.model.angles.length+" "+a.name:"")+
+    " · ANY BUTTON SKIPS";
+  $("replaylabel").textContent="◉ "+label;
+  if(!first&&!G.reducedMotion)flashScreen(.28);}
+function applyReplayAt(t){
+  const frames=REPLAY.frames;
+  let hi=frames.findIndex(f=>f.t>=t);
+  if(hi<0)hi=frames.length-1;
+  const b=frames[hi],a=frames[Math.max(0,hi-1)];
+  if(a===b||b.t<=a.t){applySnap(b);return b;}
+  const k=clamp((t-a.t)/(b.t-a.t),0,1);
+  const mix=(x,y)=>x+(y-x)*k;
+  const faceMix=(x,y)=>x+wrapAngle(y-x)*k;
+  const f={t,players:b.players.map((sp,i)=>{const sa=a.players[i];
+      return Object.assign({},sp,{x:mix(sa.x,sp.x),z:mix(sa.z,sp.z),
+        y:mix(sa.y,sp.y),face:faceMix(sa.face,sp.face),
+        dunkT:mix(sa.dunkT||0,sp.dunkT||0)});}),
+    ball:Object.assign({},b.ball,{x:mix(a.ball.x,b.ball.x),
+      y:mix(a.ball.y,b.ball.y),z:mix(a.ball.z,b.ball.z)})};
+  applySnap(f);return f;}
 function startReplay(label,eventT,onDone,opts){
   opts=opts||{};
   if(REPLAY.playing)return false;
   if(!replayDeadBall())return false; /* hard rule: never mid-possession */
   const bufStart=REPLAY.buf[0]?REPLAY.buf[0].t:0;
-  const endT=Math.min(G.time,eventT+.55);
-  let startT=Math.max(bufStart,endT-3.0);
+  const endT=Math.min(G.time,eventT+(opts.winner?.8:.55));
+  let startT=Math.max(bufStart,opts.winner?eventT-2.8:endT-3.0);
   if(opts.clipStart!=null)startT=Math.min(startT,Math.max(bufStart,opts.clipStart));
   const frames=REPLAY.buf.filter(f=>f.t>=startT&&f.t<=endT+.05);
   if(frames.length<12){if(onDone)onDone();return false;}
@@ -18604,8 +18987,14 @@ function startReplay(label,eventT,onDone,opts){
      then snap back to full clip speed mid-shot. */
   if(REPLAY.tier>=2){G.slowmo=0;G.slowScale=1;G.freeze=0;}
   startPresentation(REPLAY.tier,
-    REPLAY.shooterIdx!=null?players[REPLAY.shooterIdx]:null);
+    REPLAY.shooterIdx!=null?players[REPLAY.shooterIdx]:null,
+    {gb:opts.winnerShot&&opts.winnerShot.gbLevel||0});
   REPLAY.frames=frames;REPLAY.t=frames[0].t;REPLAY.endT=frames[frames.length-1].t;
+  REPLAY.seq=opts.winner?{eventT,team:opts.team!=null?opts.team:
+      opts.winnerShot?opts.winnerShot.team:0,
+    model:winnerReplayModel(opts.winnerShot,REPLAY.tier,
+      G.reducedMotion),idx:0,holdT:0,holding:false}:null;
+  if(REPLAY.seq&&G.pres)G.pres.dur=REPLAY.seq.model.total+1.5;
   const span=Math.max(.1,REPLAY.endT-REPLAY.t);
   /* clip speed by tier: regular 0.9x, Lv1 slower, game winner
      deep slo-mo, GB winner deepest — all skippable, any input */
@@ -18623,7 +19012,8 @@ function startReplay(label,eventT,onDone,opts){
   G.state="replay";
   $("pause").hidden=true;$("win").hidden=true;
   const ui=$("replayui");ui.hidden=false;
-  $("replaylabel").textContent="◉ REPLAY "+REPLAY.speed.toFixed(2).replace(/0$/,"")+
+  if(REPLAY.seq)setupReplayAngle(0,true);
+  else $("replaylabel").textContent="◉ REPLAY "+REPLAY.speed.toFixed(2).replace(/0$/,"")+
     "× — "+label+" · ANY BUTTON SKIPS";
   $("replaybtn").textContent="SKIP ▸";
   AudioSys.setReplay(true);
@@ -18647,7 +19037,7 @@ function applySnap(f){
 }
 function endReplay(){
   if(!REPLAY.playing)return;
-  REPLAY.playing=false;
+  REPLAY.playing=false;REPLAY.seq=null;REPLAY.cut=false;
   const live=REPLAY.live,onDone=REPLAY.onDone;REPLAY.onDone=null;
   if(live){applySnap(live.snap);
     G.state=live.state;G.clock=live.clock;
@@ -18672,51 +19062,100 @@ function endReplay(){
   if(onDone)onDone();
 }
 function stepReplay(dt){
+  const seq=REPLAY.seq;
+  if(seq&&seq.holding){
+    /* cathartic hold: last frame, slow push, sparks, then YOU WON */
+    seq.holdT+=dt;
+    const f=applyReplayAt(REPLAY.endT);
+    players.forEach(q=>animatePlayer(q,dt*.25));
+    if(!seq.holdSparked){seq.holdSparked=true;
+      spawnSparks(f.ball.x,3.4,f.ball.z,seq.model.gb?220:150,
+        CONFETTI,3.4,4.4,3.4);
+      AudioSys.cheer(seq.model.gb?1:.85);
+      if(!G.reducedMotion)flashScreen(seq.model.gb?.65:.45);}
+    const dir=attackDir(seq.team),rim=rimPos(seq.team);
+    const push=1-Math.min(.22,seq.holdT*.16);
+    const tx=clamp((rim.x-dir*4.6)*push,-11,11),tz=8.8*push;
+    const k=1-Math.exp(-1.6*dt);
+    camera.position.x=lerp(camera.position.x,tx,k);
+    camera.position.y=lerp(camera.position.y,2.7,k);
+    camera.position.z=lerp(camera.position.z,tz,k);
+    if(!G.replayLook)G.replayLook=new THREE.Vector3(rim.x,2.4,0);
+    G.replayLook.x=lerp(G.replayLook.x,rim.x*.72,k);
+    G.replayLook.y=lerp(G.replayLook.y,2.2,k);
+    G.replayLook.z=lerp(G.replayLook.z,0,k);
+    camera.lookAt(G.replayLook);
+    updateHoops(dt,G.time);updateCrowd(G.time,1);
+    if(seq.holdT>=seq.model.hold)endReplay();
+    return;}
   REPLAY.t+=dt*REPLAY.speed;
-  const frames=REPLAY.frames;
-  let f=frames[frames.length-1];
-  for(let i=0;i<frames.length;i++){if(frames[i].t>=REPLAY.t){f=frames[i];break;}}
-  applySnap(f);
+  const f=applyReplayAt(Math.min(REPLAY.t,REPLAY.endT));
   /* limbs animate at clip speed too, so the slo-mo reads in the
      body, not just in court position */
   players.forEach(q=>animatePlayer(q,dt*Math.min(1,REPLAY.speed||1)));
-  const elapsed=(REPLAY.t-frames[0].t)/REPLAY.speed;
   const bx=f.ball.x,bz=f.ball.z;
-  const sp=(REPLAY.tier>=2&&REPLAY.shooterIdx!=null)?
-    f.players[REPLAY.shooterIdx]:null;
-  /* One smooth sideline angle for the whole clip — no cuts, no
-     FOV punch. The camera eases after the ball at a constant
-     rate, same feel as live play. */
-  {
-    const fx=sp?sp.x*.55+bx*.45:bx*.72;
-    const fz=sp?sp.z:bz;
-    const k=1-Math.exp(-3.0*dt);
-    camera.position.x=lerp(camera.position.x,clamp(fx*.82,-9.5,9.5),k);
-    camera.position.y=lerp(camera.position.y,sp?3.1:4.4,k);
-    camera.position.z=lerp(camera.position.z,sp?11.5:13.5,k);
-    if(!G.replayLook)G.replayLook=new THREE.Vector3(bx,1.5,bz);
-    G.replayLook.x=lerp(G.replayLook.x,fx,k);
-    G.replayLook.y=lerp(G.replayLook.y,1.5,k);
-    G.replayLook.z=lerp(G.replayLook.z,fz*.55,k);
-    camera.lookAt(G.replayLook);
-    if(Math.abs(camera.fov-(G.baseFov||44))>.05){
-      camera.fov=lerp(camera.fov,G.baseFov||44,k);
-      camera.updateProjectionMatrix();}
-  }
-  /* winner clip: sparks again as the make lands in the replay */
+  const sp=(REPLAY.shooterIdx!=null)?f.players[REPLAY.shooterIdx]:null;
+  const angle=seq?seq.model.angles[seq.idx]:null;
+  const mode=angle?angle.mode:"broadcast";
+  const team=seq?seq.team:(sp?players[REPLAY.shooterIdx].team:0);
+  const dir=attackDir(team),rim=rimPos(team);
+  let tx,tz,ty,lx,ly,lz,fov=G.baseFov||44;
+  if(mode==="player"&&sp){
+    const side=sp.z>=0?1:-1;
+    tx=clamp(sp.x-dir*2.3,-11,11);ty=1.75;
+    tz=clamp(sp.z+side*6.4,-12.5,12.5);
+    lx=sp.x;ly=1.45+sp.y*.5;lz=sp.z;fov=angle.fov;}
+  else if(mode==="dunk-player"&&sp){
+    const side=sp.z>=0?1:-1;
+    tx=clamp(rim.x-dir*3.4,-11,11);ty=1.25;
+    tz=clamp(sp.z+side*5.6,-12.5,12.5);
+    lx=(sp.x+rim.x)/2;ly=2.0;lz=sp.z*.5;fov=angle.fov;}
+  else if(mode==="rim"){
+    tx=clamp(rim.x+dir*2.7,-12,12);ty=4.15;tz=2.3;
+    lx=(bx+rim.x)/2;ly=2.95;lz=bz*.5;fov=angle.fov;}
+  else if(mode==="dunk-rim"){
+    tx=clamp(rim.x-dir*1.5,-12,12);ty=1.15;tz=3.5;
+    lx=rim.x;ly=2.85;lz=0;fov=angle.fov;}
+  else{
+    /* broadcast / ordinary highlight: one smooth sideline angle */
+    const fx=sp&&seq?sp.x*.55+bx*.45:bx*.72;
+    const fz=sp&&seq?sp.z:bz;
+    tx=clamp(fx*.82,-9.5,9.5);ty=sp&&seq?3.4:4.4;
+    tz=seq?13.8:13.5;lx=fx;ly=1.5;lz=fz*.55;}
+  const cut=!!REPLAY.cut;REPLAY.cut=false;
+  const k=cut?1:1-Math.exp(-3.0*dt);
+  camera.position.x=lerp(camera.position.x,tx,k);
+  camera.position.y=lerp(camera.position.y,ty,k);
+  camera.position.z=lerp(camera.position.z,tz,k);
+  if(!G.replayLook||cut)G.replayLook=new THREE.Vector3(lx,ly,lz);
+  G.replayLook.x=lerp(G.replayLook.x,lx,k);
+  G.replayLook.y=lerp(G.replayLook.y,ly,k);
+  G.replayLook.z=lerp(G.replayLook.z,lz,k);
+  camera.lookAt(G.replayLook);
+  if(Math.abs(camera.fov-fov)>.05){
+    camera.fov=lerp(camera.fov,fov,cut?1:k);
+    camera.updateProjectionMatrix();}
+  /* sparks as the make lands — every winner angle gets its beat */
   if(REPLAY.tier>=2&&!REPLAY.sparked&&REPLAY.t>=REPLAY.eventT-.05){
     REPLAY.sparked=true;
-    spawnSparks(bx,3.05,bz,REPLAY.tier===3?190:120,SPARK_GOLD,3.6,3.2);
+    const n=mode==="rim"||mode==="dunk-rim"?170:
+      mode==="broadcast"?120:90;
+    spawnSparks(bx,3.05,bz,REPLAY.tier===3?n+60:n,SPARK_GOLD,3.6,3.2);
     spawnSparks(bx,3.6,bz,80,CONFETTI,2.8,4.0,3.2);
-    flashScreen(REPLAY.tier===3?.8:.55);}
-  updateHoops(dt,G.time);updateCrowd(G.time,.9);
-  if(REPLAY.t>=REPLAY.endT)endReplay();
+    if(mode==="broadcast"||mode==="rim"||mode==="dunk-rim")
+      flashScreen(REPLAY.tier===3?.8:.55);}
+  updateHoops(dt,G.time);updateCrowd(G.time,seq?.95:.9);
+  if(REPLAY.t>=REPLAY.endT){
+    if(seq&&seq.idx<seq.model.angles.length-1)
+      setupReplayAngle(seq.idx+1);
+    else if(seq){seq.holding=true;seq.holdT=0;seq.holdSparked=false;}
+    else endReplay();}
 }
 function takeReplayOffer(){
   const o=REPLAY.offer;if(!o)return false;
   if(G.state!=="dead"&&G.state!=="over")return false; /* dead ball only */
   REPLAY.offer=null;$("replayui").hidden=true;
-  return startReplay(o.label,o.eventT,null,{clipStart:o.clipStart,tier:o.tier||0,shooter:o.shooter});
+  return startReplay(o.label,o.eventT,null,{clipStart:o.clipStart,tier:o.tier||0,shooter:o.shooter,winner:o.winner,winnerShot:o.winnerShot,team:o.team});
 }
 $("replaybtn").onclick=()=>{
   AudioSys.init();
@@ -18725,7 +19164,7 @@ $("pausereplaybtn").onclick=()=>{
   AudioSys.init();
   const c=REPLAY.last;
   if(G.state==="pause"&&c&&replayAvailable(c))
-    startReplay(c.label,c.eventT,null,{clipStart:c.clipStart,tier:c.tier||0,shooter:c.shooter});};
+    startReplay(c.label,c.eventT,null,{clipStart:c.clipStart,tier:c.tier||0,shooter:c.shooter,winner:c.winner,winnerShot:c.winnerShot,team:c.team});};
 /* ANY input skips a replay: tap/click anywhere, any key, any pad
    button. The skip input is eaten (buffer/held/keys cleared +
    guard window) so it never leaks into loser-ball live play. */
@@ -21131,7 +21570,7 @@ function step(dt){
     /* Dead ball only. If loser-ball/live play already started, the
        replay is skipped outright — flow always wins. */
     if((G.state==="dead"||G.state==="over")&&
-       startReplay(rp.label,rp.eventT,null,{auto:true,clipStart:rp.clipStart,tier:rp.tier||0,shooter:rp.shooter})){
+       startReplay(rp.label,rp.eventT,null,{auto:true,clipStart:rp.clipStart,tier:rp.tier||0,shooter:rp.shooter,winner:rp.winner,winnerShot:rp.winnerShot,team:rp.team})){
       input.pressed={};input.released={};return;}}
   if(REPLAY.offer){
     if(G.state==="play"||G.time>REPLAY.offer.until){
@@ -21307,6 +21746,22 @@ addEventListener("resize",fitCamera);
 addEventListener("orientationchange",()=>[0,60,250,600,1200].forEach(t=>setTimeout(fitCamera,t)));
 if(window.visualViewport){visualViewport.addEventListener("resize",fitCamera);visualViewport.addEventListener("scroll",fitCamera);}
 addEventListener("contextmenu",e=>{if(e.target.closest("#game,#touch,.overlay"))e.preventDefault();});
+/* zoom lockout guards: iOS gesture events, pinch (2+ touches),
+   double-tap/click zoom, text selection, ctrl-wheel pinch.
+   Single-touch menu scrolling stays alive. */
+["gesturestart","gesturechange","gestureend"].forEach(ev=>
+  addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+addEventListener("touchmove",e=>{
+  if(e.touches.length>1)e.preventDefault();
+  else if(e.target.closest&&e.target.closest("#game,#touch,#hud"))
+    e.preventDefault();
+},{passive:false});
+addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+addEventListener("selectstart",e=>{
+  if(!e.target.closest||!e.target.closest("input,textarea"))
+    e.preventDefault();});
+addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault();},
+  {passive:false});
 fitCamera();applyHudScale();
 teamPicks.forEach((pick,i)=>{if(pick)ROSTER[i].r=Object.assign({},pickInfo(pick).r);});
 BALLER.ratings=Object.assign({},ROSTER[0].r);
@@ -21499,7 +21954,7 @@ function balanceTests(){
        lab({fade:true,color:"green"})==="POWER FADE"&&
        lab({d:11})==="FULL-COURT HEAVE"&&lab({d:9.4})==="DEEP HEAVE"&&
        lab({wideOpen:true,nearestDef:3,setFeet:true})===
-         "WIDE OPEN — FEET SET"&&
+         "WIDE OPEN · FEET SET"&&
        lab({speed:3.2})==="ON THE MOVE"&&
        greenRot.join("/")===
          "GREEN LIGHT/GREEN BEAN/GREEN GIANT/GREEN ALL DAY/MONEY/"+
@@ -21520,7 +21975,7 @@ function balanceTests(){
          {color:"red",prob:.1,heatCheck:true}),1)==="HEAT CHECK"&&
        shotLabelModel(Object.assign({},base,
          {color:"red",prob:.1,heatCheck:false}),0)==="PRAYER"&&
-       lab({color:"red",prob:.25})==="RED — TOUGH ONE"&&
+       lab({color:"red",prob:.25})==="RED · TOUGH ONE"&&
        lab({color:"yellow",wideOpen:true,nearestDef:3})!=="GREEN BEAN"&&
        lab({color:"green",prob:.92,closeout:true,closeoutSpeed:3})===
          "CLOSEOUT COMING"&&
@@ -21792,7 +22247,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.31",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.32",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -21985,6 +22440,81 @@ function balanceTests(){
     checks.push({name:"user release window 120-150ms all speeds",
       prob:wins[0]/1000,color:"yellow",
       ok:wins.every(w=>w>=120&&w<=150),detail:wins.join("/")});}
+  { /* shot-fake pass phases / bite / CPU read (ver 1.0.32) */
+   const early=shotFakePassModel({charge:.2,held:.18,defDist:1.2,
+     fakeBite:.55});
+   const sweetAir=shotFakePassModel({charge:.55,held:.4,defDist:1.2,
+     defAirborne:true,fakeBite:.55});
+   const sweetClose=shotFakePassModel({charge:.55,held:.4,defDist:1.2,
+     fakeBite:.55});
+   const late=shotFakePassModel({charge:1.05,held:.8,defDist:1.2,
+     fakeBite:.55});
+   const fin=shotFakePassModel({finish:true,held:.16,defDist:1.4,
+     fakeBite:.4});
+   const biteRookie=shotFakePassModel({charge:.55,held:.4,
+     defDist:1.1,fakeBite:DIFF[0].fakeBite}).biteProb;
+   const biteLegend=shotFakePassModel({charge:.55,held:.4,
+     defDist:1.1,fakeBite:DIFF[3].fakeBite}).biteProb;
+   const biteFar=shotFakePassModel({charge:.55,held:.4,defDist:3.4,
+     fakeBite:.55}).biteProb;
+   const read={cpuGather:true,charge:.55,held:.3,contest:.62,
+     openSep:2.9,laneRisk:.18,clock:14,passIQ:.7,tendPass:1.05,
+     shots:78};
+   const cpuRookie=shotFakePassModel(Object.assign({},read,{tier:0}));
+   const cpuLegend=shotFakePassModel(Object.assign({},read,{tier:3}));
+   const cpuClean=shotFakePassModel(Object.assign({},read,
+     {tier:3,contest:.1,shots:95}));
+   const cpuDying=shotFakePassModel(Object.assign({},read,
+     {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
+   checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
+     prob:cpuLegend.cpuProb,color:"green",
+     ok:GAME_VERSION==="1.0.32"&&
+       early.phase==="early"&&early.style===0&&early.biteProb===0&&
+       early.riskMul>1&&
+       sweetAir.phase==="sweet"&&sweetAir.style===500&&
+       sweetAir.crown&&sweetAir.riskMul<.8&&
+       sweetClose.convincing&&!sweetClose.crown&&
+       sweetClose.biteProb>.3&&
+       late.phase==="late"&&late.style===250&&late.riskMul>1.25&&
+       late.plant>sweetClose.plant&&
+       fin.phase==="sweet"&&fin.style===500&&
+       biteRookie>biteLegend&&biteFar===0&&
+       cpuLegend.cpuProb>cpuRookie.cpuProb&&
+       cpuLegend.cpuProb<=.42&&cpuClean.cpuProb<cpuLegend.cpuProb&&
+       cpuDying.cpuProb<cpuLegend.cpuProb*.35&&
+       sweetClose.cooldown>=1.1,
+     detail:"early "+early.phase+"/"+early.riskMul+
+       " sweetAir "+sweetAir.riskMul+" late "+late.riskMul+
+       " bite R/L "+biteRookie+"/"+biteLegend+
+       " cpu R/L/clean/dying "+cpuRookie.cpuProb+"/"+
+       cpuLegend.cpuProb+"/"+cpuClean.cpuProb+"/"+cpuDying.cpuProb});}
+  { /* game-winner multi-angle replay (ver 1.0.32) */
+   const shot=winnerReplayModel({kind:"shot"},2,false);
+   const dunk=winnerReplayModel({kind:"dunk",dunk:true},2,false);
+   const gb=winnerReplayModel({kind:"shot",gbLevel:1},3,false);
+   const calm=winnerReplayModel({kind:"shot"},2,true);
+   const oldClip=replaySpeedModel(2,3.55).clipDur;
+   checks.push({name:"winner replay 3 angles shot/dunk/GB + hold, reduced 1",
+     prob:shot.total/20,color:"green",
+     ok:shot.angles.length===3&&dunk.angles.length===3&&
+       shot.angles[0].mode==="broadcast"&&
+       shot.angles[1].mode==="player"&&shot.angles[2].mode==="rim"&&
+       dunk.angles[1].mode==="dunk-player"&&
+       dunk.angles[2].mode==="dunk-rim"&&
+       shot.angles[0].speed>shot.angles[1].speed&&
+       shot.angles[1].speed>shot.angles[2].speed&&
+       shot.total>oldClip*1.7&&shot.total>=12&&shot.total<=15&&
+       gb.total>shot.total&&shot.hold>=.8&&
+       calm.angles.length===1&&calm.total<shot.total*.4,
+     detail:"shot "+shot.total+"s dunk "+dunk.total+"s gb "+
+       gb.total+"s calm "+calm.total+"s old "+oldClip.toFixed(2)});}
+  {const pop=scorePopModel([3,5],1,2,0),gbPop=scorePopModel([3,5],0,2,4);
+   checks.push({name:"scorecard +1/+2 pop lands new score, no center banner",
+     prob:1,color:"green",
+     ok:pop.from[1]===5&&pop.to[1]===7&&pop.plus==="+2"&&
+       gbPop.to[0]===5&&gbPop.to[1]===1&&gbPop.minusText==="\u22124"&&
+       pop.holdMs>=500,
+     detail:JSON.stringify(pop)+" "+JSON.stringify(gbPop)});}
   return {pass:checks.every(c=>c.ok),checks,
     telemetry:telemetrySummary()};
 }
@@ -22049,7 +22579,8 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get lane(){return LANE;},get gameVersion(){return GAME_VERSION;},
   finishZone,shootPressKind,FINISH_RANGE,FINGER_ROLL_RANGE,DUNK_HOLD,
   POSTER_RIM_RANGE,shotLabelModel,GREEN_LINES,YELLOW_LINES,shotProbText,showShotProb,
-  tryShootPress,tryShootRelease,
+  tryShootPress,tryShootRelease,shotFakePassModel,tryShotFakePass,scorePopModel,updateScorebug,
+  shotGatherState,beginCpuShot,winnerReplayModel,setupReplayAngle,
   telemetry:()=>telemetrySummary(),audioLevels:()=>AudioSys.levels(),
   forceShot(){if(ball.owner)releaseShot(ball.owner,1,0);}};
 
