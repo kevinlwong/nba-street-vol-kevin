@@ -95,6 +95,23 @@
     font-size:clamp(12px,calc(2.4 * var(--vw)),17px);color:#fff;text-shadow:2px 2px 0 #000;opacity:0;transform:translate(-50%,-100%)}
   #shotfb.show{animation:shotfb 1.15s ease-out forwards}
   @keyframes shotfb{0%{opacity:0;margin-top:8px}20%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-16px}}
+  /* make-probability pill under the top callout, every shot */
+  #shotprob{position:fixed;left:50%;top:calc(19% + clamp(36px,calc(7 * var(--vw)),60px));
+    transform:translateX(-50%);z-index:7;pointer-events:none;opacity:0;white-space:nowrap;
+    font-family:Oswald,Arial,sans-serif;font-weight:700;letter-spacing:.14em;
+    font-size:clamp(13px,calc(2.6 * var(--vw)),19px);color:#f7efdc;
+    background:rgba(12,8,28,.82);border:2px solid #f7efdc;padding:3px 12px 4px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+  #shotprob.green{border-color:#2ee66b}
+  #shotprob.yellow{border-color:#ffd23f}
+  #shotprob.red{border-color:#ff4747}
+  #shotprob.green b{color:#2ee66b}
+  #shotprob.yellow b{color:#ffd23f}
+  #shotprob.red b{color:#ff4747}
+  #shotprob.show{animation:shotprobpop 1.9s ease-out forwards}
+  @keyframes shotprobpop{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.8)}
+    12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.08)}
+    20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
   /* ---------- HUD ---------- */
   #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
   #scorebug{position:absolute;top:calc(8px + var(--safe-top));left:50%;transform:translateX(-50%);
@@ -2374,6 +2391,7 @@
   font-family:'Permanent Marker',sans-serif;font-size:clamp(24px,calc(5.5 * var(--vw)),48px);color:#f7efdc;
   text-shadow:3px 3px 0 #a83226,6px 6px 0 rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap"></div>
 <style>#callout.show{animation:bannerpop 1.15s ease-out forwards}</style>
+<div id="shotprob" aria-hidden="true"></div>
 <style>
 #intro{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;
   padding:12px;cursor:pointer;background:linear-gradient(180deg,rgba(10,6,26,.42),rgba(10,6,26,.8) 78%)}
@@ -8689,7 +8707,7 @@ const LESSONS=[
  ["pass","Directional Pass","Hold toward a teammate + J. Stick direction picks the receiver — no arrow needed."],
  ["cross","Crossover","Trick button (L) — Random Basic cycles moves; turbo for fancy tiers."],
  ["fade","Fadeaway","Hold K, pull stick away from the basket. Watch the disk under you — green means it is likely to fall."],
- ["finish","Dunk / Layup","Near the rim: TAP Shoot (K) = layup, HOLD Shoot = dunk. Shift (turbo) = fancier dunk. K again mid-dunk = alter to layup. Poster only on dunks."],
+ ["finish","Dunk / Layup","Inside 3.4m: TAP Shoot (K) = layup (finger roll inside 2.0m), HOLD Shoot = dunk. Outside 3.4m = jumper. Shift (turbo) = fancier dunk. K again mid-dunk = alter to layup. Poster only on a dunk over a defender. Every shot shows move name + make % at the top."],
  ["steal","Defense: Steal + Switch","L steals as his trick starts (Trick Counter). J switches defender."],
  ["switch","Defense: Switch Test","Ball swings between opponents — keep tapping U to stay on the handler."],
  ["gb","Gamebreaker","Meter is pocketed. G inside = +1/−1, beyond arc = +2/−1, refill = Lv2 +2/−3."]];
@@ -8851,11 +8869,12 @@ function renderFrontStage(dt){
 /* GAME_VERSION is the single source for the small "ver X" stamp shown
    on every loading cover. Bump it on EVERY commit/push so the cover
    always says which build is live. Counting: ver 1.0 baseline, +26
-   pushed phases = ver 1.0.26 live; this build is the next patch,
-   ver 1.0.27, if pushed. Semantic bumps after that: patch for fixes
-   (1.0.28), minor for a feature milestone (1.1.0), major for big
-   changes (2.0.0) — e.g. a later build reads ver 1.5.1. */
-const GAME_VERSION="1.0.27";
+   pushed phases = ver 1.0.26 live; ver 1.0.27 added this stamp.
+   This build is the next patch, ver 1.0.28, if pushed. Semantic
+   bumps after that: patch for fixes (1.0.29), minor for a feature
+   milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
+   build reads ver 1.5.1. */
+const GAME_VERSION="1.0.28";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -11005,7 +11024,13 @@ function activateGamebreaker(p){
   else{G.cpuGbLevel=0;G.cpuGb=0;G.cpuGbWindow=0;
     enterDefenseContext("gamebreaker-against",{select:!G.defenseContext});}
   G.gbActive=lvl;
-  banner(lvl===2?"LEVEL 2 — "+archOf(p).sigGB+"!":archOf(p).sigGB+"!",lvl===2?"#ff4747":"#ff8a00");
+  /* POSTER GAMEBREAKER only if he is actually dunking over a
+     defender under the rim — past the arc or with the rim
+     clear, the banner drops the poster word */
+  const gbName=sanitizeFinishName(archOf(p).sigGB,
+    beyondArc(p.pos,p.team)?"shot":"dunk",
+    !beyondArc(p.pos,p.team)&&!!posterDefender(p));
+  banner(lvl===2?"LEVEL 2 — "+gbName+"!":gbName+"!",lvl===2?"#ff4747":"#ff8a00");
   G.gbFlash=1;
   /* Staircase step 1-3: activation beat, slow-mo rise, angle/filter.
      Lv1 nice (clean slow-mo, subtle grade), Lv2 damn (deeper
@@ -11037,6 +11062,8 @@ function activateGamebreaker(p){
     launchShot(p,Math.random()<prob,true,
       lvl===2?"LEVEL 2 GAMEBREAKER":"GAMEBREAKER 2",.9);
     ball.shot.gbLevel=lvl;ball.shot.gbMinus=gbMinus;ball.gbShot=true;
+    ball.shot.prob=prob;
+    showShotProb(ball.shot.prob,lvl===2?"LEVEL 2 GAMEBREAKER":"GAMEBREAKER 2");
     if(p===me())showPrompt(lvl===2?
       "LEVEL 2 past the arc — no dunk from out there: unblockable jumper, range can miss! +2 / −4"
       :"GAMEBREAKER past the arc — jumper for +2 / −1, range matters!",2);
@@ -11261,7 +11288,13 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
     if(p===me())showPrompt("Caught it sealed — defender on your back!",1.2);}
   ball.flashy=false;ball.giveAndGo=null;ball.specialPass=null;ball.laneDef=null;
 }
-function contestAt(p){ /* 0 open .. 1 smothered */
+/* Contest detail: the same contest math, plus WHY — whether a
+   defender's hand is actually up in the shot line (handInLine),
+   which defender, and how much is hand vs body. Callout gates
+   (HAND UP / HAND IN HIS FACE) read handInLine, never body
+   proximity alone. */
+function contestDetail(p){
+  let handInLine=false,handContest=0,bodyContest=0,defender=null,defDist=1e9;
   const rimC=rimPos(p.team);
   const ax=rimC.x-p.pos.x,az=rimC.z-p.pos.z;
   const aLen=Math.hypot(ax,az)||1,ux=ax/aLen,uz=az/aLen;
@@ -11282,6 +11315,7 @@ function contestAt(p){ /* 0 open .. 1 smothered */
       else if(q.y>.35)v*=.55;
       if(q.stun>0||q.reachRecover>0)v*=.25;
       if(archOf(q).id==="lockdown"&&!(q.bitFake>0))v*=1.18;}
+      if(v>bodyContest)bodyContest=v;
       /* hand up BETWEEN ball and hoop contests a little even
          from a step away: aligned with the shot line + hand up
          (block jump / airborne) = small contest floor. Behind
@@ -11298,11 +11332,15 @@ function contestAt(p){ /* 0 open .. 1 smothered */
         if(q.bitFake>0||q.land>.12)hand*=.22;
         else if(q.blockAir&&q.y>.12&&q.vy<=0)hand*=.55;
         if(q.stun>0||q.reachRecover>0)hand*=.25;
+        if(hand>=.1){handInLine=true;
+          if(hand>handContest)handContest=hand;}
         v=Math.max(v,hand);}
       else if(along<0)v*=.8;
-      c=Math.max(c,v);});
-  return clamp(c,0,1);
+      if(v>=c){c=v;defender=q;defDist=d;}});
+  return {contest:clamp(c,0,1),handInLine,handContest,
+    bodyContest:clamp(bodyContest,0,1),defender,defDist};
 }
+function contestAt(p){return contestDetail(p).contest;}
 /* Vol. 2 shot likelihood — the disk read. Range, Shots rating, defender
    pressure, movement/fadeaway, open window and Gamebreaker state.
    The make chance in releaseShot follows this same number, so what
@@ -11390,7 +11428,8 @@ function shotLikelihood(p,opts){
   const rim=rimPos(p.team),d=dist2d(p.pos,rim),two=beyondArc(p.pos,p.team);
   const fade=opts.fade!=null?opts.fade:
     (!!p.fadeDir&&(G.chargeBy===p||p.cpuShootIn>0||p.anim.charge));
-  const rawContest=contestAt(p);
+  const cDetail=contestDetail(p);
+  const rawContest=cDetail.contest;
   /* fade separation is directional, no blanket discount: fading
      AWAY from the nearest defender drops his contest hard,
      sideways helps a little, fading INTO him helps not at all */
@@ -11442,32 +11481,94 @@ function shotLikelihood(p,opts){
   if(gbLevel)prob=clamp(prob*Math.min(DEV.shot,1),.001,
       gbLevel===2&&d<=COURT.arc?1:.92);
   const color=shotColor(prob); /* green >=90, yellow 30-89, red <30 */
+  /* Actual closeout: a defender running AT the shooter from
+     closeout distance, upright and live — closeoutSpeed is
+     his velocity toward the shooter, not just a defender
+     somewhere nearby. CLOSEOUT COMING gates on it. */
+  let closeoutSpeed=0,closeoutDef=null,closeoutDist=1e9;
+  opponents(p).forEach(q=>{
+    const qd=dist2d(p.pos,q.pos);
+    if(qd<1.1||qd>3.8||q.bitFake>0||q.stun>0||q.fall>0)return;
+    const sp=(q.vel.x*(p.pos.x-q.pos.x)+
+      q.vel.z*(p.pos.z-q.pos.z))/(qd||1);
+    if(sp>closeoutSpeed){closeoutSpeed=sp;closeoutDef=q;
+      closeoutDist=qd;}});
+  const closeout=closeoutSpeed>=1.8;
   return {prob,color,d,two,fade,contest:rawContest,contestEff:contest,
     contact,superOpen,nearestDef:ndC.d,powerFactor:model.powerFactor,
     contestPenalty:model.contestPenalty,contactPenalty:model.contactPenalty,
-    gbLevel,speed,setFeet,wideOpen,ceiling,
+    gbLevel,speed,setFeet,wideOpen,ceiling,closeout,closeoutSpeed,
+    closeoutDist,handInLine:cDetail.handInLine,
+    handContest:cDetail.handContest,contestDetail:cDetail,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED — TOUGH ONE"};
 }
-/* Shot commentary by disk color (green >=.90, yellow >=.30,
-   else red). Rotates, never repeats the previous line for that
-   color back-to-back. */
-const SHOT_LINES={
- green:["GREEN LIGHT","WIDE OPEN — LET IT FLY","CLEAN LOOK",
-  "THAT'S HIS SPOT","FEET SET — MONEY","NO ONE NEAR HIM",
-  "PRACTICE SHOT","GREEN ALL DAY"],
- yellow:["YELLOW LOOK","DECENT LOOK","CLOSEOUT COMING",
-  "HE CAN HIT THAT","CONTESTED BUT CLEAN","WORKABLE LOOK",
-  "YELLOW — LIVE WITH IT"],
- red:["RED — TOUGH ONE","FORCED IT","HAND IN HIS FACE",
-  "THAT'S A PRAYER","TOUGH SHOT","NO ANGLE THERE",
-  "HEAT CHECK?","RED LIGHT — HE SENT IT ANYWAY"]};
-const _shotLineLast={};
-function shotCommentary(color){
-  const pool=SHOT_LINES[color]||SHOT_LINES.yellow;
-  let i=Math.floor(Math.random()*pool.length);
-  if(pool.length>1&&i===_shotLineLast[color])
-    i=(i+1+Math.floor(Math.random()*(pool.length-1)))%pool.length;
-  _shotLineLast[color]=i;return pool[i];}
+/* Top shot callout is context-accurate, never a random line:
+   the label must describe THIS shot. Fade = his signature fade
+   move name (POWER FADE etc). CLOSEOUT COMING only when a
+   defender is actually closing out (see shotLikelihood).
+   HAND IN HIS FACE / HAND UP only on a real contest. WIDE
+   OPEN only when nobody is near. FEET SET only when set.
+   Heave labels only at heave distance. Color lines rotate
+   only inside their band and context gates:
+     green: GREEN LIGHT/BEAN/GIANT, GREEN ALL DAY, MONEY,
+       GREEN CASH, SPLASH, WET, BUTTER; AUTOMATIC only at 95%+
+     yellow: LIVE WITH IT, DECENT, WORKABLE; HAND UP only
+       with a defender's hand actually in the contest
+     red: PRAYER only deep/near-zero, FORCED/NO ANGLE only
+       into a contest, HEAT CHECK only right after he scored
+   Specific context (fade/closeout/contest/poster) always
+   beats a color rotation. */
+const GREEN_LINES=["GREEN LIGHT","GREEN BEAN","GREEN GIANT",
+  "GREEN ALL DAY","MONEY","GREEN CASH","SPLASH","WET","BUTTER"];
+const YELLOW_LINES=["LIVE WITH IT","DECENT","WORKABLE"];
+const _lineIdx={green:0,yellow:0,red:0};
+function pickRot(pool,rot){
+  const i=((rot||0)%pool.length+pool.length)%pool.length;
+  return pool[i];}
+function shotLabelModel(o,rot){
+  const r=typeof rot==="object"&&rot?rot:
+    {green:rot||0,yellow:rot||0,red:rot||0};
+  if(o.fade)return o.sigFade||"FADEAWAY";
+  if(o.d>=10.5)return "FULL-COURT HEAVE";
+  if(o.d>=9)return "DEEP HEAVE";
+  /* hand labels gate on contestDetail.handInLine — an actual
+     hand up in the shot line — never body proximity alone */
+  if(o.handInLine&&(o.contest>=.45||o.nearestDef<1.05))
+    return "HAND IN HIS FACE";
+  if(o.contest>=.55||o.contact>=.45)return "CONTESTED LOOK";
+  /* closeout gates on closeoutSpeed toward the shooter */
+  if(o.closeout&&(o.closeoutSpeed||0)>=1.8)return "CLOSEOUT COMING";
+  if(o.contest>=.25||o.contact>=.2){
+    if(o.color==="yellow")return o.handInLine?"HAND UP":"CONTESTED LOOK";
+    if(o.color==="red"){
+      const pool=["FORCED"];
+      if(o.nearestDef<=1.6||o.contest>=.4)pool.push("NO ANGLE");
+      if(o.heatCheck)pool.push("HEAT CHECK");
+      return pickRot(pool,r.red);}
+    return "CONTESTED LOOK";}
+  if(o.color==="green"){
+    const pool=GREEN_LINES.concat((o.prob||0)>=.95?["AUTOMATIC"]:[]);
+    return pickRot(pool,r.green);}
+  if(o.d>=7.5&&o.two){
+    if(o.color==="red"&&(o.prob||0)<=.15)return "PRAYER";
+    return o.wideOpen||o.nearestDef>=2.6?
+      "DEEP — WIDE OPEN":"DEEP LOOK";}
+  if(o.wideOpen||o.nearestDef>=2.6)
+    return o.setFeet?"WIDE OPEN — FEET SET":"WIDE OPEN — LET IT FLY";
+  if(o.setFeet)return "FEET SET";
+  if(o.speed>2.4)return "ON THE MOVE";
+  if(o.color==="yellow")return pickRot(YELLOW_LINES,r.yellow);
+  const pool=[];
+  if(o.d>=7.5||(o.prob!=null&&o.prob<=.15))pool.push("PRAYER");
+  if(o.heatCheck)pool.push("HEAT CHECK");
+  return pool.length?pickRot(pool,r.red):"RED — TOUGH ONE";}
+function shotCommentary(look,sigFade){
+  const label=shotLabelModel(Object.assign({},look,{sigFade}),_lineIdx);
+  if(GREEN_LINES.includes(label)||label==="AUTOMATIC")_lineIdx.green++;
+  else if(YELLOW_LINES.includes(label))_lineIdx.yellow++;
+  else if(["PRAYER","FORCED","NO ANGLE","HEAT CHECK"].includes(label))
+    _lineIdx.red++;
+  return label;}
 function releaseShot(p,quality,earlyLate){
   faceRimNow(p); /* release never leaves with his back to the rim */
   p.pickedUp=false;p.pivotPos=null;
@@ -11488,7 +11589,11 @@ function releaseShot(p,quality,earlyLate){
   touchBall(p);
   const make=Math.random()<prob;
   teleShot(p,look,prob,quality,make);
-  const label=fade?(rawContest>.55?"COLD FADE":archOf(p).sigFade):shotCommentary(look.color);
+  /* label from the actual context + the effective % shown, so
+     a green line only fires when the displayed % is green */
+  const label=shotCommentary(Object.assign({},look,
+    {color:shotColor(prob),fade,prob,
+     heatCheck:G.lastScorerPlayer===p}),archOf(p).sigFade);
   const drift=p.shotDrift||captureShotDrift(p);
   p.anim.shoot=.95/releaseSpeed(p);
   p.shotFaceHold=Math.max(p.shotFaceHold||0,1.15);
@@ -11504,6 +11609,7 @@ function releaseShot(p,quality,earlyLate){
   if(ball.shot){ball.shot.fade=fade;ball.shot.contest=rawContest;
     ball.shot.look=look.color;ball.shot.prob=prob;
     ball.shot.initDist=init.dist;ball.shot.twoLocked=true;}
+  showShotProb(ball.shot?ball.shot.prob:prob,label); /* move + ball.shot.prob % */
   if(!fade)p.fadeDir=null; /* fade keeps fadeDir through landing */
   if(p===me()||p.team===0)showPrompt(label+(two?" · for 2":" · for 1"),1.6);
   {const v=p.pos.clone();v.y=p.def.h+.7;v.project(camera);
@@ -11571,13 +11677,47 @@ function launchShot(p,make,two,label,quality){
   G.lastShotTeam=p.team;G.pendingRebound={team:p.team,rimHit:false};
   G.clockFrozen=true;
 }
-/* Poster is a DUNK outcome only: a layup, floater or jumper can
-   never carry the poster label, stun, gasp or callout. */
-function posterEligible(kind,archId,contest){
-  return kind==="dunk"&&(archId==="poster"||contest>.4);}
-function sanitizeFinishName(name,kind){
-  if(kind!=="dunk"&&/POSTER/.test(name))return "CONTACT LAYUP";
-  return name;}
+/* Finish ranges, decided by distance from the rim at the press —
+   never by speed, so the same spot always gives the same family:
+     d <= 3.4m  finish range: TAP Shoot = layup (finger roll
+                inside 2.0m), HOLD Shoot 240ms = dunk
+     d >  3.4m  jumper range: tap = pump fake, hold = jumper
+   Pulling the stick away (fade) is the one directional override:
+   that is a fadeaway jumper at any range. */
+const FINISH_RANGE=3.4,FINGER_ROLL_RANGE=2.0,DUNK_HOLD=.24;
+function finishZone(d){return d<=FINISH_RANGE?"finish":"jumper";}
+function shootPressKind(d,fade){
+  return !fade&&finishZone(d)==="finish"?"finish":"jumper";}
+/* Poster is ONLY a dunk over a defender: a defender must be
+   under the rim (within 1.6m of it, not behind the board) when
+   the dunker takes off, and still there at the finish. A layup,
+   floater or jumper can never poster, and neither can a dunk
+   with nobody under the rim — archetype and contest alone do
+   not make a poster. */
+const POSTER_RIM_RANGE=1.6;
+function posterEligible(kind,defRimDist,defBehindRim){
+  return kind==="dunk"&&defRimDist<=POSTER_RIM_RANGE&&!defBehindRim;}
+/* Full poster gate: dunk over the rim defender AND real
+   resistance — contest over .4 or defender contact
+   (defContact > 0). A clear-rim dunk, or a defender under
+   the rim who never actually contests/contacts, is not a
+   poster. */
+function posterGate(kind,defRimDist,defBehindRim,contest,defContact){
+  return posterEligible(kind,defRimDist,defBehindRim)&&
+    ((contest||0)>.4||(defContact||0)>0);}
+function posterDefender(p){
+  const rim=rimPos(p.team);let best=null,bd=1e9;
+  opponents(p).forEach(q=>{
+    if(q.fall>0)return; /* already on the floor: not dunked over */
+    const d=dist2d(q.pos,rim);
+    const behind=(q.pos.x-rim.x)*attackDir(p.team)>.55;
+    if(posterEligible("dunk",d,behind)&&d<bd){bd=d;best=q;}});
+  return best;}
+function sanitizeFinishName(name,kind,overDefender){
+  if(!/POSTER/.test(name))return name;
+  if(kind==="dunk"&&overDefender)return name;
+  if(name==="POSTER DUNK")return kind==="dunk"?"TOMAHAWK":"CONTACT LAYUP";
+  return name.replace("POSTER ","");}
 function finishKindFor(force,canDunk){
   if(force==="layup")return "layup";
   if(force==="dunk")return canDunk?"dunk":"layup";
@@ -11700,6 +11840,7 @@ function selectFinish(p,opts){
   const fin=selectFinishRaw(p,opts);
   const vert=vertOf(p);
   const want=finishKindFor(opts.force,vert.canDunk);
+  const d=dist2d(p.pos,rimPos(p.team));
   if(opts.force==="dunk"&&!vert.canDunk&&fin.kind!=="dunk")fin.cantDunk=true;
   if(want==="layup"&&fin.kind==="dunk"){
     fin.kind="layup";
@@ -11711,7 +11852,27 @@ function selectFinish(p,opts){
     fin.kind="dunk";
     fin.name=(opts.tier||0)>=2?"TOMAHAWK":"ONE-HAND DUNK";
     fin.arm="tomahawk";fin.style=Math.max(fin.style,2000);}
-  fin.name=sanitizeFinishName(fin.name,fin.kind);
+  /* Tap finish inside finger-roll range is a finger roll, every
+     time — speed and turbo tier no longer flip it to a scoop or
+     a renamed dunk. Angle finishes (euro/reverse/up-and-under)
+     and the big man's bank keep their names; they are layups. */
+  if(want==="layup"&&fin.kind==="layup"&&d<=FINGER_ROLL_RANGE&&
+     !/EURO|REVERSE|UP-AND-UNDER|BANK/.test(fin.name)){
+    fin.name="FINGER ROLL";fin.arm="finger";
+    fin.style=Math.min(fin.style,850);}
+  /* Poster label only when he is actually dunking over a
+     defender under the rim with contest/contact; the rim
+     defender is captured here at takeoff, and the outcome
+     re-gates at the finish in resolveDunk. */
+  fin.posterDef=fin.kind==="dunk"?posterDefender(p):null;
+  const ndTake=nearestOpp(p);
+  const defContactTake=ndTake.who?
+    clamp((1.15-ndTake.d)/1.15,0,1):0;
+  fin.posterOver=!!fin.posterDef&&posterGate(fin.kind,
+    dist2d(fin.posterDef.pos,rimPos(p.team)),
+    (fin.posterDef.pos.x-rimPos(p.team).x)*attackDir(p.team)>.55,
+    contestAt(p),defContactTake);
+  fin.name=sanitizeFinishName(fin.name,fin.kind,fin.posterOver);
   return fin;}
 /* Super-open green finish = automatic. A dunk/layup (never a
    floater) with the nearest defender 2.6m+ away, contest ~0,
@@ -11780,13 +11941,19 @@ function startDunk(p,isGB,lvl,opts){
     lookProb:finLook.prob,nearestDef:nearDef.d,contest,
     contact:defContact});
   prob=finModel.prob;
+  /* effective make probability actually rolled (100% only when
+     the super-open green rule guarantees it) — this is the %
+     shown next to the move name at the top */
+  const effProb=prob>=1?1:clamp(prob,.08,isGB?.99:.94);
   touchBall(p);
   ball.mode="dunk";ball.owner=null;ball.gbShot=!!isGB;
   players.forEach(q=>q.hasBall=false);
-  ball.shot={team:p.team,make:prob>=1?true:Math.random()<clamp(prob,.08,isGB?.99:.94),two:false,
+  ball.shot={team:p.team,make:prob>=1?true:Math.random()<effProb,two:false,
     label:fin.name,quality:1,age:0,T:p.dunkDur,shooter:p,dunk:true,resolved:false,
     style:fin.style,tier,contest,kind:fin.kind,alley:!!opts.alley,
-    prob,lookProb:finLook.prob,superOpenGreen:finModel.guaranteed,
+    prob:effProb,lookProb:finLook.prob,superOpenGreen:finModel.guaranteed,
+    posterOver:!!fin.posterOver,posterDef:fin.posterDef||null,
+    posterCandidate:!!fin.posterDef,
     nearestDef:nearDef.d,defContact,
     boardHit:false,rimHit:false,
     bankLayup:!isGB&&(fin.kind==="layup"||fin.kind==="floater")&&
@@ -11795,6 +11962,7 @@ function startDunk(p,isGB,lvl,opts){
   ball.dunkBy=p;G.clockFrozen=true;
   if(p===me()&&fin.cantDunk)showPrompt("No dunk in his legs — layup!",1.4);
   else if(p===me()||opts.alley)showPrompt(fin.name+"!",1.5);
+  showShotProb(ball.shot.prob,fin.name); /* move + ball.shot.prob % */
   feed(fin.name,p.def.name);
 }
 /* Vol.2: press shoot again mid-dunk to alter it into a layup */
@@ -11803,7 +11971,10 @@ function alterDunkToLayup(p){
   if(p.finish&&p.finish.kind!=="dunk")return false;
   p.finish={name:"ALTERED TO LAYUP",kind:"layup",style:600,spin:0,curve:.4,side:1,arm:"finger"};
   ball.shot.label="ALTERED TO LAYUP";ball.shot.style=STYLE.layup;ball.shot.kind="layup";ball.shot.alley=false;
+  ball.shot.posterOver=false;ball.shot.posterDef=null;ball.shot.posterCandidate=false; /* a layup never posters */
   ball.shot.make=ball.shot.make||Math.random()<.45; /* safer, less style */
+  ball.shot.prob=(ball.shot.prob||0)+(1-(ball.shot.prob||0))*.45;
+  showShotProb(ball.shot.prob,"ALTERED TO LAYUP");
   showPrompt("Altered to a layup!",1.3);feed("ALTERED TO LAYUP",p.def.name);
   return true;
 }
@@ -11851,20 +12022,19 @@ function tryShootPress(p,dirX,dirZ){
       if(Math.random()<.75)setTimeout(()=>{if(G.state==="play"&&ball.owner&&ball.owner.team===p.team&&ball.owner!==p)startPass(ball.owner,0,0,false);},260);}
     return;}
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
-  const speed=Math.hypot(p.vel.x,p.vel.z);
   const fade=(dirX||dirZ)?fadeFromDir(p,dirX,dirZ):null;
   /* Gather squares the chest to the hoop immediately. Stick/drift
      direction still chooses fade/lunge travel below; it no longer
      chooses where the shooter faces while the ball is in his hands. */
   faceRimNow(p);
-  /* auto-dunk only on a real drive / point blank — a set player
-     near the rim must still be able to pump fake */
-  if(!fade&&!p.pickedUp&&d<3.4&&(speed>2.7||d<1.4)){
-    /* Near the rim Shoot is tap/hold: TAP = layup, HOLD = dunk.
-       The gather keeps his momentum while the press is read
-       (240ms, same tap window as the pump fake); releasing early
-       lays it up, still holding at 240ms throws it down. A set
-       player (no drive, not point blank) still pump-fakes. */
+  /* Finish range (d <= 3.4m at the press) is tap/hold, at any
+     speed, set or driving, even after a pump fake picked the
+     dribble up: TAP = layup (finger roll inside 2.0m), HOLD
+     240ms = dunk. Outside 3.4m is jumper range: tap = pump
+     fake, hold = jumper. Speed no longer flips a short shot
+     between layup and jumper at the same spot. The gather
+     keeps his momentum while the press is read. */
+  if(shootPressKind(d,fade)==="finish"){
     G.finishPress={p,at:G.time,dir:{x:dirX||attackDir(p.team),z:dirZ||0}};
     p.plant=Math.max(p.plant,.12);
     return;}
@@ -11888,8 +12058,11 @@ function releaseWindow(p){
 function tryShootRelease(p){
   if(G.finishPress&&G.finishPress.p===p){
     const fp=G.finishPress;G.finishPress=null;
+    /* tap = layup, hold past 240ms = dunk — checked here too, so
+       a release landing between update ticks still dunks */
     if(p.hasBall&&G.state==="play")
-      startDunk(p,false,0,{dir:fp.dir,force:"layup"}); /* tap = layup */
+      startDunk(p,false,0,{dir:fp.dir,
+        force:G.time-fp.at>=DUNK_HOLD?"dunk":"layup"});
     return;}
   if(G.chargeBy!==p||G.shotCharge<0)return;
   const c=G.shotCharge;G.shotCharge=-1;G.chargeBy=null;p.anim.charge=false;
@@ -13600,6 +13773,26 @@ function callout(text){
   const c=$("callout");if(!c)return;c.textContent=text;
   c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
 }
+/* Every shot: move name + make probability at the top, next to
+   the callout — "POWER FADE · 72% MAKE". The % is the actual
+   probability rolled for the make (release timing included on
+   jumpers, finish roll on dunks/layups), colored by the same
+   green/yellow/red bands as the shot disk. A block can still
+   erase it in flight; this is the look at release/takeoff. */
+function shotProbText(prob){
+  return Math.round(clamp(prob,0,1)*100)+"% MAKE";}
+function showShotProb(prob,label){
+  const el=$("shotprob");if(!el)return;
+  const pct=shotProbText(prob);
+  el.textContent="";
+  if(label){const name=document.createElement("span");
+    name.textContent=label+" · ";el.appendChild(name);}
+  const val=document.createElement("b");val.textContent=pct;
+  el.appendChild(val);
+  el.className=shotColor(clamp(prob,0,1));
+  G.lastShotProb={prob:clamp(prob,0,1),label:label||"",text:pct,at:G.time};
+  void el.offsetWidth;el.classList.add("show");
+}
 
 /* Loser's ball (Vol. 2): after a make/Gamebreaker the conceding team
    takes it out from under the hoop that was just scored on and pushes
@@ -13676,13 +13869,16 @@ function onScore(team,pts,shot){
     stylePoints(shot.shooter,shot.boardHit?"OFF GLASS":
       shot.fade?(shot.contest>.55?"COLD FADE OVER HIM":"FADEAWAY"):
       shot.two?"DEEP BALL":"BUCKET",shotStyle,{noDecay:true,noCombo:true});}
+  /* shot.dunk flags every finish flight, so layup/floater kind
+     must be checked before the dunk combo label */
   const finishLabel=!shot?"COMBO":
     shot.alley?"ALLEY-OOP COMBO":
-    shot.gbLevel>=2&&shot.dunk?"BUSTED RIM COMBO":
+    shot.gbLevel>=2&&shot.dunk&&shot.kind==="dunk"?"LEVEL 2 COMBO":
     shot.gbLevel?"GAMEBREAKER COMBO":
+    shot.kind==="layup"?"LAYUP COMBO":
+    shot.kind==="floater"?"FLOATER COMBO":
     shot.dunk&&(shot.tier||0)>=3?"SUPER COMBO":
     shot.dunk?"DUNK COMBO":
-    shot.kind==="layup"||shot.kind==="floater"?"LAYUP COMBO":
     shot.two?"LONG RANGE COMBO":"SHORT RANGE COMBO";
   if(team===0)bankComboBonus(finishLabel);else bankCpuComboBonus(finishLabel);
   rimKick(team,shot&&shot.dunk?1:.55);
@@ -15395,15 +15591,24 @@ function resolveDunk(p){
     G.shake=shot.label.includes("GAMEBREAKER")?.5:.34;G.freeze=.1;
     G.excite=1;rimKick(p.team,dunkIt?1.25:.7,approach.x,approach.z);
     AudioSys.dunk();
-    if(posterEligible(finKindOf(p,shot),archOf(p).id,shot.contest)){
-      const near=nearestOpp(p);
-      if(near.who&&near.d<2.2){const pr=recoveryWindow("poster");
-        near.who.stun=Math.max(near.who.stun,pr.stun);
-        near.who.dazed=Math.max(near.who.dazed||0,pr.dazed);
-        near.who.plant=Math.max(near.who.plant,pr.plant);
-        shot.poster=true;
-        feed("POSTER",p.def.name+" over "+near.who.def.name);
-        AudioSys.gasp();callout("POSTER!");}}
+    /* Poster ONLY on a dunk over a defender: the defender who
+       was under the rim at takeoff (shot.posterDef) must still
+       be under it at the finish. No defender there, a layup,
+       or a defender who got out of the way = no poster. */
+    const posterDef=shot.posterCandidate?shot.posterDef:null;
+    const finishDefContact=posterDef?
+      clamp((1.15-dist2d(p.pos,posterDef.pos))/1.15,0,1):0;
+    if(posterDef&&posterDef.fall<=0&&
+       posterGate(finKindOf(p,shot),dist2d(posterDef.pos,rim),
+         (posterDef.pos.x-rim.x)*attackDir(p.team)>.55,
+         shot.contest,Math.max(shot.defContact||0,finishDefContact))){
+      const pr=recoveryWindow("poster");
+      posterDef.stun=Math.max(posterDef.stun,pr.stun);
+      posterDef.dazed=Math.max(posterDef.dazed||0,pr.dazed);
+      posterDef.plant=Math.max(posterDef.plant,pr.plant);
+      shot.poster=true;
+      feed("POSTER",p.def.name+" over "+posterDef.def.name);
+      AudioSys.gasp();callout("POSTER!");}
     onScore(p.team,1,shot);
   }else if(shot.bankLayup){
     G.reboundLive=true;shot.boardHit=true;
@@ -16625,7 +16830,12 @@ function doSpecial(p,ctx){
     if(dBall<2.5&&dist2d(ball.pos,rim)<3.6){
       const prob=.5+(p.def.r.reb-75)*.006+(p.def.r.dunks-75)*.005-dBall*.07
         +(vertOf(p).score-62)*.004; /* grounded guards tip it, bouncy bigs dunk it */
-      if(Math.random()<clamp(prob,.15,.92)){
+      const effProb=clamp(prob,.15,.92);
+      ball.shot=Object.assign({},ball.shot,{prob:effProb,
+        label:vertOf(p).canDunk&&insideArc(p.pos,p.team)?
+          "PUTBACK":"TIP-IN"});
+      showShotProb(ball.shot.prob,ball.shot.label);
+      if(Math.random()<effProb){
         ball.mode="dropping";ball.pos.set(rim.x,rim.y+.16,rim.z);
         ball.vel.set(attackDir(p.team)*.45+p.vel.x*.16*DEV.momentum,-2.2,
           p.vel.z*.16*DEV.momentum);ball.owner=null;
@@ -16785,14 +16995,14 @@ const MOVES=[
  ["Combo multiplier","Chain moves within ~3.4s","Every move adds its value to the combo bank; repeating the same trick cuts its points. A crown beside a trick means the defender stumbled or fell — crown pays a fakeout bonus and unlocks the combo multiplier at 2+ moves. No crown, no bonus and no multiplier. Bonus banks when the chain ends","LIVE"],
  ["Turbo meter","Shift · ZL/L + ZR · TURBO button","Every turbo move depletes the meter — Lv1 trick 18, Lv2 30, Lv3 45 (dunks 16/28/42, Turbo Block 22, sprinting drains). It replenishes only after a beat of not using turbo. Empty meter downgrades the move to what you can afford","LIVE"],
  ["Emote / celebration","E · L3 (left stick click) · EMOTE touch button","Random celebration/taunt from the pool — point, flex, dance, shrug, night-night, shimmy, ear cup, finger wag, bow, shush, muscle, beckon, wave. Works on defense, off-ball, and right after a make; moving or pressing an action cancels instantly. After every made shot the shooter and teammates also celebrate with random picks from the same pool","LIVE"],
- ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button) set or away from rim — driving near rim, tap = layup / hold = dunk","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake picks up your dribble — no double dribble","LIVE"],
+ ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button) outside 3.4m — inside 3.4m tap = layup / finger roll, hold = dunk, at any speed","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake picks up your dribble — no double dribble","LIVE"],
  ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green = 90%+ make, yellow = 30–89% (contest/fade/contact set where in the band), red = under 30%. Perfect-release window is 120–150ms regardless of release speed","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
  ["Fadeaway","K then pull stick away or hard sideways","Harder shot, but you drift back/sideways out of the defender\u2019s hand line \u2014 his contest drops hard. A hand up between ball and hoop still contests a little. Power shoots through the fade/contest penalty: strong players keep more percentage fading over a hand. Open elite fade can still be green (90%+); contested fade lives in yellow. +style over contest","LIVE"],
  ["Forward lunge shot","Shoot while running toward the basket","Not a fade: like Curry stopping at speed, your body lunges forward toward the rim as you rise and lands travelling forward","LIVE"],
- ["Floater / Runner","Drive, K at 2-3.5m contested (small guards)","Over bigs","LIVE"],
- ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Drive + direction + K near rim","By angle/rating/contest. Same super-open green rule: no defender within 2.6m, no contact, green look = layup is 100%","LIVE"],
- ["Dunk (Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster) — pool widens with turbo tier, signature dunk mixes in. POSTER label/stun/callout is dunk-only: layups, floaters and jumpers never poster","Near the rim HOLD Shoot (K) driving; turbo combos (Shift, F, both) = fancier. TAP Shoot near rim = layup instead","Dunks rating + speed + contest; hold past the 240ms tap window. Super open (nearest defender 2.6m+) + green dunk/layup with no defender contact = 100% automatic — bad defense gets punished (a rotating defender can still block it in flight)","LIVE"],
+ ["Floater / Runner","Tap Shoot at 2.15-3.4m contested (small guards)","Over bigs","LIVE"],
+ ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Tap Shoot inside 3.4m (finger roll inside 2.0m; angle finishes by direction)","Finish range is by distance at the press, never speed: inside 3.4m tap = layup/finger roll, hold = dunk; outside 3.4m is jumper range (tap = pump fake, hold = jumper). Euro/reverse/up-and-under/bank by angle/contest/size. Same super-open green rule: no defender within 2.6m, no contact, green look = layup is 100%","LIVE"],
+ ["Dunk (Tomahawk / Two-hand / Windmill / 360 / Cradle / Rock the Baby / Statue / Cuff / Behind-the-Back / Between-the-Legs / Double-clutch / Poster) — pool widens with turbo tier, signature dunk mixes in. POSTER label/stun/callout/replay only on a dunk over a defender under the rim with contest over .4 or defender contact: layups, floaters, jumpers and clear-rim dunks never poster","Inside 3.4m HOLD Shoot (K) 240ms, set or driving; turbo combos (Shift, F, both) = fancier. TAP Shoot inside 3.4m = layup instead (finger roll inside 2.0m). Outside 3.4m = jumper","Dunks rating + contest; hold past the 240ms tap window. Super open (nearest defender 2.6m+) + green dunk/layup with no defender contact = 100% automatic — bad defense gets punished (a rotating defender can still block it in flight)","LIVE"],
  ["Alley-oop","Turbo flashy pass to cutter at rim","Read-based: teammates cut for the lob when the defense gives it up \u2014 weak side, help defender away from the rim, their man trailing, handler inside the arc in the throw window. Handler only throws it if the read is still there; help rotating to the rim kills it. Receiver bends his knees, jumps and reaches over the rim — and it stays blockable: a defender who reads the lob, gets inside reach and times the jump (Block during the lob flight keeps the swat live through the catch) can swat the finish; out of reach is zero, in reach is a real roll, never automatic. Passer AND cutter inside the arc \u2014 no alley-oop from past the three-point line; a deep lob is just a pass. Same line for dunks, Gamebreaker included","LIVE"],
  ["Alter dunk to layup","Press K again mid-dunk","During dunk flight","LIVE"],
  ["Call pick","Space · TOP (X) · PICK","Teammate sprints to the defender's shoulder and sets a solid screen (running into him plants the defender), then chooses by his profile/spacing: pick & roll, pick & pop/catch, pick → baseline, pick & lob, pick & slip, or pick & seal. His nameplate shows the plan. Teammates also call their own pick sometimes when you're pressured. Top button is Pick/Dive only — it never blocks or steals","LIVE"],
@@ -16824,7 +17034,7 @@ const MOVES=[
  ["Gamebreaker (Vol. 2 input)","G · ZL+ZR+Shoot · R / Minus / GB tap","Gamebreaker button (or both controller turbos + Shoot) with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","No arrow/ring — read the lane yourself","Stick only picks the teammate; pass selection weighs lane risk and separation, so a sealed man is not treated as open. Lane defender can intercept, or deflect it along his run/stick direction; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk). Fronted teammates cut/seal/relocate to unseal the lane","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Poke sends the ball along your swipe/stick + handler momentum — behind poke squirts ahead, side poke goes to that wing. Miss = hanging reach","LIVE"],
- ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Super open at the rim (nearest defender 2.6m+, no contact) reads green for a normal finisher, and that green dunk/layup is 100%. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
+ ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Super open at the rim (nearest defender 2.6m+, no contact) reads green for a normal finisher, and that green dunk/layup is 100%. Every shot shows the move name + make % at the top next to the callout (POWER FADE \u00b7 72% MAKE) \u2014 the actual probability rolled, for jumpers, dunks, layups, finger rolls, floaters, Gamebreakers and putbacks. Top callouts are context-accurate: CLOSEOUT COMING only on a real closeout (closeoutSpeed toward the shooter), HAND UP / HAND IN HIS FACE only with a hand actually in the shot line (contestDetail.handInLine), WIDE OPEN/FEET SET only when true, fade = signature move name, and green looks rotate GREEN LIGHT / GREEN BEAN / GREEN GIANT / GREEN ALL DAY / MONEY / GREEN CASH / SPLASH / WET / BUTTER (AUTOMATIC only 95%+), yellow rotates LIVE WITH IT / DECENT / WORKABLE (HAND UP only into a contest), red gets PRAYER / FORCED / NO ANGLE / HEAT CHECK only when deep, forced, angled out, or right after he scored. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
  ["Get open / fronted","Automatic — off-ball teammates","Teammates score spots by separation, pass-lane risk, role (line/big/point/slash), weak side and who reserved the area, re-reading as the defense moves. Fronted by their defender they answer: big seals or backdoors, shooter relocates along the arc, slasher/point V-cuts or backdoors \u2014 no more clustering sealed behind a defender","LIVE"],
  ["Music / SFX mix","Pause settings volume sliders","Music sits under the game by default (about 29% effective vs SFX at full) and ducks on makes/blocks, so bounces, swishes, steals and rim sounds read over the track. Rebalance with the SFX/MUSIC sliders","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets to 24","LIVE"],
@@ -16936,7 +17146,7 @@ function practiceSetup(kind){
    fade:"Fadeaway: hold K, then pull stick/WASD away from basket (right).",
    pass:"Directional Pass: hold toward a teammate + J. Stick picks the receiver — no arrow.",
    cross:"Crossover: hold up/down (W/S) + L to cross that way. Turbo for fancy.",
-   finish:"Finish near rim: TAP Shoot = layup, HOLD Shoot = dunk. Shift (turbo) = fancier dunk. K again mid-dunk = layup. Poster dunks only.",
+   finish:"Finish inside 3.4m: TAP Shoot = layup (finger roll inside 2.0m), HOLD Shoot = dunk. Outside 3.4m = jumper. Shift (turbo) = fancier dunk. K again mid-dunk = layup. Poster only dunking over a defender.",
    steal:"Steal: L swipe front/side/behind — stick aims the lunge, time the dribble rise. Miss prompt + debug panel name the reason. J switch, K block.",
    block:"Block: K / RIGHT (A) swats 360° — stick direction at the press carries your jump (bottom-left = drift bottom-left, neutral = straight). Don't bite the pump fake.",
    gb:"Gamebreaker: meter full. G inside = +1/-1. Step beyond arc + G = +2/-1. Refill = Lv2 +2/-3.",
@@ -17401,7 +17611,7 @@ function scoreReplayLabel(team,shot){
   const label=(shot.label||"").toUpperCase();
   if(shot.gbLevel)return pick(shot.gbLevel===2?"LEVEL 2 GAMEBREAKER":"GAMEBREAKER",shot.gbLevel);
   if(shot.alley||label.includes("ALLEY-OOP"))return pick("ALLEY-OOP");
-  if(shot.kind==="dunk"&&(shot.poster||label.includes("POSTER")))return pick("POSTER");
+  if(shot.kind==="dunk"&&shot.poster)return pick("POSTER"); /* actual poster only */
   if(shot.dunk&&shot.kind==="dunk"&&((shot.tier||0)>=2||(shot.style||0)>=420))
     return pick(shot.label||"ADVANCED DUNK");
   if(ankleClip!=null)return pick("ANKLES INTO THE BUCKET");
@@ -20003,11 +20213,16 @@ function step(dt){
           if(f){me().fadeDir=f;captureShotDrift(me());showPrompt("FADEAWAY…",1);}}
         G.shotCharge+=dt/.72*releaseSpeed(G.chargeBy); /* Shots package: quick vs slow release */
         if(G.shotCharge>=1.12)tryShootRelease(G.chargeBy); /* held too long = late */
-    if(G.finishPress){const fp=G.finishPress;
-      if(!fp.p.hasBall||G.state!=="play")G.finishPress=null;
-      else if(G.time-fp.at>=.24){G.finishPress=null;
-        startDunk(fp.p,false,0,{dir:fp.dir,force:"dunk"});}} /* hold = dunk */
       }
+      /* Hold Shoot in finish range = dunk at 240ms. This MUST
+         stay outside the shotCharge block above: near the rim
+         shotCharge is -1 (no jumper charge ever starts), so
+         nesting it there made the hold timer unreachable and
+         every release fell through to a tap layup. */
+      if(G.finishPress){const fp=G.finishPress;
+        if(!fp.p.hasBall||G.state!=="play")G.finishPress=null;
+        else if(G.time-fp.at>=DUNK_HOLD){G.finishPress=null;
+          startDunk(fp.p,false,0,{dir:fp.dir,force:"dunk"});}}
       if(G.state==="play"&&G.deadTimer>0)G.deadTimer-=dt;
       if(G.state==="dead"){
         G.deadTimer-=dt;
@@ -20263,32 +20478,133 @@ function balanceTests(){
       alleyEdge>0&&alleyEdge<alleyClose,
     detail:"close "+alleyClose.toFixed(3)+" edge "+
       alleyEdge.toFixed(3)+" far "+alleyFar});
-  checks.push({name:"poster dunk only (layup/floater/shot never)",
+  checks.push({name:"poster only dunk over defender under rim",
     prob:1,color:"green",
-    ok:posterEligible("dunk","poster",0)&&posterEligible("dunk","creator",.6)&&
-      !posterEligible("layup","poster",.9)&&!posterEligible("floater","poster",.9)&&
-      !posterEligible("shot","poster",.9)&&
-      sanitizeFinishName("POSTER DUNK","layup")==="CONTACT LAYUP"&&
-      sanitizeFinishName("POSTER DUNK","dunk")==="POSTER DUNK"});
-  checks.push({name:"tap=layup hold=dunk near rim",
+    ok:posterEligible("dunk",1.2,false)&&posterEligible("dunk",1.6,false)&&
+      !posterEligible("dunk",1.61,false)&&!posterEligible("dunk",2.2,false)&&
+      !posterEligible("dunk",1.0,true)&&
+      !posterEligible("layup",.5,false)&&!posterEligible("floater",.5,false)&&
+      !posterEligible("shot",.5,false)&&
+      sanitizeFinishName("POSTER DUNK","layup",true)==="CONTACT LAYUP"&&
+      sanitizeFinishName("POSTER DUNK","dunk",false)==="TOMAHAWK"&&
+      sanitizeFinishName("POSTER DUNK","dunk",true)==="POSTER DUNK"&&
+      sanitizeFinishName("POSTER GAMEBREAKER","shot",false)==="GAMEBREAKER"&&
+      sanitizeFinishName("LEVEL 2 POSTER GAMEBREAKER","dunk",false)===
+        "LEVEL 2 GAMEBREAKER"&&
+      posterGate("dunk",1.2,false,.5,0)&&
+      posterGate("dunk",1.2,false,.2,.3)&&
+      !posterGate("dunk",1.2,false,.4,0)&&
+      !posterGate("dunk",1.2,false,.2,0)&&
+      !posterGate("layup",1.2,false,.9,.9)});
+  checks.push({name:"finish range <=3.4 tap layup/hold dunk, outside jumper",
     prob:1,color:"green",
-    ok:finishKindFor("layup",true)==="layup"&&
+    ok:finishZone(1.4)==="finish"&&finishZone(3.4)==="finish"&&
+      finishZone(3.41)==="jumper"&&finishZone(6.1)==="jumper"&&
+      shootPressKind(2.6,null)==="finish"&&
+      shootPressKind(3.4,null)==="finish"&&
+      shootPressKind(3.41,null)==="jumper"&&
+      shootPressKind(2.0,{x:-1,z:0})==="jumper"&&
+      DUNK_HOLD===.24&&FINGER_ROLL_RANGE===2.0&&
+      finishKindFor("layup",true)==="layup"&&
       finishKindFor("dunk",true)==="dunk"&&
       finishKindFor("dunk",false)==="layup"&&
       finishKindFor(null,true)===null});
+  {const base={color:"yellow",d:5,two:false,fade:false,sigFade:"POWER FADE",
+     contest:.1,contact:0,nearestDef:2.2,closeout:false,closeoutSpeed:0,
+     handInLine:false,setFeet:false,speed:1,wideOpen:false};
+   const lab=o=>shotLabelModel(Object.assign({},base,o),0);
+   const greenRot=[0,1,2,3,4,5,6,7,8].map(i=>shotLabelModel(
+     Object.assign({},base,{color:"green",prob:.92,wideOpen:true,
+       nearestDef:3}),i));
+   const yellowRot=[0,1,2].map(i=>shotLabelModel(
+     Object.assign({},base,{color:"yellow"}),i));
+   checks.push({name:"top callout context accurate + green bean/giant rotate",
+     prob:1,color:"green",
+     ok:lab({closeout:true,closeoutSpeed:3})==="CLOSEOUT COMING"&&
+       lab({closeout:true,closeoutSpeed:1})!=="CLOSEOUT COMING"&&
+       lab({})!=="CLOSEOUT COMING"&&
+       lab({contest:.7,nearestDef:.9,handInLine:true})===
+         "HAND IN HIS FACE"&&
+       lab({contest:.7,nearestDef:.9})==="CONTESTED LOOK"&&
+       lab({contest:.4,handInLine:true})==="HAND UP"&&
+       lab({contest:.4})==="CONTESTED LOOK"&&
+       lab({contest:.4,color:"green",prob:.92})==="CONTESTED LOOK"&&
+       lab({contest:.1})!=="HAND UP"&&
+       lab({fade:true,color:"green"})==="POWER FADE"&&
+       lab({d:11})==="FULL-COURT HEAVE"&&lab({d:9.4})==="DEEP HEAVE"&&
+       lab({wideOpen:true,nearestDef:3,setFeet:true})===
+         "WIDE OPEN — FEET SET"&&
+       lab({speed:3.2})==="ON THE MOVE"&&
+       greenRot.join("/")===
+         "GREEN LIGHT/GREEN BEAN/GREEN GIANT/GREEN ALL DAY/MONEY/"+
+         "GREEN CASH/SPLASH/WET/BUTTER"&&
+       shotLabelModel(Object.assign({},base,
+         {color:"green",prob:.97,wideOpen:true,nearestDef:3}),9)==="AUTOMATIC"&&
+       shotLabelModel(Object.assign({},base,
+         {color:"green",prob:.92,wideOpen:true,nearestDef:3}),9)!=="AUTOMATIC"&&
+       yellowRot.join("/")==="LIVE WITH IT/DECENT/WORKABLE"&&
+       lab({color:"red",contest:.4,nearestDef:1.4})==="FORCED"&&
+       shotLabelModel(Object.assign({},base,
+         {color:"red",contest:.4,nearestDef:1.4}),1)==="NO ANGLE"&&
+       lab({color:"red",d:8,two:true,prob:.1,wideOpen:false,
+         nearestDef:2,setFeet:false,speed:1})==="PRAYER"&&
+       lab({color:"yellow",d:8,two:true,prob:.4,wideOpen:false,
+         nearestDef:2,setFeet:false,speed:1})==="DEEP LOOK"&&
+       shotLabelModel(Object.assign({},base,
+         {color:"red",prob:.1,heatCheck:true}),1)==="HEAT CHECK"&&
+       shotLabelModel(Object.assign({},base,
+         {color:"red",prob:.1,heatCheck:false}),0)==="PRAYER"&&
+       lab({color:"red",prob:.25})==="RED — TOUGH ONE"&&
+       lab({color:"yellow",wideOpen:true,nearestDef:3})!=="GREEN BEAN"&&
+       lab({color:"green",prob:.92,closeout:true,closeoutSpeed:3})===
+         "CLOSEOUT COMING"&&
+       shotProbText(.72)==="72% MAKE"&&shotProbText(1)==="100% MAKE"&&
+       shotProbText(.004)==="0% MAKE",
+     detail:"greenRot "+greenRot.join("/")});}
   if(players.length){ /* forced finishes through the real selector */
-    const p=players[0],rim=rimPos(p.team),save={x:p.pos.x,z:p.pos.z};
+    const p=players[0],rim=rimPos(p.team);
+    const saveAll=players.map(q=>({x:q.pos.x,z:q.pos.z,fall:q.fall}));
+    const saveVel={x:p.vel.x,z:p.vel.z};
+    /* clear rim: no defender under it, so no poster name ever */
+    opponents(p).forEach((q,i)=>{q.pos.x=0;q.pos.z=i%2?6:-6;q.fall=0;});
     p.pos.x=rim.x-attackDir(p.team)*2.2;p.pos.z=0;
-    let layOk=true,dunkOk=true;
+    let layOk=true,dunkOk=true,noPosterOk=true;
     for(let t=0;t<=3;t++)for(let i=0;i<40;i++){
       const lay=selectFinish(p,{tier:t,force:"layup"});
       if(lay.kind==="dunk"||/POSTER/.test(lay.name))layOk=false;
       const dn=selectFinish(p,{tier:t,force:"dunk"});
-      if(vertOf(p).canDunk&&dn.kind!=="dunk")dunkOk=false;}
-    p.pos.x=save.x;p.pos.z=save.z;
+      if(vertOf(p).canDunk&&dn.kind!=="dunk")dunkOk=false;
+      if(/POSTER/.test(dn.name)||dn.posterOver)noPosterOk=false;}
+    /* finger-roll range: tap inside 2.0m, fast or slow, any tier */
+    let fingerOk=true;
+    p.pos.x=rim.x-attackDir(p.team)*1.6;p.pos.z=0;
+    [0,5].forEach(sp=>{p.vel.x=attackDir(p.team)*sp;p.vel.z=0;
+      for(let t=0;t<=3;t++)for(let i=0;i<20;i++){
+        const lay=selectFinish(p,{tier:t,force:"layup"});
+        if(lay.kind!=="layup"||
+           !["FINGER ROLL","BANK LAYUP"].includes(lay.name))fingerOk=false;}});
+    /* layup range outside finger range: tap is not a finger roll */
+    p.pos.x=rim.x-attackDir(p.team)*2.6;p.vel.x=0;
+    let layRangeOk=true;
+    for(let i=0;i<40;i++){
+      const lay=selectFinish(p,{tier:0,force:"layup"});
+      if(lay.name==="FINGER ROLL")layRangeOk=false;}
+    /* defender under the rim: dunk captures him as posterDef */
+    const def=opponents(p)[0];
+    def.pos.x=rim.x-attackDir(p.team)*1.4;def.pos.z=.3;def.fall=0;
+    p.pos.x=rim.x-attackDir(p.team)*2.4;p.pos.z=0;
+    const over=selectFinish(p,{tier:0,force:"dunk"});
+    const posterCapOk=vertOf(p).canDunk?
+      over.posterOver&&over.posterDef===def:!over.posterOver;
+    players.forEach((q,i)=>{q.pos.x=saveAll[i].x;q.pos.z=saveAll[i].z;
+      q.fall=saveAll[i].fall;});
+    p.vel.x=saveVel.x;p.vel.z=saveVel.z;
     checks.push({name:"forced tap layup / hold dunk via selectFinish",
-      prob:1,color:"green",ok:layOk&&dunkOk,
-      detail:"layOk "+layOk+" dunkOk "+dunkOk+" canDunk "+vertOf(p).canDunk});}
+      prob:1,color:"green",
+      ok:layOk&&dunkOk&&noPosterOk&&fingerOk&&layRangeOk&&posterCapOk,
+      detail:"layOk "+layOk+" dunkOk "+dunkOk+" noPoster "+noPosterOk+
+        " finger "+fingerOk+" layRange "+layRangeOk+
+        " posterCap "+posterCapOk+" canDunk "+vertOf(p).canDunk});}
   /* NBA clock: 24 possession / 14 offensive rebound off rim */
   const clk=(team,pending,poss,full)=>shotClockRecovery(team,pending,poss,full==null?24:full);
   checks.push({name:"NBA clock 24 possession, 14 off-reb rim only",
@@ -20523,7 +20839,10 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   shotChestYawModel,wrapAngle,
   get fontStatus(){return fontStatus;},fontsReady,
   getOpenTarget,frontedInfo,frontedResponse,lobRead,claimHelp,balanceTests,alleyBlockProb,
-  posterEligible,sanitizeFinishName,finishKindFor,tryShootPress,tryShootRelease,
+  posterEligible,posterGate,posterDefender,contestDetail,sanitizeFinishName,finishKindFor,
+  finishZone,shootPressKind,FINISH_RANGE,FINGER_ROLL_RANGE,DUNK_HOLD,
+  POSTER_RIM_RANGE,shotLabelModel,GREEN_LINES,YELLOW_LINES,shotProbText,showShotProb,
+  tryShootPress,tryShootRelease,
   telemetry:()=>telemetrySummary(),audioLevels:()=>AudioSys.levels(),
   forceShot(){if(ball.owner)releaseShot(ball.owner,1,0);}};
 
