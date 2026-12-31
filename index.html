@@ -4565,6 +4565,112 @@
   body.phone.portrait #feed{max-width:190px}
 
   /* ================================================================
+     Score presentation lanes (ver 1.0.29; authoritative, last wins)
+     Kevin's screenshot: the EURO STEP LAYUP feed pill and the
+     HOME +1 banner printed on top of each other. Root cause: the
+     feed lane is fixed px under the scorecards while banner /
+     callout / shot-% were % of height, so short/wide stages
+     collapsed them into one lane, and onScore fires the style
+     award and the score banner in the same frame.
+     Kevin approved this exact stack (Dec 30 sketch):
+       scorecards
+       feed lane    EURO STEP LAYUP - 1,000 (move + points, ~2s)
+       callout lane CONTESTED LOOK - 76% MAKE: ONE yellow
+                    Permanent Marker line. The old black shot-%
+                    box is deleted, and the floating duplicate
+                    label at the shooter is gone with it — the
+                    % lives in the callout itself
+       banner lane  HOME +1 / GAMEBREAKER / GAME WINNER (1.5s),
+                    under the callout reserve, never on top of
+                    the feed or callout however short the stage;
+                    preferred 26vh on tall stages (34vh portrait)
+       swing lane   GB +2/-4 boxes under the banner (focus hint
+                    stacks under those). The old duplicate
+                    #swing text no longer fires: the banner
+                    already reads HOME +2 - THEM -1
+     Bottom lane is the combo: COMBO x2 - 2,500 over the chain
+     (CROSSOVER -> EURO STEP) at +0.8s after the make. The combo
+     total no longer replaces the top feed. Speech prompt keeps
+     its own bottom-left lane.
+     The GB2 sunburst title is the one deliberate full-screen
+     takeover. JS mirror: LANE_GEOM / presentationLaneModel,
+     checked in balanceTests.
+     ================================================================ */
+  body{--lane-gap:14px;
+    --lane-feed-top:calc(108px + var(--safe-top));--lane-feed-h:64px;
+    --lane-banner-h:72px;--lane-callout-h:46px;
+    --lane-feed-bottom:calc(var(--lane-feed-top) + var(--lane-feed-h));
+    --lane-callout-top:calc(var(--lane-feed-bottom) + var(--lane-gap));
+    --lane-banner-top:calc(var(--lane-callout-top) +
+      var(--lane-callout-h) + var(--lane-gap));
+    --lane-banner-pref:calc(26 * var(--vh));
+    --lane-under-banner:calc(max(var(--lane-banner-top),
+      var(--lane-banner-pref)) + var(--lane-banner-h) + var(--lane-gap))}
+  body.phone{--lane-feed-top:calc(76px + var(--safe-top));
+    --lane-feed-h:62px;--lane-banner-h:46px;--lane-callout-h:32px}
+  body.phone.portrait{--lane-banner-pref:calc(34 * var(--vh))}
+  body.practice{--lane-feed-top:calc(14px + var(--safe-top))}
+  #topmid,body.phone.playing #topmid,body.stage-rotated.playing #topmid,
+  body.practice #topmid{top:var(--lane-feed-top)}
+  /* banner: top-edge anchored under the feed reserve, font also
+     capped by stage height so short stages shrink it instead of
+     letting it climb into the feed */
+  #banner{top:max(var(--lane-banner-top),var(--lane-banner-pref));
+    transform:translate(-50%,0) rotate(-3deg);
+    font-size:min(clamp(32px,calc(7.5 * var(--vw)),72px),
+      calc(11 * var(--vh)));line-height:.95}
+  #banner.show{animation:bannerlanepop 1.5s ease-out forwards}
+  @keyframes bannerlanepop{
+    0%{opacity:0;transform:translate(-50%,0) rotate(-3deg) scale(.6)}
+    14%{opacity:1;transform:translate(-50%,0) rotate(-3deg) scale(1.06)}
+    24%{transform:translate(-50%,0) rotate(-3deg) scale(1)}
+    78%{opacity:1}100%{opacity:0}}
+  body.phone #banner{top:max(var(--lane-banner-top),var(--lane-banner-pref));
+    font-size:min(clamp(28px,calc(7 * var(--vw)),46px),
+      calc(11 * var(--vh)));width:calc(96 * var(--vw))}
+  body.phone.portrait #banner{
+    top:max(var(--lane-banner-top),var(--lane-banner-pref));
+    font-size:min(clamp(26px,calc(9 * var(--vw)),40px),
+      calc(11 * var(--vh)))}
+  /* single yellow Permanent Marker callout lane between feed
+     and banner; !important beats its inline top/font-size/color
+     from the old % lane */
+  #callout{top:var(--lane-callout-top)!important;
+    color:#ffd23f!important;
+    text-shadow:3px 3px 0 #0a0f1e,6px 6px 0 rgba(0,0,0,.55)!important;
+    transform:translateX(-50%) rotate(-3deg);
+    font-size:min(clamp(20px,calc(4.5 * var(--vw)),38px),
+      calc(7 * var(--vh)))!important;line-height:1.05;
+    max-width:calc(94 * var(--vw));white-space:normal!important;
+    text-align:center}
+  #callout.show{animation:calloutlanepop 1.15s ease-out forwards}
+  /* shot callout+% reads through the make + banner payoff */
+  #callout.show.shot{animation-duration:2.4s}
+  @keyframes calloutlanepop{
+    0%{opacity:0;transform:translate(-50%,0) rotate(-3deg) scale(.6)}
+    14%{opacity:1;transform:translate(-50%,0) rotate(-3deg) scale(1.06)}
+    24%{transform:translate(-50%,0) rotate(-3deg) scale(1)}
+    78%{opacity:1}100%{opacity:0}}
+  body.phone #callout{top:var(--lane-callout-top)!important;
+    font-size:min(clamp(18px,calc(4.5 * var(--vw)),26px),
+      calc(7 * var(--vh)))!important}
+  /* black shot-% box deleted: % lives in the yellow callout */
+  #shotprob{display:none!important}
+  /* bottom combo lane: total over chain, two marker lines */
+  #combotext .cm-combo{display:block;color:#8ee63f;
+    font-size:1.15em;line-height:1.15}
+  #combotext .cm-chain{display:block}
+  #gbswing{top:var(--lane-under-banner);
+    transition:opacity .25s ease,top .25s ease,
+      transform .35s cubic-bezier(.6,0,.3,1),visibility .25s}
+  body.phone #gbswing{top:var(--lane-under-banner)}
+  #swing{top:var(--lane-under-banner)}
+  body.phone #swing{top:auto}
+  #focushint,body.phone #focushint{top:var(--lane-under-banner)}
+  @media(prefers-reduced-motion:reduce){
+    #gbswing{transition:none}}
+
+  /* ================================================================
      Choose Players balanced pass (authoritative; last wins)
      HOME left / AWAY right stays. The player grid gets the wide
      column (larger faces, 2 across), stats become a compact rail
@@ -7217,11 +7323,15 @@ const _teleShot=()=>({n:0,prob:0,contest:0,release:0,makes:0,
   green:0,yellow:0,red:0});
 const TELEMETRY={shots:{user:_teleShot(),mate:_teleShot(),cpu:_teleShot()},
   fronted:{},lob:{reads:0,triggered:0,thrown:0,closed:0},
+  transition:{commits:0,suppressedPullups:0,passAhead:0,finishes:0},
+  variety:{dunkForce:0,catchShoot:0,kickoutLong:0},
   steals:{user:{att:0,win:0},mate:{att:0,win:0},cpu:{att:0,win:0},
     helpClaims:0,laneClaims:0}};
 function resetTelemetry(){
   TELEMETRY.shots={user:_teleShot(),mate:_teleShot(),cpu:_teleShot()};
   TELEMETRY.fronted={};TELEMETRY.lob={reads:0,triggered:0,thrown:0,closed:0};
+  TELEMETRY.transition={commits:0,suppressedPullups:0,passAhead:0,finishes:0};
+  TELEMETRY.variety={dunkForce:0,catchShoot:0,kickoutLong:0};
   TELEMETRY.steals={user:{att:0,win:0},mate:{att:0,win:0},
     cpu:{att:0,win:0},helpClaims:0,laneClaims:0};}
 const teleSide=p=>p===me()?"user":p.team===0?"mate":"cpu";
@@ -8870,11 +8980,13 @@ function renderFrontStage(dt){
    on every loading cover. Bump it on EVERY commit/push so the cover
    always says which build is live. Counting: ver 1.0 baseline, +26
    pushed phases = ver 1.0.26 live; ver 1.0.27 added this stamp.
-   This build is the next patch, ver 1.0.28, if pushed. Semantic
-   bumps after that: patch for fixes (1.0.29), minor for a feature
+   Ver 1.0.28 pushed; this build is the next patch, ver 1.0.29
+   (score presentation lanes: feed / banner / callout / shot-% /
+   GB swing can no longer print on top of each other). Semantic
+   bumps after that: patch for fixes (1.0.30), minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.28";
+const GAME_VERSION="1.0.29";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -10673,14 +10785,59 @@ buildPadMap();retryGamepad();updatePadLabel();
 setInterval(()=>{try{renderPadTest();}catch(_){}},200);
 
 /* ---------------- style points / combo / Gamebreaker ---------------- */
-/* Two lanes, distinct roles (Vol.2): the top lane under the
-   scorecards shows the latest move name with its points under
-   it (topAward) or an event callout (feed: LOSER'S BALL, PICK +
-   ROLL) for ~2s; after a make banks a successful combo it says
-   COMBO with the total. The bottom lane is the move chain
-   (trick + trick + long range combo) for ~3s. A feed that fires
-   in the same beat as a style award is the same event twice, so
-   it yields — possession events always show on top. */
+/* Presentation lanes (ver 1.0.29, Kevin-approved sketch; CSS
+   mirror in the lane block). Top stack, each in its own lane:
+   feed (EURO STEP LAYUP - 1,000) under the scorecards, then ONE
+   yellow Permanent Marker callout carrying the make % itself
+   (CONTESTED LOOK - 76% MAKE; the black shot-% box and the
+   floating duplicate label are deleted), then the HOME +1
+   banner under the callout reserve. onScore fires award +
+   banner in the same frame, so the reserved lanes, not timing
+   luck, keep them apart, and the shot callout reads through
+   the payoff instead of being cleared by it. Bottom lane is
+   the combo: COMBO total over the chain at +0.8s after a banked
+   make — it no longer replaces the top feed. GB swing boxes
+   lane under the banner; the duplicate #swing text no longer
+   fires. A feed that fires in the same beat as a style award
+   is the same event twice, so it yields — possession events
+   always show on top. */
+const LANE_GAP=14;
+const LANE_GEOM={
+  desktop:{feedTop:108,feedH:64,bannerH:72,calloutH:46,gap:LANE_GAP,pref:.26},
+  phone:{feedTop:76,feedH:62,bannerH:46,calloutH:32,gap:LANE_GAP,pref:.26},
+  portrait:{feedTop:76,feedH:62,bannerH:46,calloutH:32,gap:LANE_GAP,pref:.34},
+  practice:{feedTop:14,feedH:64,bannerH:72,calloutH:46,gap:LANE_GAP,pref:.26}};
+function presentationLaneModel(kind,h,safeTop){
+  const g=LANE_GEOM[kind]||LANE_GEOM.desktop;
+  const feedTop=g.feedTop+(safeTop||0),feedBottom=feedTop+g.feedH;
+  const calloutTop=feedBottom+g.gap;
+  const bannerTop=Math.max(calloutTop+g.calloutH+g.gap,h*g.pref);
+  return {feedTop,feedBottom,bannerTop,
+    bannerBottom:bannerTop+g.bannerH,
+    calloutTop,calloutBottom:calloutTop+g.calloutH,
+    underBanner:bannerTop+g.bannerH+g.gap,gap:g.gap};}
+const LANE={bannerUntil:0,calloutUntil:0,shotProbUntil:0};
+function bannerLaneActive(){return performance.now()<LANE.bannerUntil;}
+function calloutLaneActive(){return performance.now()<LANE.calloutUntil;}
+function laneBottom(el){return el?el.offsetTop+el.offsetHeight:0;}
+function laneBelow(el,above,gap){
+  /* !important: #callout's lane top is !important (beats its
+     inline % top), so a normal inline top could never re-lane it */
+  if(el&&above)el.style.setProperty("top",
+    (laneBottom(above)+gap)+"px","important");}
+function laneReset(el){if(el)el.style.removeProperty("top");}
+/* GB swing boxes + focus hint stack under a live banner in one
+   order, each below the last. The callout has its own reserved
+   lane above the banner and never moves. */
+function stackBelowBanner(){
+  if(!bannerLaneActive())return;
+  let above=$("banner");
+  const gb=$("gbswing"),fh=$("focushint");
+  const rows=[
+    [gb&&gb.classList.contains("show")?gb:null,LANE_GAP],
+    [fh&&!fh.hidden?fh:null,LANE_GAP]];
+  rows.forEach(r=>{if(r[0]){laneBelow(r[0],above,r[1]);
+    r[0].dataset.lane="below-banner";above=r[0];}});}
 let lastAwardAt=0,lastFeedAt=0,lastFeedText="";
 const FEED_KEEP=/LOSER|OUT |OUT OF|JUMP BALL|24-SECOND|NO COUNT|LEGEND|TRAINING|BOSS|AIRBALL|OFF THE GLASS|OFF THE BOARD/;
 function feed(text,sub){
@@ -10702,18 +10859,39 @@ function topAward(name,ptsText,extra){
     setTimeout(()=>d.remove(),380);},2000);
 }
 let chainClearTimer=0;
+function chainHtml(chain,finish){
+  return '<span class="cm-chain"><span class="cm-move">'+
+    chain.join(" \u2192 ")+"</span>"+
+    (finish?'<span class="cm-pts"> \u2192 '+finish+"</span>":"")+
+    "</span>";}
 function showChain(chain,finish){
   const el=$("combotext");if(!el||!chain||!chain.length)return;
-  el.innerHTML='<span class="cm-move">'+chain.join(" + ")+"</span>"+
-    (finish?'<span class="cm-pts"> + '+finish+"</span>":"");
+  el.innerHTML=chainHtml(chain,finish);
+  el.style.opacity=1;
+  clearTimeout(chainClearTimer);
+  chainClearTimer=setTimeout(()=>{el.innerHTML="";el.style.opacity=0;},3000);
+}
+/* Bottom combo lane: COMBO total over the chain, ~0.8s after
+   the make so the top move/%/score stack reads first. */
+function showComboBottom(total,count,chain,finish){
+  const el=$("combotext");if(!el)return;
+  el.innerHTML='<span class="cm-combo">COMBO x'+count+" \u00b7 "+
+    total.toLocaleString()+"</span>"+chainHtml(chain,finish);
   el.style.opacity=1;
   clearTimeout(chainClearTimer);
   chainClearTimer=setTimeout(()=>{el.innerHTML="";el.style.opacity=0;},3000);
 }
 function chainName(name){
   return name.replace("👑 ","").replace(/ — ANKLES!$/,"").replace(/!$/,"");}
-function banner(text,color){const b=$("banner");b.textContent=text;
-  b.style.color=color||"#ffd23f";b.classList.remove("show");void b.offsetWidth;b.classList.add("show");}
+function banner(text,color){
+  const b=$("banner");if(!b)return;
+  /* banner lanes under the callout reserve; the shot callout+%
+     stays up and reads through the payoff (approved sketch) */
+  b.textContent=text;b.style.color=color||"#ffd23f";
+  b.dataset.lane="banner";
+  b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
+  LANE.bannerUntil=performance.now()+1500;
+  stackBelowBanner(); /* GB boxes / focus hint re-lane under it */}
 function showPrompt(text,secs){G.prompt=text;G.promptTimer=secs||2.2;}
 /* Commentary under the moves: rotating lines, never the same one
    twice in a row. Kevin asked to see them all — full list is in
@@ -10897,30 +11075,28 @@ function awardCpuGb(pts){
    steal, rebound, hookup and tricks; endings are short/long,
    layup, dunk, alley, gamebreaker, busted rim, super — or a
    defensive block. The bonus only banks on a made basket (or
-   that block): a chain that times out forfeits it. Banking shows
-   COMBO + total on top after the finish points read (~0.8s),
-   and the bottom chain gains its finish for ~3s. */
-function comboTopLater(bank,bonus,mult){
-  const at=lastAwardAt;
-  setTimeout(()=>{if(lastAwardAt===at)
-    topAward("COMBO",(bank+bonus).toLocaleString(),
-      "x"+mult.toFixed(2)+" · +"+bonus.toLocaleString()+" BONUS");},800);
+   that block): a chain that times out forfeits it. Banking
+   shows the chain in the bottom lane at the make, then the
+   COMBO total over it ~0.8s later (top move/%/score reads
+   first; the combo never replaces the top feed). */
+function comboBottomLater(bank,bonus,count,chain,finish){
+  setTimeout(()=>showComboBottom(bank+bonus,count,chain,finish),800);
 }
 function bankCpuComboBonus(finish){
   const bonus=G.cpuComboBonus||0,bank=G.cpuComboBank||0,
-    mult=G.cpuComboMult||1,chain=(G.cpuComboChain||[]).slice();
+    count=G.cpuCombo||0,chain=(G.cpuComboChain||[]).slice();
   G.cpuCombo=0;G.cpuComboBank=0;G.cpuComboFakeouts=0;G.cpuComboBonus=0;
   G.cpuComboNames={};G.cpuComboChain=[];
   if(finish&&bonus>0){G.cpuStylePts=(G.cpuStylePts||0)+bonus;awardCpuGb(bonus);
-    if(chain.length>=2){comboTopLater(bank,bonus,mult);
+    if(chain.length>=2){comboBottomLater(bank,bonus,count,chain,finish);
       showChain(chain,finish);}}}
 function bankComboBonus(finish){
   const bonus=G.comboBonus||0,bank=G.comboBank||0,
-    mult=G.comboMult||1,chain=(G.comboChain||[]).slice();
+    count=G.combo||0,chain=(G.comboChain||[]).slice();
   G.combo=0;G.comboBank=0;G.comboFakeouts=0;G.comboBonus=0;G.comboMult=1;
   G.comboNames={};G.comboChain=[];
   if(finish&&bonus>0){G.stylePts+=bonus;awardGb(bonus,me());
-    if(chain.length>=2){comboTopLater(bank,bonus,mult);
+    if(chain.length>=2){comboBottomLater(bank,bonus,count,chain,finish);
       showChain(chain,finish);}
     AudioSys.riser(3);}
 }
@@ -11609,15 +11785,10 @@ function releaseShot(p,quality,earlyLate){
   if(ball.shot){ball.shot.fade=fade;ball.shot.contest=rawContest;
     ball.shot.look=look.color;ball.shot.prob=prob;
     ball.shot.initDist=init.dist;ball.shot.twoLocked=true;}
-  showShotProb(ball.shot?ball.shot.prob:prob,label); /* move + ball.shot.prob % */
+  showShotProb(ball.shot?ball.shot.prob:prob,label);
   if(!fade)p.fadeDir=null; /* fade keeps fadeDir through landing */
-  if(p===me()||p.team===0)showPrompt(label+(two?" · for 2":" · for 1"),1.6);
-  {const v=p.pos.clone();v.y=p.def.h+.7;v.project(camera);
-   const fb=$("shotfb");fb.textContent=label;
-   fb.style.left=((v.x*.5+.5)*VIEW.w)+"px";
-   fb.style.top=((-v.y*.5+.5)*VIEW.h)+"px";
-   fb.style.color="#"+DISK_COLORS[look.color].toString(16).padStart(6,"0");
-   fb.classList.remove("show");void fb.offsetWidth;fb.classList.add("show");}
+  /* no duplicate prompt / floating label: the yellow callout
+     lane already reads label + % (Kevin, Dec 30) */
 }
 function launchShot(p,make,two,label,quality){
   const rim=rimPos(p.team);
@@ -11961,8 +12132,15 @@ function startDunk(p,isGB,lvl,opts){
   G.lastShotTeam=p.team;G.pendingRebound={team:p.team,rimHit:false};
   ball.dunkBy=p;G.clockFrozen=true;
   if(p===me()&&fin.cantDunk)showPrompt("No dunk in his legs — layup!",1.4);
-  else if(p===me()||opts.alley)showPrompt(fin.name+"!",1.5);
-  showShotProb(ball.shot.prob,fin.name); /* move + ball.shot.prob % */
+  /* callout lane carries the context + % (CONTESTED LOOK · 76%
+     MAKE); the feed lane carries the move name — no duplicate */
+  showShotProb(ball.shot.prob,shotCommentary({
+    fade:false,d,two:false,contest,contact:defContact,
+    nearestDef:nearDef.d,handInLine:contestDetail(p).handInLine,
+    closeout:false,closeoutSpeed:0,color:shotColor(effProb),
+    prob:effProb,wideOpen:contest<.12,setFeet:false,
+    speed:Math.hypot(p.vel.x,p.vel.z),heatCheck:false},
+    archOf(p).sigFade));
   feed(fin.name,p.def.name);
 }
 /* Vol.2: press shoot again mid-dunk to alter it into a layup */
@@ -13771,27 +13949,31 @@ $("intro").addEventListener("pointerdown",e=>{e.preventDefault();
   if(!introJumpPress())skipIntro();});
 function callout(text){
   const c=$("callout");if(!c)return;c.textContent=text;
-  c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
+  laneReset(c);c.dataset.lane="callout";
+  c.classList.remove("show","shot");void c.offsetWidth;
+  c.classList.add("show");
+  LANE.calloutUntil=performance.now()+1150;
 }
-/* Every shot: move name + make probability at the top, next to
-   the callout — "POWER FADE · 72% MAKE". The % is the actual
-   probability rolled for the make (release timing included on
-   jumpers, finish roll on dunks/layups), colored by the same
-   green/yellow/red bands as the shot disk. A block can still
-   erase it in flight; this is the look at release/takeoff. */
+/* Every shot: ONE yellow Permanent Marker callout at the top
+   carrying the make % itself — "CONTESTED LOOK · 76% MAKE".
+   No black box, no duplicate floating label (Kevin, Dec 30).
+   The % is the actual probability rolled for the make (release
+   timing included on jumpers, finish roll on dunks/layups);
+   the disk under the handler still carries the green/yellow/
+   red band. A block can still erase it in flight; this is the
+   look at release/takeoff, and it reads through the make. */
 function shotProbText(prob){
   return Math.round(clamp(prob,0,1)*100)+"% MAKE";}
 function showShotProb(prob,label){
-  const el=$("shotprob");if(!el)return;
   const pct=shotProbText(prob);
-  el.textContent="";
-  if(label){const name=document.createElement("span");
-    name.textContent=label+" · ";el.appendChild(name);}
-  const val=document.createElement("b");val.textContent=pct;
-  el.appendChild(val);
-  el.className=shotColor(clamp(prob,0,1));
   G.lastShotProb={prob:clamp(prob,0,1),label:label||"",text:pct,at:G.time};
-  void el.offsetWidth;el.classList.add("show");
+  const c=$("callout");if(!c)return;
+  c.textContent=(label?label+" \u00b7 ":"")+pct;
+  laneReset(c);c.dataset.lane="callout";
+  c.classList.remove("show","shot");void c.offsetWidth;
+  c.classList.add("show","shot");
+  LANE.calloutUntil=performance.now()+2400;
+  LANE.shotProbUntil=LANE.calloutUntil;
 }
 
 /* Loser's ball (Vol. 2): after a make/Gamebreaker the conceding team
@@ -13920,7 +14102,10 @@ function onScore(team,pts,shot){
   updateScorebug(team);
   if(shot&&shot.gbLevel){clearTimeout(gbSwingTimer);
     gbSwingTimer=setTimeout(()=>{const w=$("gbswing");if(w)w.classList.remove("show");},650);}
-  if(swing){const sw=$("swing");sw.textContent=(team===0?"HOME +":"AWAY +")+pts+swing.replace("THEM","THEM");sw.classList.remove("show");void sw.offsetWidth;sw.classList.add("show");}
+  /* No duplicate #swing line: the banner already reads
+     HOME +2 · THEM −1 and the GB boxes lane under it.
+     One score line, one lane. */
+  const sw=$("swing");if(sw)sw.classList.remove("show");
   /* Replay trigger is the made basket itself, and only high-value
      ones (see scoreReplayLabel). It queues for the dead ball below;
      ordinary layups/jumpers never replay. */
@@ -14219,6 +14404,64 @@ function cpuShootQuality(p){
   const tri=(Math.random()+Math.random()+Math.random())/3; /* bell-ish */
   return clamp(.62+shift+(tri-.5)*.55,.08,1);
 }
+/* Transition lane commit (ver 1.0.29): bots used to reroll a
+   pull-up every AI tick on the break — trailing defender reads
+   as "open", so the lunging midrange/long jumper fired long
+   before the 2.7m finish trigger. Now the handler reads the
+   lane: no defender between him and the rim + speed toward it
+   = commit to the drive, pull-ups suppressed until finish
+   range (3.4m, same as the user), pass-ahead to a clear lane
+   runner beats the pull-up, and a failed pull-up read cools
+   down instead of rerolling next tick. Exceptions: elite
+   shooter wide open past the arc, lane closes, clock low. */
+function transitionLaneModel(o){
+  const clearLane=(o.defAhead||0)===0;
+  const commit=clearLane&&o.distRim>3.4&&o.distRim<9.5&&
+    (o.speedToRim||0)>1.2&&(o.clock==null||o.clock>=4.5);
+  const eliteOpenArc=!!o.eliteOpenArc;
+  return {clearLane,commit,
+    suppressPullup:commit&&!eliteOpenArc,
+    finishNow:o.distRim<=3.4,
+    numbers:(o.attackersAhead||0)-(o.defAhead||0)};}
+/* Bot shot variety by role + openness (ver 1.0.29): dunkers
+   force the dunk in the open instead of defaulting to layups,
+   line shooters catch-and-shoot open corner/wing long balls
+   instead of driving into traffic, bigs don't chuck long ones,
+   and kick-outs find the open corner man. Difficulty still
+   sets read speed/quality — variety comes from role + look. */
+function botVarietyModel(o){
+  const role=o.role||"slash";
+  const dunkProb=o.canDunk?clamp(.25+((o.dunks||60)-60)/60+
+    (o.laneCommit?.25:0)+((o.contest||0)<.4?.15:0)+
+    (role==="big"?.15:role==="slash"?.1:0),0,.95):0;
+  const longOpen=!!o.two&&(o.openSep||0)>1.9&&(o.contest||0)<.3;
+  const catchShootProb=longOpen?clamp(
+    (role==="line"?.85:role==="point"?.6:role==="slash"?.45:.1)+
+    ((o.shots||70)-80)/100+(o.corner?.1:0),0,.95):0;
+  const needAdj=(o.corner?-.1:0)+
+    (role==="line"&&o.two?-.08:0)+(role==="big"&&o.two?.15:0);
+  return {dunkProb:+dunkProb.toFixed(3),
+    catchShootProb:+catchShootProb.toFixed(3),needAdj};}
+function transitionRead(p,rim,distRim,contest){
+  const dx=rim.x-p.pos.x,dz=rim.z-p.pos.z,d=distRim||1;
+  const ux=dx/d,uz=dz/d;
+  let defAhead=0,defBehind=0,nearestAhead=9;
+  opponents(p).forEach(q=>{
+    const rx=q.pos.x-p.pos.x,rz=q.pos.z-p.pos.z;
+    const along=rx*ux+rz*uz,lat=Math.abs(rx*uz-rz*ux);
+    if(along>.3&&along<d&&lat<1.15){defAhead++;
+      nearestAhead=Math.min(nearestAhead,Math.hypot(rx,rz));}
+    else if(along<=-.3)defBehind++;});
+  const attackersAhead=teammates(p)
+    .filter(m=>dist2d(m.pos,rim)<distRim-.5).length;
+  const speedToRim=p.vel.x*ux+p.vel.z*uz;
+  const eliteOpenArc=!insideArc(p.pos,p.team)&&p.def.r.shots>=90&&
+    contest<.12&&nearestOpp(p).d>2.6;
+  const read=transitionLaneModel({distRim,speedToRim,defAhead,
+    attackersAhead,clock:modeRules().clock>0&&!G.clockFrozen?
+      G.clock:null,eliteOpenArc});
+  return Object.assign(read,{defAhead,defBehind,nearestAhead,
+    speedToRim:+speedToRim.toFixed(2),eliteOpenArc});}
 function aiThink(p,dt){
   if(p.dive){p.aiTarget.copy(p.pos);return;}
   const d=aiDiff(p),tier=aiTier(p);
@@ -14366,8 +14609,20 @@ function aiThink(p,dt){
       return;}
     const distRim=dist2d(p.pos,rim),contest=contestAt(p);
     if(p.team===1&&G.cpuGbLevel>0&&distRim<7&&Math.random()<.5){activateGamebreaker(p);return;}
+    p.pullupCd=Math.max(0,(p.pullupCd||0)-dt);
+    p.catchCd=Math.max(0,(p.catchCd||0)-dt);
+    const trans=transitionRead(p,rim,distRim,contest);
+    p.transitionRead=trans;
+    if(trans.commit&&!(p.laneCommitUntil>G.time))
+      TELEMETRY.transition.commits++;
+    if(trans.commit)p.laneCommitUntil=G.time+1.2;
+    else if(!trans.clearLane)p.laneCommitUntil=0;
+    const laneCommit=trans.commit||p.laneCommitUntil>G.time;
     p.aiTarget.copy(rim);p.aiTarget.x-=attackDir(p.team)*1.1;
-    p.aiTarget.z+=Math.sin(G.time*.7+p.idx*2)*1.4; /* probe the lane */
+    if(laneCommit){ /* straight at the rim, no lane probe */
+      p.aiTarget.z=lerp(p.pos.z,rim.z,.55);
+      p.aiSprint=tier>=1;p.aiSpeedMul=tier===0?.9:1.05;}
+    else p.aiTarget.z+=Math.sin(G.time*.7+p.idx*2)*1.4; /* probe the lane */
     const setScreen=teammates(p).find(m=>m.screenPhase==="set");
     if(setScreen&&dist2d(p.pos,setScreen.pos)>1.5){
       p.aiTarget.set(setScreen.pos.x,setScreen.pos.y||0,
@@ -14394,9 +14649,50 @@ function aiThink(p,dt){
     /* crowded after a board: elbow clear-out, likelier by tier */
     if(elbowContext(p)&&Math.random()<[.15,.5,.75,.92][tier]){
       tryElbowClear(p);return;}
-    /* decision quality gates every choice below */
-    if(distRim<2.7&&contest<.55+.25*archOf(p).tend.drive){
-      startDunk(p,false,0,{tier:tier>=3?2:tier===2?1:0});return;}
+    /* decision quality gates every choice below. Finish read
+       starts at the user's 3.4m finish range, not 2.7m. */
+    if(distRim<=3.4&&contest<.55+.25*archOf(p).tend.drive){
+      if(laneCommit)TELEMETRY.transition.finishes++;
+      const variety=botVarietyModel({role:spacingRole(p),
+        canDunk:vertOf(p).canDunk,dunks:p.def.r.dunks,
+        laneCommit,contest});
+      const forceDunk=Math.random()<variety.dunkProb;
+      if(forceDunk)TELEMETRY.variety.dunkForce++;
+      startDunk(p,false,0,{tier:forceDunk?
+          Math.max(tier>=3?2:tier===2?1:0,p.def.r.dunks>=85?2:1):
+          tier>=3?2:tier===2?1:0,
+        force:forceDunk?"dunk":undefined});return;}
+    /* catch-and-shoot: open corner/wing/top long ball by role,
+       instead of driving a good look into traffic */
+    const twoNow=!insideArc(p.pos,p.team)||
+      Math.abs(p.pos.z)>=COURT_MARKS.cornerZ;
+    const cornerNow=twoNow&&Math.abs(p.pos.z)>=COURT_MARKS.cornerZ;
+    if(twoNow&&distRim>3.4&&p.catchCd<=0&&G.clock>=2){
+      const variety=botVarietyModel({role:spacingRole(p),two:true,
+        corner:cornerNow,openSep:nearestOpp(p).d,contest,
+        shots:p.def.r.shots});
+      if(variety.catchShootProb>0){
+        if(Math.random()<variety.catchShootProb&&
+           shotLikelihood(p).prob>=.40){
+          TELEMETRY.variety.catchShoot++;
+          lockShotInitiation(p);
+          p.cpuShootIn=rand(.26,.4)/releaseSpeed(p);
+          p.anim.charge=true;captureShotDrift(p);return;}
+        p.catchCd=1.2;}}
+    /* pass ahead: clear lane runner ahead beats the pull-up,
+       even when the handler himself is open in transition */
+    if(trans.speedToRim>1.2&&distRim>4){
+      const ahead=teammates(p).map(m=>{
+        const mDist=dist2d(m.pos,rim),info=passLaneInfo(p,m,false);
+        return {m,mDist,open:nearestOpp(m).d,sealed:info.sealed};})
+        .filter(x=>x.mDist<distRim-1.5&&x.open>1.8&&!x.sealed)
+        .sort((a,b)=>a.mDist-b.mDist)[0];
+      if(ahead&&(laneCommit||contest>.3)&&
+         (G.clock>=4.5||ahead.mDist<3.4)&&
+         Math.random()<.35+d.passIQ*.65){
+        TELEMETRY.transition.passAhead++;
+        startPass(p,ahead.m.pos.x-p.pos.x,ahead.m.pos.z-p.pos.z,false);
+        return;}}
     if(G.clock<4.5){ if(distRim<3.2)startDunk(p,false,0);
       else{lockShotInitiation(p);p.cpuShootIn=.3/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);} return;}
     const screener=teammates(p).find(m=>m.screenPhase==="go");
@@ -14427,27 +14723,52 @@ function aiThink(p,dt){
       feed("LOB UP!",rimMate.def.name+" — GO GET IT");
       startPass(p,rimMate.pos.x-p.pos.x,rimMate.pos.z-p.pos.z,true,1,false,
         {type:"lob",alleyFor:rimMate});return;}
+    /* kick-out: open corner/wing shooter beats a contested
+       drive/pull-up even before the handler is smothered */
+    const longMate=teammates(p).map(m=>{
+        const info=passLaneInfo(p,m,false);
+        return {m,open:nearestOpp(m).d,sealed:info.sealed,
+          two:!insideArc(m.pos,m.team)||
+            Math.abs(m.pos.z)>=COURT_MARKS.cornerZ};})
+      .filter(x=>x.two&&x.open>2.2&&!x.sealed&&x.m.def.r.shots>=80)
+      .sort((a,b)=>b.open-a.open)[0];
+    if(longMate&&(contest>.3||distRim<7)&&G.clock>=3&&
+       Math.random()<.3+d.passIQ*.7){
+      TELEMETRY.variety.kickoutLong++;
+      startPass(p,longMate.m.pos.x-p.pos.x,
+        longMate.m.pos.z-p.pos.z,false);return;}
     if(contest>.45&&openMate&&openMate.open>2.0&&
        (!openMate.sealed||G.clock<4)&&
        Math.random()<(d.passIQ+.2)*archOf(p).tend.pass){
       startPass(p,openMate.m.pos.x-p.pos.x,openMate.m.pos.z-p.pos.z,
         Math.random()<d.trick*.5);return;}
-    if(tier>=1&&contest>.5&&distRim>2.4&&distRim<8&&p.def.r.shots>74&&
+    if(tier>=1&&contest>.5&&distRim>3.4&&distRim<8&&p.def.r.shots>74&&
        Math.random()<d.shotIQ*(.5+shotProfile(p).fadeBias*.45+
        shotProfile(p).stepbackBias*.4)*archOf(p).tend.shoot){ /* CPU fade/stepback */
       const away=p.pos.clone().sub(nearestOpp(p).who.pos);away.y=0;away.normalize();
       p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);p.cpuShootIn=rand(.32,.48)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
     /* shot selection: Rookie chucks contested/deep, Legend only
-       takes the clean one or moves it on */
+       takes the clean one or moves it on. Lane commit suppresses
+       the pull-up outright; inside finish range there is no
+       pull-up at all; a failed read cools down 1.4s instead of
+       rerolling every AI tick. */
     const contestMax=.58-.30*d.shotIQ;
-    if(distRim<8.6&&contest<contestMax&&
-       Math.random()<(.3+d.shotIQ*.55)*archOf(p).tend.shoot){
-      /* same steep range curve as the disk: deep 2s need a real
-         shooter and a clean look; heaves basically never */
-      const look=shotLikelihood(p);
-      const need=[.30,.42,.52,.60][tier]; /* on the green90/yellow30 scale */
-      if(look.prob>=need||Math.random()<d.mistake*.5){
-        lockShotInitiation(p);p.cpuShootIn=rand(.3,.5)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}}
+    const suppressPullup=laneCommit&&!trans.eliteOpenArc;
+    if(suppressPullup)TELEMETRY.transition.suppressedPullups++;
+    if(distRim>3.4&&distRim<8.6&&contest<contestMax&&
+       !suppressPullup&&p.pullupCd<=0){
+      if(Math.random()<(.3+d.shotIQ*.55)*archOf(p).tend.shoot){
+        /* same steep range curve as the disk: deep 2s need a real
+           shooter and a clean look; heaves basically never */
+        const look=shotLikelihood(p);
+        const need=[.30,.42,.52,.60][tier]+botVarietyModel({
+          role:spacingRole(p),two:twoNow,corner:cornerNow}).needAdj;
+        /* on the green90/yellow30 scale; corner/line shooters
+           need less, bigs need more from long range */
+        if(look.prob>=need||Math.random()<d.mistake*.5){
+          lockShotInitiation(p);p.cpuShootIn=rand(.3,.5)/releaseSpeed(p);p.anim.charge=true;captureShotDrift(p);return;}
+        p.pullupCd=1.4; /* read failed: drive/pass, don't reroll */
+      }else p.pullupCd=.9;}
     if(contest>.45&&Math.random()<d.trick*archOf(p).tend.trick){
       const dir=rim.clone().sub(p.pos).normalize();
       let trickTier=tier===0?0:tier===1?(Math.random()<.35?1:0):
@@ -16842,7 +17163,7 @@ function doSpecial(p,ctx){
         ball.spinVel=p.vel.z*2;ball.spinKick={x:p.vel.z*.05,z:-p.vel.x*.05};
         players.forEach(q=>q.hasBall=false);
         const dunkIt=vertOf(p).canDunk&&insideArc(p.pos,p.team);
-        callout(dunkIt?"PUTBACK!":"TIP-IN!");
+        /* callout lane already reads PUTBACK · % MAKE */
         AudioSys.dunk();rimKick(p.team,dunkIt?.9:.45);G.shake=Math.max(G.shake,dunkIt?.3:.15);
         onScore(p.team,1,{dunk:dunkIt,label:dunkIt?"PUTBACK!":"TIP-IN!",stylePts:dunkIt?DUNK_PTS[1]:STYLE.layup,shooter:p});
         return true;}
@@ -17037,6 +17358,9 @@ const MOVES=[
  ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Super open at the rim (nearest defender 2.6m+, no contact) reads green for a normal finisher, and that green dunk/layup is 100%. Every shot shows the move name + make % at the top next to the callout (POWER FADE \u00b7 72% MAKE) \u2014 the actual probability rolled, for jumpers, dunks, layups, finger rolls, floaters, Gamebreakers and putbacks. Top callouts are context-accurate: CLOSEOUT COMING only on a real closeout (closeoutSpeed toward the shooter), HAND UP / HAND IN HIS FACE only with a hand actually in the shot line (contestDetail.handInLine), WIDE OPEN/FEET SET only when true, fade = signature move name, and green looks rotate GREEN LIGHT / GREEN BEAN / GREEN GIANT / GREEN ALL DAY / MONEY / GREEN CASH / SPLASH / WET / BUTTER (AUTOMATIC only 95%+), yellow rotates LIVE WITH IT / DECENT / WORKABLE (HAND UP only into a contest), red gets PRAYER / FORCED / NO ANGLE / HEAT CHECK only when deep, forced, angled out, or right after he scored. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
  ["Get open / fronted","Automatic — off-ball teammates","Teammates score spots by separation, pass-lane risk, role (line/big/point/slash), weak side and who reserved the area, re-reading as the defense moves. Fronted by their defender they answer: big seals or backdoors, shooter relocates along the arc, slasher/point V-cuts or backdoors \u2014 no more clustering sealed behind a defender","LIVE"],
  ["Music / SFX mix","Pause settings volume sliders","Music sits under the game by default (about 29% effective vs SFX at full) and ducks on makes/blocks, so bounces, swishes, steals and rim sounds read over the track. Rebalance with the SFX/MUSIC sliders","LIVE"],
+ ["Bot transition lane commit","Automatic — CPU + teammate handlers","On a fastbreak the handler reads the lane: no defender between him and the rim plus speed toward it means he commits to the drive — ordinary pull-up jumpers are suppressed, he sprints straight at the rim, and the finish read starts at the same 3.4m finish range you get (dunk/layup/finger roll, floater only if a defender protects the rim). A clear lane runner ahead gets the pass-ahead instead of the handler's midrange pull-up. A failed pull-up read cools down instead of rerolling every AI tick, so higher tiers make better reads rather than rolling more often. Exceptions: elite shooter wide open past the arc, the lane closes, or the shot clock runs low","LIVE"],
+ ["Bot shot variety by role","Automatic — CPU + teammate handlers","Dunkers force the dunk in the open (lane commit, low contest, big/slasher role) instead of defaulting to layups, with the dunk pool widening by Dunks rating. Line shooters catch-and-shoot open corner/wing/top long balls instead of driving a good look into traffic; point guards take the open long one sometimes, slashers less, bigs almost never chuck it. Kick-outs find the open corner/wing shooter (Shots 80+, separation 2.2m+) before a contested drive. Difficulty still sets read speed and shot quality — variety comes from role and openness, not from lower tiers rolling more often","LIVE"],
+ ["Score presentation lanes","Automatic — top + bottom","Top stack, separate lanes: move name + style points under the scorecards, one yellow Permanent Marker callout carrying the make % itself (CONTESTED LOOK · 76% MAKE — no black box, no duplicate label), then the HOME +1 / AWAY +2 banner underneath, never on top of either however short the screen. Bottom lane is the combo: COMBO total over the chain (CROSSOVER → EURO STEP) at +0.8s after a banked make. Gamebreaker +/− boxes lane under the banner; the banner itself carries the swing text, so there is no duplicate swing line","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets to 24","LIVE"],
  ["Player identity / Mine","Practice + Choose Players tabs","Curran is always in Current. Mine holds only your saved Create-a-Baller and stays empty until you LOCK IT IN — presets like King never land in Mine, and picking Curran always gives you Curran's name, model and stats. The free-practice panel docks opposite your scorable hoop and collapses with HIDE","LIVE"],
  ["Shot value (initiation)","Automatic — where you gather","Points are decided where the shot STARTS: inside the arc = 1, beyond the arc = 2. Release, landing and fade drift never change it — a fadeaway gathered inside that drifts past the arc is still 1, and a shot started beyond the arc stays 2 even if momentum carries you in","LIVE"],
@@ -17508,7 +17832,10 @@ function showGbSwing(team,pts,minus){
   const set=(el,val)=>{el.textContent=(val>0?"+":"−")+Math.abs(val);
     el.classList.toggle("neg",val<0);};
   set(home,team===0?pts:-minus);set(away,team===1?pts:-minus);
+  if(!bannerLaneActive()){
+    laneReset(wrap);wrap.dataset.lane="under-banner";}
   wrap.classList.add("show");
+  stackBelowBanner();
   clearTimeout(gbSwingTimer);
   gbSwingTimer=setTimeout(()=>wrap.classList.remove("show"),2200);}
 function showGb2Title(){
@@ -20776,6 +21103,90 @@ function balanceTests(){
      detail:"width "+w.baseWidth.toFixed(2)+" knees "+
        w.leadKnee.toFixed(2)+"/"+w.trailKnee.toFixed(2)+
        " shuffle "+w.shuffleAmp.toFixed(2)});}
+  { /* approved sketch lanes: feed / yellow callout+% / banner
+       on top, combo total+chain bottom, no black % box */
+   const views=[["desktop",720],["desktop",540],["desktop",1080],
+     ["phone",390],["portrait",844],["practice",720]];
+   const models=views.map(v=>presentationLaneModel(v[0],v[1],0));
+   const disjoint=models.every(m=>
+     m.calloutTop>=m.feedBottom+m.gap&&
+     m.bannerTop>=m.calloutBottom+m.gap&&
+     m.underBanner>=m.bannerBottom+m.gap);
+   const bEl=$("banner"),cEl=$("callout"),spEl=$("shotprob"),
+     gbEl=$("gbswing"),comboEl=$("combotext"),feedEl=$("feed");
+   const save=[bEl,cEl,gbEl,comboEl].map(el=>({t:el.innerHTML,
+     c:el.className,top:el.style.top,lane:el.dataset.lane,
+     color:el.style.color,op:el.style.opacity,
+     prio:el.style.getPropertyPriority("top")}));
+   const saveProb=G.lastShotProb,saveFeed=feedEl.innerHTML;
+   showShotProb(.76,"CONTESTED LOOK");
+   const singleCallout=cEl.textContent==="CONTESTED LOOK \u00b7 76% MAKE"&&
+     cEl.classList.contains("show")&&cEl.classList.contains("shot")&&
+     getComputedStyle(spEl).display==="none"&&
+     getComputedStyle(cEl).color==="rgb(255, 210, 63)";
+   banner("HOME +1","#2ee66b");
+   const bannerBelow=bannerLaneActive()&&
+     cEl.classList.contains("show")&&
+     cEl.textContent==="CONTESTED LOOK \u00b7 76% MAKE";
+   showGbSwing(0,2,4);
+   const gbBelow=gbEl.dataset.lane==="below-banner"&&
+     gbEl.classList.contains("show");
+   showComboBottom(2500,2,["CROSSOVER"],"EURO STEP");
+   const comboBottom=comboEl.innerHTML.includes("COMBO x2")&&
+     comboEl.innerHTML.includes("2,500")&&
+     comboEl.innerHTML.includes("CROSSOVER")&&
+     feedEl.innerHTML===saveFeed;
+   [bEl,cEl,gbEl,comboEl].forEach((el,i)=>{
+     el.innerHTML=save[i].t;el.className=save[i].c;
+     if(save[i].top)el.style.setProperty("top",save[i].top,save[i].prio);
+     else el.style.removeProperty("top");
+     el.style.color=save[i].color;el.style.opacity=save[i].op;
+     if(save[i].lane)el.dataset.lane=save[i].lane;
+     else delete el.dataset.lane;});
+   clearTimeout(gbSwingTimer);clearTimeout(chainClearTimer);
+   G.lastShotProb=saveProb;
+   LANE.bannerUntil=0;LANE.calloutUntil=0;LANE.shotProbUntil=0;
+   const varFeedH=parseFloat(getComputedStyle(document.body)
+     .getPropertyValue("--lane-feed-h"));
+   const expectFeedH=document.body.classList.contains("phone")?62:64;
+   checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
+     prob:1,color:"green",
+     ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.29",
+     detail:"desktop720 feedBottom "+models[0].feedBottom+
+       " calloutTop "+models[0].calloutTop+
+       " bannerTop "+models[0].bannerTop+
+       " phone390 bannerTop "+models[3].bannerTop+
+       " varFeedH "+varFeedH});}
+  {const T=o=>transitionLaneModel(Object.assign({distRim:6,
+     speedToRim:4,defAhead:0,attackersAhead:1,clock:20,
+     eliteOpenArc:false},o));
+   checks.push({name:"bot transition lane commit suppresses pullup, finish 3.4",
+     prob:1,color:"green",
+     ok:T({}).commit&&T({}).suppressPullup&&
+       !T({defAhead:1}).commit&&!T({defAhead:1}).suppressPullup&&
+       !T({speedToRim:.5}).commit&&
+       T({eliteOpenArc:true}).commit&&
+       !T({eliteOpenArc:true}).suppressPullup&&
+       !T({clock:3}).commit&&
+       T({distRim:3.4}).finishNow&&!T({distRim:3.41}).finishNow&&
+       T({distRim:9.6}).commit===false&&
+       T({attackersAhead:2}).numbers===2,
+     detail:"clear commit, defender ahead/clock/slow no commit, elite arc exception"});}
+  {const V=o=>botVarietyModel(Object.assign({role:"slash",
+     canDunk:true,dunks:85,laneCommit:true,contest:.1,two:true,
+     corner:true,openSep:2.6,shots:88},o));
+   checks.push({name:"bot variety dunk/corner-long by role+open",
+     prob:V({}).catchShootProb,color:"green",
+     ok:V({}).dunkProb>.8&&V({canDunk:false}).dunkProb===0&&
+       V({role:"line"}).catchShootProb>.9&&
+       V({role:"big",shots:65}).catchShootProb<.2&&
+       V({openSep:1.2}).catchShootProb===0&&
+       V({contest:.5}).catchShootProb===0&&
+       V({role:"line"}).needAdj<0&&V({role:"big"}).needAdj>0,
+     detail:"dunk "+V({}).dunkProb+" lineCatch "+
+       V({role:"line"}).catchShootProb+" bigCatch "+
+       V({role:"big",shots:65}).catchShootProb});}
   checks.push({name:"embedded fonts loaded (Marker/Anton/Oswald/Barlow)",
     prob:fontStatus.permanentMarker?1:0,color:"green",
     ok:fontStatus.permanentMarker&&fontStatus.anton&&
@@ -20840,6 +21251,9 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get fontStatus(){return fontStatus;},fontsReady,
   getOpenTarget,frontedInfo,frontedResponse,lobRead,claimHelp,balanceTests,alleyBlockProb,
   posterEligible,posterGate,posterDefender,contestDetail,sanitizeFinishName,finishKindFor,
+  presentationLaneModel,LANE_GEOM,banner,callout,showGbSwing,showComboBottom,showChain,
+  transitionLaneModel,transitionRead,botVarietyModel,
+  get lane(){return LANE;},get gameVersion(){return GAME_VERSION;},
   finishZone,shootPressKind,FINISH_RANGE,FINGER_ROLL_RANGE,DUNK_HOLD,
   POSTER_RIM_RANGE,shotLabelModel,GREEN_LINES,YELLOW_LINES,shotProbText,showShotProb,
   tryShootPress,tryShootRelease,
