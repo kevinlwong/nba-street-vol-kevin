@@ -1892,8 +1892,7 @@
     body.stage-rotated #teamselect .ts-teams{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     body.stage-rotated .unibox{bottom:190px}
   }
-</style>
-<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script>
+</style> <script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script>
 </head>
 <body>
 <div id="stage">
@@ -6190,7 +6189,15 @@ const hemi=new THREE.HemisphereLight(0xffc79a,0x24313d,.82);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffb066,1.95);
 sun.position.set(-18,16,-14);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;
+/* Shadow frustum must cover the whole court AND the apron strip
+   the camera sees beside it: at +-20/+-16 the map edge cut across
+   the foreground apron next to the painted key and rendered as a
+   solid black half-rhombus wedge by the stick (ver 1.0.33).
+   Wider bounds + normalBias keep player shadows clean with no
+   edge wedge or acne; the painted key itself is untouched. */
+sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;
+sun.shadow.camera.near=2;sun.shadow.camera.far=72;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=.03;
 scene.add(sun);
 const rimLight=new THREE.DirectionalLight(0x9fd8ff,.72);
 rimLight.position.set(14,9,16);scene.add(rimLight); /* cool rim from camera side */
@@ -6604,7 +6611,10 @@ function makeHoop(side){ /* side=+1 hoop at +x */
      board face at 11.78, rim at 3.05 just under the square */
   const board=new THREE.Mesh(new THREE.BoxGeometry(.07,1.07,1.83),
     new THREE.MeshStandardMaterial({map:boardTex,transparent:true,roughness:.25,metalness:.1}));
-  board.position.set(side*COURT.boardX,3.43,0);board.castShadow=true;g.add(board);
+  board.position.set(side*COURT.boardX,3.43,0);
+  /* transparent glass board must not cast a solid shadow wedge
+     across the key (ver 1.0.33); the pole still grounds the hoop */
+  board.castShadow=false;g.add(board);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.235,.028,10,28),
     new THREE.MeshStandardMaterial({color:0xff5a1f,metalness:.6,roughness:.35}));
   rim.rotation.x=Math.PI/2;rim.position.set(side*COURT.rimX,COURT.rimY,0);g.add(rim);
@@ -9230,14 +9240,16 @@ function renderFrontStage(dt){
    on every loading cover. Bump it on EVERY commit/push so the cover
    always says which build is live. Counting: ver 1.0 baseline, +26
    pushed phases = ver 1.0.26 live; ver 1.0.27 added this stamp.
-   Ver 1.0.31 pushed; this build is the next patch, ver 1.0.32
-   (explicit shot-fake pass cancel + mobile SHOOT->PASS slide,
-   CPU shot-fake reads, and a longer multi-angle game-winner
-   replay before the win screen).
+   Ver 1.0.32 pushed; this build is the next patch, ver 1.0.33
+   (black shadow wedge beside the left painted key removed:
+   wider sun shadow frustum + bias so the shadow-map edge no
+   longer cuts a solid half-rhombus across the apron by the
+   stick, and the transparent backboard no longer casts a
+   solid shadow. Painted key and everything else unchanged).
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.32";
+const GAME_VERSION="1.0.33";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -22247,7 +22259,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.32",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.33",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -22468,7 +22480,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.32"&&
+     ok:GAME_VERSION==="1.0.33"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
