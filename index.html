@@ -2045,7 +2045,7 @@
         <div class="ctlrow"><b>TRICK / STEAL</b><span>Yellow, diagonal right of Shoot: trick on offense · steal on defense · jump/rebound on a loose ball</span></div>
         <div class="ctlrow"><b>PASS / SWITCH</b><span>Green, smaller, under Trick: pass on offense · switch on defense or a loose ball</span></div>
         <div class="ctlrow"><b>EMOTE</b><span>Small button: random celebration/taunt — tap it right after a make, move to cancel</span></div>
-        <div class="ctlrow"><b>TURBO · PICK/GB</b><span>Push the stick to the outer ring (or hold TURBO) to sprint · small button: PICK on offense — gold GB only on offense with the ball when ready, never on defense — DIVE on defense, loose ball or shot in the air</span></div>
+        <div class="ctlrow"><b>TURBO · PICK/GB</b><span>Tap TURBO to toggle auto-turbo on/off for the rest of the game — on: sprint + turbo tier, meter drains as you move; off: stick pushed far still sprints free, no tier, no drain · small button: PICK on offense (white arrow marks your pick setter) — gold GB only on offense with the ball when ready, never on defense — DIVE on defense, loose ball or shot in the air</span></div>
         <div class="ctlrow"><b>MENUS</b><span>Tap · 🔊 top-right for sound · ⟳ icon top-left for landscape · stick appears wherever your left thumb lands</span></div>
         <h3 class="ctl-device">🎮 CONTROLLER</h3>
         <div class="ctlrow"><b>LEFT STICK / D-PAD</b><span>Move · menu hover</span></div>
@@ -2053,7 +2053,7 @@
         <div class="ctlrow"><b>RIGHT (A)</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
         <div class="ctlrow"><b>LEFT (Y)</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>TOP (X)</b><span>Pick · Dive</span></div>
-        <div class="ctlrow"><b>ZL / ZR</b><span>Turbos · both + a button = special</span></div>
+        <div class="ctlrow"><b>ZL / ZR</b><span>Turbos · both + a button = special · hold ZR over a second = auto-turbo on/off for the rest of the game</span></div>
         <div class="ctlrow"><b>L3 (LEFT STICK CLICK)</b><span>Emote — random celebration/taunt</span></div>
         <div class="ctlrow"><b>RIGHT STICK</b><span>Flick = directional pass · menus scroll</span></div>
         <div class="ctlrow"><b>R / − · +</b><span>Special / Gamebreaker · Pause</span></div>
@@ -2064,7 +2064,7 @@
         <div class="ctlrow"><b>K</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
         <div class="ctlrow"><b>L</b><span>Trick · Steal</span></div>
         <div class="ctlrow"><b>SPACE</b><span>Pick · Dive</span></div>
-        <div class="ctlrow"><b>SHIFT</b><span>Turbo (hold) — sprint, fancy tricks/dunks, Turbo Block</span></div>
+        <div class="ctlrow"><b>SHIFT</b><span>Turbo (hold) — sprint, fancy tricks/dunks, Turbo Block · hold over a second = auto-turbo on/off for the rest of the game</span></div>
         <div class="ctlrow"><b>E</b><span>Emote — random celebration/taunt (anytime you are on your feet; move to cancel)</span></div>
         <div class="ctlrow"><b>G · P · M</b><span>Special / Gamebreaker · Pause · Sound</span></div>
         <div class="ctlrow"><b>SHOT DISK</b><span>Green = 90%+ make · yellow = 30–89% · red = under 30%. Open and set helps; contest/fade/contact pull it down — Power shoots through them. Super open + green dunk/layup, no defender contact = 100%.</span></div>
@@ -4822,6 +4822,139 @@
     font-weight:400}
   #scorebug,.sb-team .nm,#sb-target{
     font-family:var(--font-hud)!important;font-style:normal}
+
+  /* ================================================================
+     Native mobile landscape placement fix (ver 1.0.31;
+     authoritative, last wins)
+     Kevin's Safari screenshots: the whole touch cluster sat in
+     the top half of the court, SHOOT/TRICK overlapped the AWAY
+     card and sound/pause, and the speech prompt printed over
+     the feed lane. Two stacked causes, both "shifted up":
+     1 Double-counted bottom reserve. The final cluster design
+       anchors #touchbtns at bottom:0 and puts --touch-bottom
+       inside every slot, but the older
+       body.phone.landscape #touchbtns{bottom:8px+phone-bottom}
+       rule outranks body.touch #touchbtns{bottom:0} on
+       specificity, so the container AND each button added the
+       reserve — PASS floated ~160px off the bottom edge.
+     2 Phantom host reserve. --phone-bottom forced 76px in
+       landscape / 96px in portrait even in a plain mobile
+       browser, where the visual viewport already excludes the
+       browser chrome and no host tab bar overlays the page.
+       The reserve now comes only from the real safe area and
+       the host's --bottom-padding; the embedded (iframe) host
+       keeps its tab-bar reserve, and rotated mode keeps its
+       own rule above.
+     Short landscape stages also compress the presentation
+     lanes (feed/callout/banner) so the swing lane clears the
+     bottom combo lane, and the speech prompt drops to its
+     lane above the stick, clear of the feed.
+     ================================================================ */
+  body.phone:not(.embedded):not(.stage-rotated){
+    --phone-bottom:max(var(--safe-bottom),var(--host-bottom),10px)}
+  body.embedded.phone:not(.stage-rotated){
+    --phone-bottom:max(var(--safe-bottom),var(--host-bottom),72px)}
+  /* cluster container pinned to the stage corner; the reserve
+     lives inside the slots exactly once */
+  body.phone.landscape.touch #touchbtns,
+  body.phone.portrait.touch #touchbtns{right:0;bottom:0}
+  /* compressed presentation lanes for short landscape stages */
+  body.phone.landscape{--lane-gap:10px;--lane-feed-h:48px;
+    --lane-callout-h:28px;--lane-banner-h:40px}
+  /* speech prompt: above the stick, under the feed lane */
+  body.phone.landscape.playing #prompt{
+    bottom:calc(108px + var(--phone-bottom));
+    max-width:min(260px,calc(38 * var(--vw)));
+    font-size:12.5px;padding:6px 10px 7px}
+  body.phone.landscape #musiccard{
+    bottom:calc(108px + var(--phone-bottom))}
+  /* SPECIAL pill: clear above the cluster, below sound/pause */
+  body.phone.landscape.touch #specialbtn{
+    bottom:calc(152px + var(--touch-bottom))}
+  /* swing lane: top-anchored under the banner like gbswing;
+     the old phone bottom rules referenced --touch-bottom,
+     which is scoped to #touch, so bottom computed invalid
+     and the lane floated to its static spot */
+  body.phone #swing{top:var(--lane-under-banner);bottom:auto}
+  /* auto-turbo latch lit state (button hides while automatic;
+     see syncTurboBtn — this covers the toggle-off flash) */
+  body.touch #touchbtns .slot-turbo.autoturbo{
+    background:#ffd23f;color:#17102b;border-color:#fff;
+    box-shadow:0 0 14px rgba(255,210,63,.7),0 3px 10px rgba(0,0,0,.4)}
+
+  /* ================================================================
+     Mobile HUD declutter (ver 1.0.31; authoritative, last wins)
+     Kevin's screenshots: fonts too big, everything cluttered.
+     Same font families, smaller sizes. Rotate hugs the left
+     edge under HOME; sound/pause shrink and step diagonally
+     up-right hugging the right edge under AWAY; speech prompt
+     sits bottom-left; combo is two smaller rows max; banner
+     lane stays under the scorecards. The mobile TURBO button
+     is a tap on/off toggle: off = stick pushed far sprints
+     free, no tier, no drain; on = sprint + turbo tier,
+     draining while you move. Lit gold while on.
+     ================================================================ */
+  /* smaller scorecards */
+  body.phone .teamhud{padding:3px 7px 4px}
+  body.phone .th-logo{width:26px;height:26px}
+  body.phone .th-name{font-size:9px}
+  body.phone .th-score{font-size:18px;min-width:32px}
+  body.phone .th-bar.gb{height:6px}
+  body.phone .th-bar.turbo{height:4px}
+  /* smaller feed / callout / banner, lanes under the cards */
+  body.phone.landscape{--lane-feed-top:calc(64px + var(--safe-top))}
+  body.phone.playing .feeditem{font-size:13px;padding:3px 10px 4px}
+  body.phone.playing .feeditem small{font-size:9px}
+  body.phone.playing .feeditem.award small{font-size:12px}
+  body.phone #callout{font-size:min(20px,calc(6 * var(--vh)))!important}
+  body.phone #banner{font-size:min(34px,calc(9 * var(--vh)))}
+  body.phone.playing #topmid{width:min(480px,calc(72 * var(--vw)))}
+  /* combo: two rows max, smaller, bottom-center lane */
+  body.phone #combotext{font-size:11.5px;line-height:1.12;
+    max-width:min(280px,calc(34 * var(--vw)));padding:3px 10px 5px}
+  body.phone #combotext .cm-combo,
+  body.phone #combotext .cm-chain{white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  body.phone #combotext small{font-size:8.5px}
+  /* speech prompt: bottom-left corner */
+  body.phone.landscape.playing #prompt{
+    left:calc(8px + var(--safe-left));right:auto;
+    bottom:calc(8px + var(--phone-bottom));top:auto;
+    max-width:min(230px,calc(34 * var(--vw)));
+    font-size:12px;padding:6px 10px 7px}
+  body.phone.landscape #musiccard{
+    left:calc(8px + var(--safe-left));
+    bottom:calc(72px + var(--phone-bottom));
+    width:min(200px,calc(40 * var(--vw)))}
+  /* Rotate: small, hugging the left edge under HOME */
+  body.phone.playing #rotatebtn{
+    left:calc(6px + var(--safe-left));
+    top:calc(58px + var(--safe-top));
+    width:32px;height:32px;min-width:32px;min-height:32px;
+    font-size:15px}
+  /* sound/pause: smaller, diagonal up-right, hugging the
+     right edge under the AWAY card (pause highest/rightmost) */
+  body.phone.playing #topbtns{
+    top:calc(58px + var(--safe-top));
+    right:calc(6px + var(--safe-right));gap:0}
+  body.phone.playing #topbtns .iconbtn{
+    min-width:32px;min-height:32px;width:32px;height:32px;
+    padding:2px;font-size:11px}
+  body.phone.playing #soundbtn{
+    top:calc(66px + var(--safe-top));
+    right:calc(42px + var(--safe-right));
+    width:32px;height:32px;font-size:14px}
+  /* small white arrow above the pick setter's head, only
+     while the pick is live (come / set / go) */
+  #pickarrow{position:absolute;left:0;top:0;display:none;
+    transform:translate(-50%,-100%);color:#fff;font-size:15px;
+    line-height:1;pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6);
+    animation:pickarrowbob .5s ease-in-out infinite alternate}
+  @keyframes pickarrowbob{
+    from{margin-top:0}to{margin-top:4px}}
+  @media(prefers-reduced-motion:reduce){
+    #pickarrow{animation:none}}
 </style>
 
 
@@ -7656,7 +7789,7 @@ function looseBall(vel,reason,opts){
 }
 
 /* ---------------- feel settings (session only) ---------------- */
-const SET={sens:1,deadzone:.16,buffer:.14,camZoom:1,camHeight:1,shotAssist:1,touchOpacity:.7,controlsOpacity:.7,volume:.75,gameSpeed:'street',trickStyle:'random',plates:'context',hudScale:'small',touchSize:56,volSfx:1,volMusic:.34,volMc:.8,volCrowd:.85,mobileTurbo:'auto',layoutOverride:'auto',shotIndicator:'on',replay:'auto',controlsHud:'on'};
+const SET={sens:1,deadzone:.16,buffer:.14,camZoom:1,camHeight:1,shotAssist:1,touchOpacity:.7,controlsOpacity:.7,volume:.75,gameSpeed:'street',trickStyle:'random',plates:'context',hudScale:'small',touchSize:56,volSfx:1,volMusic:.34,volMc:.8,volCrowd:.85,layoutOverride:'auto',shotIndicator:'on',replay:'auto',controlsHud:'on'};
 const SPEED_MUL={slow:.88,street:1.0,fast:1.14};
 /* Developer Lab tunables (session only; lab code exports them).
    Defaults = Vol.2 cool, not crack: planted first step, real weight
@@ -7813,8 +7946,7 @@ function buildSettings(){
     '<button id="namestylebtn" style="flex:1.2;min-height:44px;background:#241547;color:#ffd23f;border:2px solid #ffd23f;font-weight:900"></button></label>'+
     '<label style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="flex:1">Layout (device gate)</span>'+
     '<button id="layoutbtn" style="flex:1.2;min-height:44px;background:#241547;color:#ffd23f;border:2px solid #ffd23f;font-weight:900"></button></label>'+
-    '<label style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="flex:1">Mobile turbo</span>'+
-    '<button id="mturbobtn" style="flex:1.2;min-height:44px;background:#241547;color:#ffd23f;border:2px solid #ffd23f;font-weight:900"></button></label>'+
+
     '<label style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="flex:1">HUD scale</span>'+
     '<button id="hudbtn" style="flex:1.2;min-height:44px;background:#241547;color:#ffd23f;border:2px solid #ffd23f;font-weight:900"></button></label>'+
     '<label style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="flex:1">Nameplates</span>'+
@@ -7854,8 +7986,6 @@ function buildSettings(){
     v=>({auto:"AUTO — detect device (default)",
       phone:"PHONE — force touch layout",
       pc:"PC — force keyboard/controller layout"})[v]);
-  cyc("mturbobtn",["always","auto","hold"],()=>SET.mobileTurbo,v=>SET.mobileTurbo=v,
-    v=>({always:"ALWAYS ON",auto:"AUTO JOYSTICK (outer ring) — default",hold:"HOLD BUTTON"}[v]));
   cyc("hudbtn",["small","medium","large"],()=>SET.hudScale,
     v=>{SET.hudScale=v;applyHudScale();},
     v=>v.toUpperCase()+(v==="small"?" — default":""));
@@ -9054,14 +9184,13 @@ function renderFrontStage(dt){
    on every loading cover. Bump it on EVERY commit/push so the cover
    always says which build is live. Counting: ver 1.0 baseline, +26
    pushed phases = ver 1.0.26 live; ver 1.0.27 added this stamp.
-   Ver 1.0.29 pushed; this build is the next patch, ver 1.0.30
-   (pick coverage reads: over/under/switch/hedge/drop plus
-   lower-tier ball-watch/miscommunication, screener reacts to the
-   coverage, slightly more dunk/layup hang, replays at 0.9x).
+   Ver 1.0.30 pushed; this build is the next patch, ver 1.0.31
+   (native mobile landscape placement: touch cluster, prompt
+   and presentation lanes anchored to the real bottom edge).
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.30";
+const GAME_VERSION="1.0.31";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -9950,6 +10079,26 @@ function buildPadMap(){
 function padLiveText(){return padDiagnosticsText();}
 const input={x:0,z:0,rawX:0,rawZ:0,sx:0,sz:0,turbo:false,modifier:false,rsCool:0,
   pressed:{},held:{}};
+/* Auto-turbo toggle (ver 1.0.31): tap the mobile TURBO
+   button to switch turbo on/off for the rest of the game
+   (Shift / pad ZR held over a second toggles the same latch
+   on PC/controller). On = tier 1 + sprint, meter drains
+   while sprinting and refills when you stop. Off = stick
+   pushed far still sprints free, no tier and no drain.
+   Resets every match. */
+let autoTurbo=false,turboHoldStart=0,turboHoldFired=false;
+function syncTurboBtn(){
+  const b=document.querySelector("#touchbtns .slot-turbo");
+  if(!b)return;
+  b.classList.toggle("autoturbo",autoTurbo);
+  b.setAttribute("aria-pressed",autoTurbo?"true":"false");}
+function toggleAutoTurbo(){
+  autoTurbo=!autoTurbo;syncTurboBtn();
+  showPrompt(autoTurbo?"AUTO TURBO ON":"AUTO TURBO OFF",1.6);
+  if(navigator.vibrate)navigator.vibrate(autoTurbo?[18,40,18]:18);}
+function resetAutoTurbo(){
+  autoTurbo=false;turboHoldStart=0;turboHoldFired=false;
+  input.autoTurbo=false;syncTurboBtn();}
 const inputBuffer={};
 function press(act){input.pressed[act]=true;input.held[act]=true;
   inputBuffer[act]=performance.now();}
@@ -10163,7 +10312,9 @@ const stickVec={x:0,z:0};
     const rec={btn:b,act:b.dataset.act,sx:e.clientX,sy:e.clientY,
       swiping:b.dataset.swipe==="1"};
     activePointers.set(e.pointerId,rec);
-    if(!rec.swiping)press(rec.act);
+    /* TURBO is a tap on/off toggle, not a hold */
+    if(rec.act==="turbo")toggleAutoTurbo();
+    else if(!rec.swiping)press(rec.act);
     return rec;};
   const releaseBtn=(e,cancelled)=>{
     const rec=activePointers.get(e.pointerId);if(!rec)return;
@@ -10631,12 +10782,12 @@ function pollInput(){
   if(keys.KeyW||keys.ArrowUp)z-=1;   if(keys.KeyS||keys.ArrowDown)z+=1;
   x+=stickVec.x;z+=stickVec.z;
   input.turbo=!!input.held.turbo;input.modifier=!!input.held.modifier;
-  const stickMag=Math.hypot(stickVec.x,stickVec.z);
   input.sprintTurbo=input.turbo;
-  if(document.body.classList.contains("touch")){
-    if(SET.mobileTurbo==="always"&&stickMag>.12)input.sprintTurbo=true;
-    else if(SET.mobileTurbo==="auto"&&stickMag>.82)input.sprintTurbo=true;
-  }
+  /* toggle OFF: stick pushed far still sprints, free — no
+     turbo tier, no meter drain. Toggle ON adds tier + drain. */
+  input.freeSprint=!autoTurbo&&
+    document.body.classList.contains("touch")&&
+    Math.hypot(stickVec.x,stickVec.z)>.82;
   if(input.sprintTurbo&&!input.wasSprintTurbo&&navigator.vibrate)navigator.vibrate(8);
   input.wasSprintTurbo=input.sprintTurbo;
   const pads=safeGetGamepads();
@@ -10769,6 +10920,15 @@ function pollInput(){
   }
   if(practiceNavMode){x=0;z=0;input.turbo=false;input.modifier=false;
     input.sprintTurbo=false;} /* stick is hovering the panel, not running */
+  /* hold Turbo >1s toggles the auto-turbo latch (once per hold) */
+  if(input.turbo&&G.state==="play"){
+    if(!turboHoldStart)turboHoldStart=performance.now();
+    else if(!turboHoldFired&&performance.now()-turboHoldStart>1000){
+      turboHoldFired=true;toggleAutoTurbo();}}
+  else{turboHoldStart=0;turboHoldFired=false;}
+  input.autoTurbo=autoTurbo;
+  if(autoTurbo&&G.state==="play"){
+    input.turbo=true;input.sprintTurbo=true;}
   const m=Math.hypot(x,z);if(m>1){x/=m;z/=m;}
   input.rawX=x;input.rawZ=z;
   input.tier=(input.turbo?1:0)+(input.modifier?2:0); /* only L/R turbos: 1,2,both=3 */
@@ -13561,16 +13721,36 @@ function updateControlledLabel(){
   $("controlled").textContent=p.def.name+" #"+(p.def.number!=null?p.def.number:"");
 }
 const plateEls=[];
+let pickArrowEl=null;
 function buildPlates(){
   const wrap=$("nameplates");wrap.innerHTML="";plateEls.length=0;
   for(let i=0;i<6;i++){const d=document.createElement("div");d.className="plate";
     wrap.appendChild(d);plateEls.push(d);}
+  pickArrowEl=document.createElement("div");
+  pickArrowEl.id="pickarrow";pickArrowEl.textContent="▼";
+  pickArrowEl.setAttribute("aria-hidden","true");
+  wrap.appendChild(pickArrowEl);
+}
+/* small white arrow above your pick setter's head, only
+   while the pick is live (screenPhase come/set/go) */
+function updatePickArrow(){
+  if(!pickArrowEl)return;
+  const setter=G.state==="play"&&players.find(p=>
+    p.team===0&&p.screenPhase&&p.mesh.root.visible);
+  if(!setter){pickArrowEl.style.display="none";return;}
+  const v=new THREE.Vector3(setter.pos.x,
+    setter.y+(setter.def.h||1.95)+.38,setter.pos.z).project(camera);
+  if(v.z>1){pickArrowEl.style.display="none";return;}
+  pickArrowEl.style.display="block";
+  pickArrowEl.style.left=clamp((v.x*.5+.5)*VIEW.w,14,VIEW.w-14)+"px";
+  pickArrowEl.style.top=((-v.y*.5+.5)*VIEW.h)+"px";
 }
 function lastNameOf(d){
   if(d.fullName&&nameStyle==="close"){
     const parts=d.fullName.trim().split(/\s+/);return parts[parts.length-1].toUpperCase();}
   return d.name;}
 function updatePlates(){
+  updatePickArrow();
   if(!players.length||SET.plates==="off"||["menu","over","pause"].includes(G.state)||creatorOpen){
     plateEls.forEach(el=>el.style.display="none");return;}
   const handler=ball.owner;
@@ -15170,8 +15350,9 @@ function updatePlayer(p,dt){
   if(G.state==="play"&&G.deadTimer<=0){
     if(p===me()){
       mx=input.x;mz=input.z;
-      sprint=(input.sprintTurbo||input.turbo)&&G.turbo>1&&Math.hypot(mx,mz)>.1;
-      if(sprint){G.turbo=Math.max(0,G.turbo-24*DEV.turboDrain*dt);G.turboDelay=.5;}
+      const turboSprint=(input.sprintTurbo||input.turbo)&&G.turbo>1;
+      sprint=(turboSprint||input.freeSprint)&&Math.hypot(mx,mz)>.1;
+      if(sprint&&turboSprint){G.turbo=Math.max(0,G.turbo-24*DEV.turboDrain*dt);G.turboDelay=.5;}
       if(G.chargeBy===p){mx*=.12;mz*=.12;}
     }else{
       aiThink(p,dt);
@@ -18604,6 +18785,7 @@ function startMatch(){
   applyBaller();
   makePlayers();buildPlates();
   G.score=[flowSpot||0,0];G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];
+  resetAutoTurbo();
   G.trickCounts={};G.stylePts=0;G.cpuStylePts=0;G.lastStyleName=null;
   G.clockFrozen=false;G.shotCharge=-1;G.chargeBy=null;G.pendingTakeout=null;G.pendingRebound=null;
   G.stats={pts:0,dunks:0,steals:0,blocks:0,tricks:0,bestCombo:0};
@@ -18640,6 +18822,7 @@ function toSetup(){ /* Return to Menu from pause / win / practice */
   creatorOpen=false;PR.slow=1;
   $("hud").hidden=true;$("menu").hidden=false;$("intro").hidden=true;
   G.score=[0,0];G.clock=possessionClock();G.pendingRebound=null;G.turbo=100;G.gb=0;G.gbLevel=0;G.cpuGb=0;G.cpuGbLevel=0;
+  resetAutoTurbo();
   G.combo=0;G.comboTimer=0;G.comboChain=[];G.cpuComboChain=[];G.freeze=0;G.shake=0;G.excite=0;G.deadTimer=0;
   G.slowmo=0;G.slowScale=1;G.camPush=0;G.shotCharge=-1;G.chargeBy=null;
   G.pendingTakeout=null;G.pendingPossession=null;G.giveAndGo=null;G.gbActive=0;
@@ -20720,7 +20903,7 @@ function updateHUD(dt){
     spBtn.classList.toggle("show",!!ctx&&document.body.classList.contains("touch"));
     if(ctx)spBtn.textContent="★ "+ctx.label;}
   const stickEl=$("stick");
-  if(stickEl){const on=input.sprintTurbo&&G.turbo>1;
+  if(stickEl){const on=(input.sprintTurbo&&G.turbo>1)||input.freeSprint;
     stickEl.style.borderColor=on?"#f2a03d":"rgba(255,255,255,.65)";
     stickEl.style.boxShadow=on?"0 0 0 3px rgba(242,160,61,.45),0 0 18px rgba(242,160,61,.5)":"none";}
   if(G.mode==="practice"&&ball.owner===players[0]){
@@ -21030,7 +21213,8 @@ function step(dt){
       const refill=(ball.mode==="loose"||!userOffense())?18:
         (players.length&&archOf(players[0]).id==="twoway"?16:13);
       G.turboDelay=Math.max(0,(G.turboDelay||0)-dt);
-      if(G.turboDelay<=0&&!input.turbo&&!input.sprintTurbo)
+      if(G.turboDelay<=0&&((!input.turbo&&!input.sprintTurbo)||
+          (input.autoTurbo&&Math.hypot(input.x,input.z)<=.1)))
         G.turbo=clamp(G.turbo+dt*refill,0,100);
       G.cpuTurboDelay=Math.max(0,(G.cpuTurboDelay||0)-dt);
       if(G.cpuTurboDelay<=0)G.cpuTurbo=clamp((G.cpuTurbo==null?100:G.cpuTurbo)+dt*13,0,100);if(G.mode==="practice"&&PR.inf){G.turbo=100;if(G.gbLevel===0){G.gbLevel=1;G.gbWindow=30;}}
@@ -21120,7 +21304,7 @@ function fitCamera(){
   renderer.setSize(VIEW.w,VIEW.h);
 }
 addEventListener("resize",fitCamera);
-addEventListener("orientationchange",()=>[0,60,250,600].forEach(t=>setTimeout(fitCamera,t)));
+addEventListener("orientationchange",()=>[0,60,250,600,1200].forEach(t=>setTimeout(fitCamera,t)));
 if(window.visualViewport){visualViewport.addEventListener("resize",fitCamera);visualViewport.addEventListener("scroll",fitCamera);}
 addEventListener("contextmenu",e=>{if(e.target.closest("#game,#touch,.overlay"))e.preventDefault();});
 fitCamera();applyHudScale();
@@ -21603,11 +21787,12 @@ function balanceTests(){
    LANE.bannerUntil=0;LANE.calloutUntil=0;LANE.shotProbUntil=0;
    const varFeedH=parseFloat(getComputedStyle(document.body)
      .getPropertyValue("--lane-feed-h"));
-   const expectFeedH=document.body.classList.contains("phone")?62:64;
+   const expectFeedH=document.body.classList.contains("phone")?
+     (document.body.classList.contains("landscape")?48:62):64;
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.30",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.31",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -21822,6 +22007,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get lastInput(){return lastInput;},get device(){return DEVICE;},detectDeviceLayout,
   get kbFocus(){return kbFocus;},get embedded(){return EMBEDDED;},
   get view(){return VIEW;},get forcedLandscape(){return forcedLandscape;},
+  get autoTurbo(){return autoTurbo;},syncTurboBtn,resetAutoTurbo,toggleAutoTurbo,
   setForcedLandscape,logicalPoint,logicalDelta,logicalRect,
   palmFrame,gripCenter,visiblePresetPicks,ensureQuaternius,
   buildQuaterniusPlayer,poseQuaternius,placeBallInHand,
