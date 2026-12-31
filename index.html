@@ -5395,14 +5395,24 @@ function pumpFakeModel(t){
   const u=clamp(t==null?0:t,0,1);
   const lift=Math.sin(u*Math.PI);
   const phase=u<.28?"set":u<.58?"rise":u<.86?"cancel":"settle";
-  const hip=lerp(.30,.15,lift),knee=lerp(.62,.32,lift);
+  const hip=lerp(.34,.20,lift),knee=lerp(.70,.42,lift);
   return {phase,lift:+lift.toFixed(3),
     clipPhase:.06+lift*.30,mask:"fake",legWeight:0,pelvisWeight:0,
-    mocapWeight:.55,footLiftL:0,footLiftR:0,airborne:false,
-    ballH:.98+lift*.40,ballFwd:.34,ballSide:.14,
-    lHip:hip,rHip:hip,lKnee:knee,rKnee:knee,hipZ:.24,
-    hipsX:lerp(.18,-.02,lift),crouch:lerp(.58,.30,lift),
-    hipRise:+(lift*.055).toFixed(3)};}
+    /* ver 1.0.41 root fix: NO mocap at all on the fake. The old
+       .55 weight x .35 arm/spine mask still rode the shot-gather
+       crossfade (hands up, lean back) over the manual pose, and
+       the decaying previous clip applied at full mask while the
+       weight fell. Manual keyframes own arms/spine/legs/root. */
+    mocapWeight:0,footLiftL:0,footLiftR:0,airborne:false,
+    ballH:1.02+lift*.34,ballFwd:.32,ballSide:.10,ballSync:"both",
+    /* hands stay ON the ball at chest height: elbows bent, arms
+       forward-up only to the sell, never overhead hands-up */
+    armPitch:lerp(-.95,-1.42,lift),guidePitch:lerp(-1.02,-1.30,lift),
+    armElbow:lerp(-1.35,-1.02,lift),guideElbow:lerp(-1.30,-1.08,lift),
+    lHip:hip,rHip:hip,lKnee:knee,rKnee:knee,hipZ:.27,
+    /* hipsX never negative: no lean-back airborne read */
+    hipsX:lerp(.24,.10,lift),crouch:lerp(.62,.40,lift),
+    hipRise:+(lift*.04).toFixed(3)};}
 /* Pump-fake dribble legality (ver 1.0.37, Kevin/NBA rule): a fake
    before the dribble is used leaves the dribble LIVE — drive,
    trick, pass or shoot after it, no pivot restriction. Only a
@@ -5492,15 +5502,62 @@ function pivotFootModel(o){
   const swing=Math.cos(stepU*Math.PI*2);
   return {offX,offZ,jabX,jabZ,stepU:+stepU.toFixed(3),
     plantedFootLift:0,freeFootLift:+freeLift.toFixed(3),
-    freeHip:+(lerp(.28,swing*.58-.06,stepAmt)).toFixed(3),
-    freeKnee:+(lerp(.60,.54+.86*freeLift,stepAmt)).toFixed(3),
-    freeHipZ:+(-.24-.30*freeLift).toFixed(3),
+    freeHip:+(lerp(.28,swing*.70-.08,stepAmt)).toFixed(3),
+    freeKnee:+(lerp(.60,.62+1.02*freeLift,stepAmt)).toFixed(3),
+    freeHipZ:+(-.24-.34*freeLift).toFixed(3),
     plantedHip:.28,plantedKnee:.60,plantedHipZ:.24,
     footX:(o.bodyX||0)+offX,footZ:(o.bodyZ||0)+offZ,
     bodyX:(o.footX||0)-offX+jabX,
     bodyZ:(o.footZ||0)-offZ+jabZ,
     clip:"pivot",mask:"pivot",
     clipPhase:.24+stepU*.12};}
+/* Pivot step state (ver 1.0.41, Kevin: still no pivot animation
+   on live 1.0.39). Old trigger fired ONE .42s cycle only when the
+   stick direction CHANGED by >.55rad, and was suppressed during
+   the .5s fake — holding one direction (the natural input) gave
+   one brief step then a stuck rotate-in-place. Now: any held
+   stick direction steps repeatedly, a direction change restarts
+   the cycle toward the new direction, input during the fake is
+   buffered and steps the moment the fake ends, and releasing
+   the stick settles both feet planted. Pure model so balance
+   tests can simulate held/changed/buffered input frame by frame. */
+const PIVOT_STEP_DUR=.42;
+function pivotStepModel(o){
+  o=o||{};const dt=Math.max(0,o.dt||0);
+  let cycle=o.cycle||0,t=o.t||0,ang=o.ang==null?null:o.ang;
+  const mag=o.mag||0,fake=!!o.fake;
+  let buffered=!!o.buffered,started=false,restarted=false;
+  if(mag>.3){
+    const want=o.wantAng||0;
+    let da=ang==null?9:want-ang;
+    while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+    if(fake){buffered=true;ang=want;}
+    else if(ang==null||Math.abs(da)>.55){
+      cycle=0;t=PIVOT_STEP_DUR;ang=want;started=true;
+      restarted=Math.abs(da)>.55&&da!==9;}
+    else ang=want;
+  }else if(mag<=.18){ang=null;buffered=false;}
+  if(!fake&&buffered&&mag>.3){buffered=false;
+    if(t<=0){cycle=0;t=PIVOT_STEP_DUR;started=true;}}
+  if(t>0&&!fake){
+    t=Math.max(0,t-dt);cycle=(cycle+dt/PIVOT_STEP_DUR)%1;
+    if(t===0){cycle=0;
+      if(mag>.3){t=PIVOT_STEP_DUR;started=true;}}} /* held = repeat */
+  const stepping=t>0&&!fake;
+  return {cycle:+cycle.toFixed(4),t:+t.toFixed(4),ang,buffered,
+    started,restarted,stepping,
+    stepAmt:stepping?clamp(mag,0,1):0,
+    freeFootLift:stepping?
+      +Math.sin(cycle*Math.PI).toFixed(3):0};}
+/* Grounded-hold render state (ver 1.0.41): fake / pivot / triple
+   threat must render manual-only with sole ground contact, no
+   mocap crossfade/layer/root-scale fight. Pure for tests. */
+function groundedHoldModel(o){
+  o=o||{};const hold=!!(o.hasBall&&(o.fake||o.pickedUp||
+    o.tripleThreat));
+  return {hold,mocapWeight:hold?0:null,crossfade:hold?0:null,
+    layerWeight:hold?0:null,rootScaleLerp:hold?0:null,
+    soleGroundContact:hold,ballSync:hold&&o.fake?"both":null};}
 const SKIN_TONES=[0xf6d7b8,0xf0c8a0,0xe0aa7e,0xc98a5a,0xa66a3f,0x8a5a3b,0x5d3a22,0x3d2617];
 const HAIR_STYLES=["crop","buzz","waves","afro","braids","cornrows","twists","durag","bandana","flattop","pony","mohawk","bald"];
 const HAIR_COLORS=[0x14100c,0x3a2410,0x6b4423,0xb5522a,0xc9c2b4,0xf0e6d2,0x7a2e4a,0x2e5c8f];
@@ -9345,7 +9402,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.39";
+const GAME_VERSION="1.0.41";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -11397,7 +11454,7 @@ function tryEmote(p){
   if(p.y>.05||p.fall>0||p.stun>0||p.dive||p.dazed>0)return false;
   if((p.speedNow||0)>2.8)return false;
   const a=p.anim||{};
-  if(a.shoot>0||a.trick>0||a.block>0||a.steal>0||a.pass>0||a.charge)return false;
+  if(a.shoot>0||a.trick>0||a.block>0||a.steal>0||a.pass>0||a.charge||a.fake>0||p.pickedUp)return false; /* emote never overrides fake/pivot pose */
   if(G.time-(p.emoteAt||-9)<.35)return false;
   p.emoteAt=G.time;p.emote=null;
   startCelebration(p,"manual");
@@ -12584,7 +12641,7 @@ function blockCatapultModel(elapsed,turbo,blockSpeedMul){
   const legFold=u<setEnd?seg(0,setEnd)*.25:
     u<riseEnd?lerp(.25,1,seg(setEnd,riseEnd)):
     u<chopEnd?1:lerp(1,0,seg(chopEnd,1));
-  const contactAt=dur*.585; /* chop crossing ~90-135deg */
+  const contactAt=dur*.52; /* chop crossing ~90-135deg */
   return {phase,angleDeg:+angle.toFixed(1),dur:+dur.toFixed(3),u:+u.toFixed(3),
     setDur:+(dur*setEnd).toFixed(3),contactAt:+contactAt.toFixed(3),
     chopStart:+(dur*loadEnd).toFixed(3),chopEnd:+(dur*chopEnd).toFixed(3),
@@ -12641,7 +12698,8 @@ function clearGatherStimulus(p){if(p)p._stimulusLiveSeq=0;}
    side (turbo snatch read allows either hand up). */
 function blockContactModel(o){
   o=o||{};
-  const thr=o.kind==="dunk"?.85:o.kind==="gather"?.75:.80;
+  const thr=(o.kind==="dunk"?.85:o.kind==="gather"?.75:.80)+
+    (o.user?.15:0);
   const sideOk=o.sideMatch!==false||!!o.turbo;
   return {threshold:thr,sideOk,
     touched:!!o.chopping&&sideOk&&(o.areaDist==null?9:o.areaDist)<=thr};}
@@ -13067,8 +13125,19 @@ function tryShootRelease(p){
     p.fakeCount=(p.fakeCount||0)+1;
     p.fadeDir=null;p.shotDrift=null;p.shotInit=null;p.anim.fake=.5;
     p.plant=fakeModel.plant;
-    p.y=0;p.vy=0;p.fadeHold=0;p._shotClip=null;p._shotPhase=null;
-    p.vel.x*=.12;p.vel.z*=.12;p.speedNow=0; /* grounded fake, no floating lean */
+    /* ver 1.0.41: clear EVERY leftover that made the fake read
+       airborne/stuck — shot-face hold (blocked pivot turning),
+       jump load/drive (overrode the fake pose branch), accel
+       lean (velocity kill spiked lean-back), land, spin/elbow,
+       and residual velocity (stride pose + drift). Feet plant
+       where he stands; the sell is body+ball only. */
+    p.y=0;p.vy=0;p.fadeHold=0;p.shotFaceHold=0;
+    p._shotClip=null;p._shotPhase=null;p._shotChestYaw=0;
+    p.jumpLoad=0;p.jumpDrive=0;p.land=0;p.spinAnim=0;
+    p.anim.elbow=0;p.leanX=0;p.leanZ=0;p.wasAir=false;
+    p.vel.set(0,0,0);p.speedNow=0;
+    if(p._mocap){p._mocap.prevPose=null;p._mocap.layerW=0;
+      p._mocap.weight=0;}
     clearGatherStimulus(p);
     if(fakeModel.pickedUp){
       p.pickedUp=true;p.dribbleState="dead";p.fakeGoUntil=0;
@@ -13077,8 +13146,7 @@ function tryShootRelease(p){
       p.pivotPos={x:pf.footX,z:pf.footZ};p.pivotJab=0;
       p.pivotStep=0;p.pivotTurnVel=0;p.pivotStepMark=0;
       p.pivotStepCycle=0;p.pivotStepT=0;p.pivotInputAng=null;
-      p.pivotJabX=0;p.pivotJabZ=0;
-      p.vel.x*=.25;p.vel.z*=.25;
+      p.pivotJabX=0;p.pivotJabZ=0;p.pivotBuffered=false;
     }else{
       /* dribble still live: brief go-window lets stick/trick
          cancel the tail of the fake into the drive */
@@ -13308,11 +13376,11 @@ function tryTrick(p,dirX,dirZ,tier){
 function recoveryWindow(kind,opts){
   opts=opts||{};const chain=opts.chain||0;
   const lock=opts.lockdown?.88:1;
-  if(kind==="steal")return {
-    reach:Math.min(2.6,(1.45+chain*.4)*lock*(opts.intoTrick?1.3:1)),
-    stun:.85+chain*.25+(opts.intoTrick?.35:0),plant:.7,
-    fall:opts.intoTrick?1.15:0,
-    open:opts.intoTrick?2.0:1.7+chain*.25};
+  if(kind==="steal"){const pr=clamp(opts.pressure||0,0,1);
+    const major=!!opts.peak||!!opts.trickedMajor;
+    return {reach:Math.min(2.2,(major?1.55:.85+pr*.55+chain*.15)*lock),
+    stun:major?.95:.45+pr*.35+chain*.08,plant:major?.65:.45,
+    fall:major?1.15:0,open:major?2.0:1.25+pr*.5+chain*.1};}
   if(kind==="lane")return {
     reach:Math.min(2.3,(1.3+chain*.35)*lock),
     stun:.75+chain*.22,plant:.65,open:1.5};
@@ -13382,7 +13450,7 @@ function stealWindupModel(prog,outcome){
     prog<.72?pose(lunge,thru,seg(.46,.72)):
     pose(thru,end,seg(.72,1));
   const fallMax=outcome==="tricked"?1.22:
-    outcome==="whiff"?.84:outcome==="success"?.10:.84;
+    outcome==="beaten"?.84:outcome==="success"?.10:.32;
   return {phase:prog<.22?"load":prog<.46?"swipe":
       prog<.72?"follow":outcome==="success"?"recover":"fall",
     prog,outcome,contactProg:STEAL_CONTACT_PROG,
@@ -13404,12 +13472,59 @@ function stealWindupModel(prog,outcome){
    back up in the last beat of the recovery window */
 function stealFallEnv(pose,now){
   if(!pose||pose.contactAt==null)return 0;
-  if(pose.outcome!=="whiff"&&pose.outcome!=="tricked")return 0;
+  if(pose.outcome!=="beaten"&&pose.outcome!=="tricked")return 0;
   const t=now-pose.contactAt,dur=pose.fallDur||1.45;
   if(t<0||t>dur)return 0;
   const down=clamp(t/.38,0,1),downE=down*down*(3-2*down);
   const up=clamp((dur-t)/.55,0,1),upE=up*up*(3-2*up);
   return Math.min(downE,upE);}
+/* Kevin ver 1.0.41: BACKEND-ONLY steal pressure meter (no HUD).
+   A little stealing is fine; spam builds pressure, peak/tricked-major falls. Idle
+   handler adds little, live dribble medium, trick/major whiff
+   high. Success resets. Decay .06/s: spaced swipes shed it. */
+function stealPressureModel(context,before,dt){
+  const inc={idle:.10,dribble:.20,trick:.42,major:.50,
+    success:-9}[context]?? .20;
+  const decayed=Math.max(0,(before||0)-.06*Math.max(0,dt||0));
+  const after=context==="success"?0:clamp(decayed+inc,0,1);
+  return {context,increment:inc,before:+(before||0).toFixed(3),
+    decayed:+decayed.toFixed(3),after:+after.toFixed(3),
+    peak:after>=1,decayPerSec:.06};}
+function stealPressureNow(p){
+  const dt=G.time-(p.stealPressureAt??G.time);
+  p.stealPressure=Math.max(0,(p.stealPressure||0)-.06*Math.max(0,dt));
+  p.stealPressureAt=G.time;return p.stealPressure;}
+function addStealPressure(p,context){
+  const before=stealPressureNow(p);
+  const m=stealPressureModel(context,before,0);
+  p.stealPressure=m.after;p.stealPressureAt=G.time;return m;}
+/* Pure steal probability. Front+close is the best chance, never
+   a 3% guaranteed fall: held/triple-threat ball is ONE penalty,
+   no global .72 tax, trick protection is strong not absolute. */
+function stealProbModel(o){
+  const parts={
+    base:.13+(o.steals-o.handles)*.0028,
+    dist:.10-Math.max(0,o.d-.85)*.16,
+    angle:o.frontDot*.07,exposure:(o.exposure||0)*.06,
+    hand:o.handDist<.55?.09:o.handDist<.78?.045:
+      o.handDist<.95?-.01:-.09,
+    height:o.held?-.12:o.bh>=.45&&o.bh<=1.02?.06:
+      o.bh<.3?-.09:o.bh>1.25?-.12:0,
+    trick:o.trickExposure||0,
+    handlerSpeed:o.handlerSpeed>5?
+      (o.zone==="back"&&o.closing>1.5?.03:-.06):
+      (o.protect&&o.handlerSpeed<1.2?-.07:0),
+    momentum:clamp(o.closing||0,-2,4)*.015,
+    aim:o.aimMag?o.aimDot*.05:0,
+    facing:o.defFaceDot<-.2?-.07:o.defFaceDot<.35?-.025:.015,
+    behindProtected:(o.zone==="back"&&o.protect&&o.exposure<0)?-.10:0,
+    elbowTuck:o.elbowTuck?-.14:0,
+    lockdown:o.lockdown?.03:0,spam:-(o.chain||0)*.05};
+  let prob=Object.values(parts).reduce((a,b)=>a+b,0);
+  if(o.tricking)prob*=o.trickKind==="spin"||
+    o.trickKind==="behindback"?.35:.55;
+  prob=clamp(prob*(o.devMult??1),.02,.45);
+  return {prob:+prob.toFixed(4),parts};}
 function stealSideAtPress(p){
   const fx=Math.sin(p.face),fz=Math.cos(p.face);
   return ((ball.pos.x-p.pos.x)*fz-(ball.pos.z-p.pos.z)*fx)>=0?1:-1;}
@@ -13465,7 +13580,11 @@ function defenseAim(p,targetPos){
     const ca=Math.cos(err),sa=Math.sin(err);
     const rx=ax*ca-az*sa,rz=ax*sa+az*ca;ax=rx;az=rz;
     mag*=rand(.85,1);}
-  if(mag<.18)return {x:0,z:0,mag:0,source:"neutral"};
+  if(mag<.18){if(p===me()&&targetPos){
+      const dx=targetPos.x-p.pos.x,dz=targetPos.z-p.pos.z,
+        d=Math.hypot(dx,dz)||1;
+      return {x:dx/d,z:dz/d,mag:.65,source:"neutral-to-ball"};}
+    return {x:0,z:0,mag:0,source:"neutral"};}
   const m=Math.hypot(ax,az)||1;
   return {x:ax/m,z:az/m,mag:Math.min(1,mag),source};
 }
@@ -13559,7 +13678,7 @@ function palmBallCheck(p,fast,onlySide){
    on palm-to-ball distance (CPU positioning is automatic; the
    user's timing is manual). CPU gets a smaller tier-scaled
    version so Legend hands still feel long. */
-const palmAssist=p=>p===me()?.12:[0,.01,.02,.04][aiTier(p)]||0;
+const palmAssist=p=>p===me()?.22:[0,.01,.02,.04][aiTier(p)]||0;
 function palmSnap(p,hit,maxDist){
   if(!hit||hit.cur>maxDist||hit.cur<=.2)return false;
   const dir=ball.pos.clone().sub(hit.palm);
@@ -13572,7 +13691,14 @@ function stealMiss(p,handler,chain,baseInfo,reason,short,detail,prob){
      Swiping INTO a trick (not counter-timed) is worse — he crosses
      you up and you stumble past him. */
   const intoTrick=handler&&handler.anim.trick>0;
+  const major=["too-far","hand-miss","aimed-away","behind-protected",
+    "edge-of-reach"].includes(reason);
+  const idle=handler&&handler.speedNow<1.2&&!intoTrick;
+  const pressure=addStealPressure(p,intoTrick?"trick":
+    major?"major":idle?"idle":"dribble");
+  const trickedMajor=intoTrick&&pressure.after>=.55;
   const rec=recoveryWindow("steal",{chain,intoTrick,
+    pressure:pressure.after,peak:pressure.peak,trickedMajor,
     lockdown:arch.id==="lockdown"});
   p.reachRecover=rec.reach;
   p.stun=Math.max(p.stun,rec.stun);
@@ -13581,11 +13707,12 @@ function stealMiss(p,handler,chain,baseInfo,reason,short,detail,prob){
      DOWN toward the floor before recovery — position is the
      cost, visibly. Drift decays; stun/plant windows unchanged. */
   if(p.stealPose){
-    p.stealPose.outcome=intoTrick?"tricked":"whiff";
+    p.stealPose.outcome=trickedMajor?"tricked":
+      pressure.peak?"beaten":"whiff";
     p.stealPose.contactAt=Math.max(G.time,
       p.stealPose.at+STEAL_CONTACT_PROG*(p.stealAnimDur||.62));
     p.stealPose.fallDur=rec.reach;}
-  const carryX=p.vel.x*.55,carryZ=p.vel.z*.55;
+  const carryX=p.vel.x*.35,carryZ=p.vel.z*.35;
   p.defDrift={x:carryX,z:carryZ};p.defDriftT=.5;
   p.vel.x=carryX;p.vel.z=carryZ;
   if(intoTrick&&handler){
@@ -13593,22 +13720,25 @@ function stealMiss(p,handler,chain,baseInfo,reason,short,detail,prob){
        stumbling, sometimes down */
     const dx=p.pos.x-handler.pos.x,dz=p.pos.z-handler.pos.z,
       d=Math.hypot(dx,dz)||1;
-    p.vel.x+=dx/d*2.0;p.vel.z+=dz/d*2.0; /* carried past him */
-    if(Math.random()<.38){p.fall=Math.max(p.fall,rec.fall);
+    p.vel.x+=dx/d*1.2;p.vel.z+=dz/d*1.2; /* carried past him */
+    if((pressure.peak||trickedMajor)&&Math.random()<.65){
+      p.fall=Math.max(p.fall,rec.fall);
       p.stun=Math.max(p.stun,rec.fall);}
     handler.openTimer=Math.max(handler.openTimer,rec.open);
     if(handler===me())showPrompt(commentaryLine("crossedUp"),1.3);}
   else if(handler)handler.openTimer=Math.max(handler.openTimer,rec.open);
   recordDefense("steal",p,Object.assign({},baseInfo||{},
-    {result:"miss",reason,prob:prob==null?0:+prob.toFixed(2)}));
+    {result:"miss",reason,prob:prob==null?0:+prob.toFixed(2),
+     pressure:pressure.after,pressureContext:pressure.context,
+     peak:pressure.peak}));
   if(handler&&handler===me())showPrompt(commentaryLine("reachIn"),1.2);
   else defenseFeedback(p,short,detail);}
 function laneSteal(p){
   if(p.stealContact)return;
   const arch=archOf(p);
-  p.stealChain=(G.time-(p.lastStealAt||-9)<2.4)?Math.min(3,(p.stealChain||0)+1):0;
+  p.stealChain=(G.time-(p.lastStealAt||-9)<1.2)?Math.min(3,(p.stealChain||0)+1):0;
   p.lastStealAt=G.time;const chain=p.stealChain;
-  p.cool.steal=(arch.id==="lockdown"?1.85:2.35)*(1+chain*.45);
+  p.cool.steal=(arch.id==="lockdown"?1.15:1.35)*(1+chain*.25);
   p.stealAnimDur=.62/stealSpeed(p);p.anim.steal=p.stealAnimDur;
   p._stealClip=null;AudioSys.whoosh();
   p.stealPose={side:stealSideAtPress(p),at:G.time,
@@ -13637,6 +13767,7 @@ function finishLaneSteal(p,ctx,palm){
   prob=clamp(prob*DEV.steal,0,.65);
   const baseInfo={dist:+dBall.toFixed(2),palmDist:+palm.dist.toFixed(2)};
   if(prob>0&&Math.random()<prob){
+    addStealPressure(p,"success");
     if(p.stealPose){p.stealPose.outcome="success";
       p.stealPose.contactAt=G.time;}
     palmSnap(p,palm,.38);
@@ -13655,13 +13786,14 @@ function finishLaneSteal(p,ctx,palm){
     catchBall(p,false,{turnover:true}); /* flip = fresh 24 */
     if(p===me())showPrompt("JUMPED THE LANE — go!",1.4);
     return;}
+  const pressure=addStealPressure(p,dBall>2.4?"major":"dribble");
   const rec=recoveryWindow("lane",{chain,lockdown:arch.id==="lockdown"});
-  p.reachRecover=rec.reach;
-  p.stun=Math.max(p.stun,rec.stun);
-  if(p.stealPose){p.stealPose.outcome="whiff";
-    p.stealPose.contactAt=G.time;p.stealPose.fallDur=rec.reach;}
-  p.defDrift={x:p.vel.x*.55,z:p.vel.z*.55};p.defDriftT=.5;
-  p.vel.x*=.55;p.vel.z*=.55;
+  p.reachRecover=pressure.peak?1.55:rec.reach;
+  p.stun=Math.max(p.stun,pressure.peak?.95:rec.stun);
+  if(p.stealPose){p.stealPose.outcome=pressure.peak?"beaten":"whiff";
+    p.stealPose.contactAt=G.time;p.stealPose.fallDur=p.reachRecover;}
+  p.defDrift={x:p.vel.x*.35,z:p.vel.z*.35};p.defDriftT=.5;
+  p.vel.x*=.35;p.vel.z*=.35;
   p.plant=Math.max(p.plant,rec.plant);
   recordDefense("steal",p,Object.assign({},baseInfo,
     {result:"miss",reason:"lane-miss",prob:+prob.toFixed(2)}));
@@ -13687,10 +13819,10 @@ function trySteal(p){
     return;}
   if(handler.y>.45)return;
   const arch=archOf(p);
-  p.stealChain=(G.time-(p.lastStealAt||-9)<2.4)?Math.min(3,(p.stealChain||0)+1):0;
+  p.stealChain=(G.time-(p.lastStealAt||-9)<1.2)?Math.min(3,(p.stealChain||0)+1):0;
   p.lastStealAt=G.time;
   const chain=p.stealChain;
-  p.cool.steal=(arch.id==="lockdown"?1.85:2.35)*(1+chain*.45);
+  p.cool.steal=(arch.id==="lockdown"?1.15:1.35)*(1+chain*.25);
   p.stealAnimDur=.62/stealSpeed(p);p.anim.steal=p.stealAnimDur;
   p._stealClip=null;AudioSys.whoosh();
   p.stealPose={side:stealSideAtPress(p),at:G.time,
@@ -13713,7 +13845,7 @@ function trySteal(p){
       "m reach) — close the gap, then swipe",0);return;}
   const trickAge=G.time-(handler.trickStartAt==null?-9:handler.trickStartAt);
   const counterWin=(p.counterBoost&&G.time<p.counterBoost)?
-    (ang.zone==="back"?.38:.48):(ang.zone==="back"?.26:.34);
+    (ang.zone==="back"?.38:.48):(ang.zone==="back"?.26:p===me()?.45:.34);
   const counter=handler.anim.trick>0&&trickAge<=counterWin;
   const counterProb=clamp(.5+(p.def.r.steals-handler.def.r.handles)*.004+
     (1-trickAge/Math.max(counterWin,.01))*.18+
@@ -13721,7 +13853,8 @@ function trySteal(p){
   const delay=STEAL_CONTACT_PROG*p.stealAnimDur;
   p.stealContact={kind:"handler",at:G.time+delay,
     deadline:G.time+STEAL_CONTACT_END*p.stealAnimDur,
-    handler,chain,aim,baseInfo,counter,counterProb};
+    handler,chain,aim,baseInfo,counter,counterProb,
+    ballSideAtPress:handler.ballSide||1};
   recordDefense("steal",p,Object.assign({},baseInfo,
     {result:"contact-pending",reason:counter?"trick-counter":"swipe",
      contactIn:+delay.toFixed(2)}));}
@@ -13752,6 +13885,7 @@ function finishSteal(p,ctx,palm){
       (handDist<.55?.06:handDist>.85?-.08:0)+
       (arch.id==="lockdown"?.04:0)-chain*.08,.06,.65);
     if(Math.random()<counterProb){
+      addStealPressure(p,"success");
       if(p.stealPose){p.stealPose.outcome="success";
         p.stealPose.contactAt=G.time;}
       palmSnap(p,palm,.38);
@@ -13770,37 +13904,22 @@ function finishSteal(p,ctx,palm){
       if(handler===me())showPrompt("SNATCHED — you're dazed!",1.5);
       else if(p===me())showPrompt("TRICK COUNTER — snatched it!",1.4);
       return;}}
-  const parts={
-    base:.08+(p.def.r.steals-handler.def.r.handles)*.0045,
-    dist:.10-Math.max(0,d-.85)*.16,
-    angle:ang.frontDot*.07,
-    exposure:exposure*.06,
-    hand:handDist<.55?.09:handDist<.78?.045:handDist<.95?-.01:-.09,
-    height:(handler.anim.charge||handler.anim.fake>0||
-      handler.dribbleState==="unused")?-.18:
-      bh>=.45&&bh<=1.02?.06:bh<.3?-.09:bh>1.25?-.12:0,
-    trick:handler.anim.trick>0?(TRICK_EXPOSURE[handler.trickKind]||0):0,
-    handlerSpeed:handler.speedNow>5?
-      (ang.zone==="back"&&closing>1.5?.03:-.06):
-      (protect&&handler.speedNow<1.2?-.07:0),
-    momentum:clamp(closing,-2,4)*.015,
-    aim:aim.mag?aimDot*.05:0,
-    facing:defFaceDot<-.2?-.07:defFaceDot<.35?-.025:.015,
-    behindProtected:(ang.zone==="back"&&protect&&exposure<0)?-.10:0,
-    elbowTuck:(handler.protectUntil||0)>G.time?-.14:0,
-    tripleThreat:handler.dribbleState==="unused"?-.10:0,
-    lockdown:arch.id==="lockdown"?.03:0,
-    spam:-chain*.09};
-  let prob=Object.values(parts).reduce((a,b)=>a+b,0);
-  /* front+close ~30%, side ~15%, behind <8%: timing/position skill,
-     not a spam button. A trick already in motion protects the ball
-     unless the steal was counter-timed at its start. */
-  prob*=.72;
-  if(handler.anim.trick>0)prob*=.3;
-  prob=clamp(prob*DEV.steal,.02,.38);
+  const model=stealProbModel({steals:p.def.r.steals,
+    handles:handler.def.r.handles,d,frontDot:ang.frontDot,
+    exposure,handDist,bh,held:!!(handler.anim.charge||
+      handler.anim.fake>0||handler.dribbleState==="unused"),
+    trickExposure:handler.anim.trick>0?
+      (TRICK_EXPOSURE[handler.trickKind]||0):0,
+    tricking:handler.anim.trick>0,trickKind:handler.trickKind,
+    handlerSpeed:handler.speedNow,zone:ang.zone,closing,protect,
+    aimMag:aim.mag,aimDot,defFaceDot,
+    elbowTuck:(handler.protectUntil||0)>G.time,
+    lockdown:arch.id==="lockdown",chain,devMult:DEV.steal});
+  const parts=model.parts;let prob=model.prob;
   baseInfo.parts=Object.fromEntries(Object.entries(parts)
     .map(([k,v])=>[k,+v.toFixed(3)]));
   if(Math.random()<prob){
+    addStealPressure(p,"success");
     if(p.stealPose){p.stealPose.outcome="success";
       p.stealPose.contactAt=G.time;}
     palmSnap(p,palm,.38);
@@ -13852,7 +13971,7 @@ function finishSteal(p,ctx,palm){
     else if(d>1.9){reason="edge-of-reach";
       short="STEAL MISS · EDGE OF REACH — one step closer ("+pct+")";
       detail="STEAL MISS · EDGE OF REACH ("+d.toFixed(1)+"m, "+pct+") — close to ~1.2m for the strong swipe";}
-    else if(prob>=.38){reason="good-swipe";
+    else if(prob>=.30){reason="good-swipe";
       short="STEAL MISS · GOOD SWIPE — he kept it ("+pct+")";
       detail="STEAL MISS · GOOD SWIPE, bad roll ("+pct+") — same rep again";}
     else{reason="timing";
@@ -13867,7 +13986,7 @@ function resolveStealContacts(){
     if(ctx.kind==="lane"){
       if(ball.mode!=="pass"||!ball.from||ball.from.team===p.team){
         p.stealContact=null;
-        p.reachRecover=Math.max(p.reachRecover,.8);p.plant=Math.max(p.plant,.45);
+        addStealPressure(p,"idle");p.reachRecover=Math.max(p.reachRecover,.65);p.plant=Math.max(p.plant,.4);
         if(p.stealPose){p.stealPose.outcome="whiff";
           p.stealPose.contactAt=G.time;p.stealPose.fallDur=1.1;}
         recordDefense("steal",p,{result:"miss",reason:"lane-gone",prob:0});
@@ -13892,16 +14011,18 @@ function resolveStealContacts(){
     const handler=ctx.handler;
     if(ball.owner!==handler||handler.team===p.team){
       p.stealContact=null;
-      p.reachRecover=Math.max(p.reachRecover,.8);p.plant=Math.max(p.plant,.45);
+      addStealPressure(p,"idle");p.reachRecover=Math.max(p.reachRecover,.65);p.plant=Math.max(p.plant,.4);
       if(p.stealPose){p.stealPose.outcome="whiff";
         p.stealPose.contactAt=G.time;p.stealPose.fallDur=1.1;}
       recordDefense("steal",p,Object.assign({},ctx.baseInfo,
         {result:"miss",reason:"ball-gone",prob:0}));
       if(p===me())showPrompt("Swipe whiffed — ball was already gone!",1.1);
       return;}
+    const flipped=p.stealPose&&ctx.ballSideAtPress!=null&&
+      (handler.ballSide||1)!==ctx.ballSideAtPress;
     const palm=palmBallCheck(p,false,
-      p.stealPose?(p.stealPose.side>0?"r":"l"):null);
-    if(palm.dist>.88+palmAssist(p)){
+      flipped?null:(p.stealPose?(p.stealPose.side>0?"r":"l"):null));
+    if(palm.dist>(p===me()?.98:.88)+palmAssist(p)){
       if(G.time<ctx.deadline)return;
       p.stealContact=null;
       stealMiss(p,handler,ctx.chain,
@@ -14002,7 +14123,7 @@ function resolveBlockContacts(){
       const rim=rimPos(shooter.team);
       areaDist=Math.min(areaDist,Math.hypot(palm.palm.x-rim.x,
         palm.palm.y-(rim.y+.18),palm.palm.z-rim.z));}
-    const cm=blockContactModel({kind:bc.kind,areaDist,chopping,
+    const cm=blockContactModel({kind:bc.kind,areaDist,chopping,user:p===me(),
       turbo:bc.turbo,sideMatch:!bc.side||!palm.side||
         palm.side===bc.side});
     const touched=(live||held)&&p.y>.04&&cm.touched&&
@@ -14103,9 +14224,9 @@ function swatBlock(p,shooter,turbo,snatch,info){
 }
 function blockProb(p,near,reachR,turbo){
   const arch=archOf(p);
-  const rating=(p.def.r.blocks-75)*.006+(arch.id==="lockdown"?.03:0)+
+  const rating=(p.def.r.blocks-75)*.004+(arch.id==="lockdown"?.03:0)+
     (arch.id==="glass"?.03:0);
-  let prob=near<1.2?.82:near<1.7?.66:near<2.3?.46:near<reachR?.28:0;
+  let prob=near<1.2?.84:near<1.7?.68:near<2.3?.48:near<reachR?.30:0;
   if(turbo)prob+=.06;
   return clamp((prob+rating)*DEV.block,0,.92);
 }
@@ -14210,7 +14331,7 @@ function tryBlock(p,turboBlock){
       return;}
     if(near<reachR+.85&&ball.pos.y<p.def.h+3.4){
       /* drifting into range on stick momentum: keep the swat live */
-      p.pendingBlock={until:G.time+.28,turbo,reachR,info,feedback:
+      p.pendingBlock={until:G.time+(p===me()?.40:.28),turbo,reachR,info,feedback:
         ["too-far","BLOCK MISS · TOO FAR — drift into him",
          "BLOCK MISS · TOO FAR ("+near.toFixed(1)+"m > "+reachR.toFixed(1)+"m) — aim the jump at the shooter"]};
       recordDefense("block",p,Object.assign({},info,extra,
@@ -14270,8 +14391,8 @@ function tryBlock(p,turboBlock){
       handler.fakeReward=Math.max(handler.fakeReward||0,pfRec.open);
       return;}
     if(gathering&&d<reachR){
-      let prob=d<1.2?.72:d<1.7?.56:d<2.3?.36:.20;
-      prob+=(p.def.r.blocks-75)*.006+(arch.id==="lockdown"?.03:0)+(turbo?.05:0);
+      let prob=d<1.2?.78:d<1.7?.60:d<2.3?.40:.22;
+      prob+=(p.def.r.blocks-75)*.004+(arch.id==="lockdown"?.03:0)+(turbo?.05:0);
       let timing=1,reason=null;
       if(G.chargeBy===handler){                    /* user shooter timing */
         if(G.shotCharge<.12){timing=.45;reason="early";}
@@ -14279,7 +14400,7 @@ function tryBlock(p,turboBlock){
       else if(handler.cpuShootIn>0){               /* CPU shooter timing */
         if(handler.cpuShootIn>.47){timing=.5;reason="early";}
         else if(handler.cpuShootIn<.11){timing=.8;reason="late";}}
-      prob=clamp(prob*timing,0,.85);
+      prob=clamp(prob*timing,0,.88);
       if(Math.random()<prob){
         const perfect=clamp(1.0-d*.3+(reason?-.35:.18),0,1.1);
         scheduleBlockContact(p,handler,turbo,turbo&&d<1.25,
@@ -14290,7 +14411,7 @@ function tryBlock(p,turboBlock){
         p.bitFake=Math.max(p.bitFake||0,1.45);
         handler.openTimer=Math.max(handler.openTimer,1.55);
         handler.fakeReward=Math.max(handler.fakeReward||0,1.55);
-        p.pendingBlock={until:G.time+.30,turbo,reachR,info,feedback:null};
+        p.pendingBlock={until:G.time+(p===me()?.42:.30),turbo,reachR,info,feedback:null};
         recordDefense("block",p,Object.assign({},info,extra,
           {result:"pending",reason:"early-closing",prob:+prob.toFixed(2)}));
         defenseFeedback(p,"EARLY — stay big, swat on the release!",
@@ -14308,7 +14429,7 @@ function tryBlock(p,turboBlock){
       p.bitFake=Math.max(p.bitFake||0,1.55); /* committed before the gather */
       handler.openTimer=Math.max(handler.openTimer,1.6);
       handler.fakeReward=Math.max(handler.fakeReward||0,1.6);
-      p.pendingBlock={until:G.time+.26,turbo,reachR,info,feedback:null};
+      p.pendingBlock={until:G.time+(p===me()?.38:.26),turbo,reachR,info,feedback:null};
       recordDefense("block",p,Object.assign({},info,extra,
         {result:"pending",reason:"early",prob:0}));
       defenseFeedback(p,"EARLY — no shot yet, you're hanging!",
@@ -15559,8 +15680,8 @@ function cpuBlockDecision(p,handler,help,factor){
    (regular). One decision per stimulus per defender, evaluated
    every frame in range; the user is never delayed. Applies to
    CPU opponents and the user's CPU teammates alike. */
-const STEAL_ATTEMPT={regular:[.20,.34,.50,.64],
-  trick:[.32,.48,.62,.74],lane:[.22,.36,.50,.62]};
+const STEAL_ATTEMPT={regular:[.16,.26,.42,.56],
+  trick:[.26,.40,.54,.66],lane:[.18,.30,.44,.56]};
 const STEAL_EXPOSURE_WINDOW=1.4;
 function cpuStealCommitModel(tier,help,jitter,kind){
   const base=cpuBlockCommitModel(tier,help,jitter);
@@ -16074,8 +16195,10 @@ function aiThink(p,dt){
         cpuStealDecision(p,handler,{kind:"regular",
           factor:sAng.factor}))trySteal(p);
      else if(p.aiTimer<=0){p.aiTimer=d.react*rand(.8,1.4);
-       if(tier>=1&&hd<1.7&&Math.random()<.07+.05*tier)
-         tryShove(p,handler,tier>=2?1:0);}}
+       if(tier>=1&&hd<1.7&&p._shovePoss!==(handler.possSeq||0)&&
+          Math.random()<.10+.04*tier){
+         p._shovePoss=handler.possSeq||0;
+         tryShove(p,handler,tier>=2?1:0);}}}
   }else if(man){
     /* help defense: sag, rotate to the drive lane, recover to man */
     const helpAmt=d.help*(ball.mode==="pass"?.22:.42);
@@ -16297,18 +16420,16 @@ function updatePlayer(p,dt){
       inMag>.05?mx/inMag*clamp(inMag,0,1)*.18:0,jk);
     p.pivotJabZ=lerp(p.pivotJabZ||0,
       inMag>.05?mz/inMag*clamp(inMag,0,1)*.18:0,jk);
-    if(p===me()&&inMag>.3&&!(p.anim.fake>0)){
-      const ang=Math.atan2(mx,mz);
-      let da=p.pivotInputAng==null?9:ang-p.pivotInputAng;
-      while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
-      if(Math.abs(da)>.55){p.pivotStepT=.42;
-        if(p.pivotInputAng!=null)p.pivotStepCycle=0;}
-      p.pivotInputAng=ang;
-    }else if(inMag<=.18)p.pivotInputAng=null;
-    if((p.pivotStepT||0)>0){
-      p.pivotStepT=Math.max(0,p.pivotStepT-dt);
-      p.pivotStepCycle=((p.pivotStepCycle||0)+dt/.42)%1;
-      if(p.pivotStepT===0)p.pivotStepCycle=0;}
+    if(p===me()){
+      const ps=pivotStepModel({dt,mag:inMag,
+        wantAng:Math.atan2(mx,mz),ang:p.pivotInputAng,
+        cycle:p.pivotStepCycle||0,t:p.pivotStepT||0,
+        fake:p.anim.fake>0,buffered:p.pivotBuffered});
+      p.pivotStepCycle=ps.cycle;p.pivotStepT=ps.t;
+      p.pivotInputAng=ps.ang;p.pivotBuffered=ps.buffered;
+      p._pivotStepAmt=ps.stepAmt;
+      if(ps.started&&AudioSys.squeak)AudioSys.squeak();
+    }else p._pivotStepAmt=0;
     mx=0;mz=0;}
   p.sprinting=!!sprint;
   if(p.cutBurst>0){p.cutBurst-=dt;sprint=true;p.sprinting=true;
@@ -16479,7 +16600,9 @@ function updatePlayer(p,dt){
        when his body drifts away/sideways/forward on the shot. */
     let want=p.face;
     const handler=ball.owner;
-    const shotLock=shotFacingActive(p);
+    const shotLock=shotFacingActive(p)&&
+      !(pivoting&&!(p.anim.fake>0)&&!p.anim.charge&&
+        !(p.anim.shoot>0)); /* pivot stick beats leftover shot lock */
     if(shotLock){faceRimNow(p);want=p.face;}
     else if(p.anim.pass>0&&p.passFace!=null&&G.time<(p.passFaceUntil||0))
       want=p.passFace; /* shot-fake pass: chest turns to receiver */
@@ -16526,7 +16649,21 @@ function updatePlayer(p,dt){
         p.vel.x*=.35;p.vel.z*=.35;p.speedNow=Math.hypot(p.vel.x,p.vel.z);}
     }else{
       const turnRate=(p.speedNow>4?4.6:p.speedNow>1.5?6.8:9.5)*(1.88/p.def.h); /* taller = slower turn */
-      p.face+=diff*(1-Math.exp(-turnRate*dt));}
+      p.face+=diff*(1-Math.exp(-turnRate*dt));
+      /* planted-foot anchor applies even if a leftover shot lock
+         took the facing branch — body orbits the foot, never
+         drags it or rotates stuck in place */
+      if(pivoting&&p.pivotFoot&&!(p.anim.charge)&&
+         !(p.anim.shoot>0)){
+        const anchor=pivotFootModel({face:p.face,
+          footX:p.pivotFoot.x,footZ:p.pivotFoot.z,
+          jabX:p.pivotJabX||0,jabZ:p.pivotJabZ||0,
+          step:p.pivotStepCycle||0});
+        let ox=p.pos.x-anchor.bodyX,oz=p.pos.z-anchor.bodyZ;
+        const od=Math.hypot(ox,oz);
+        if(od>.3){ox*=.3/od;oz*=.3/od;}
+        p.pos.x=clamp(anchor.bodyX+ox,-12.9,12.9);
+        p.pos.z=clamp(anchor.bodyZ+oz,-6.9,6.9);}}
     /* jump physics + landing recovery */
     if(p.y>0||p.vy>0){p.wasAir=true;p.y+=p.vy*dt;
       /* Slight hang time, not astronaut gravity: rise and fall stay
@@ -16625,7 +16762,11 @@ function animatePlayer(p,dt){
   if(shuffle||backpedal)crouch=Math.max(crouch,.62);
   if(looseClose&&speed<2.6)crouch=Math.max(crouch,.55);
   if(p.hasBall&&speed<2.6)crouch=Math.max(crouch,.48);  /* low walk-dribble */
-  if(p.anim.fake>0||(p.pickedUp&&p.hasBall)||isTripleThreat(p))crouch=Math.max(crouch,.58); /* planted fake/pivot/triple-threat base */
+  const groundedHoldPose=p.hasBall&&(p.anim.fake>0||
+    p.pickedUp||isTripleThreat(p));
+  if(p.anim.fake>0)crouch=Math.max(crouch,
+    pumpFakeModel(1-p.anim.fake/.5).crouch);
+  else if(groundedHoldPose)crouch=Math.max(crouch,.58);
   if(p.stun>0&&p.fall<=0)crouch=Math.max(crouch,.45);
   if(p.reachRecover>0)crouch=Math.max(crouch,.6);
   if((p.anim.steal>0||p.reachRecover>0)&&p.y<.05)
@@ -16638,14 +16779,16 @@ function animatePlayer(p,dt){
   const breathe=speed<.4&&p.y<.05?Math.sin(G.time*2.1+p.idx*1.7)*.012:0;
   const celeb=(p.celebrate>0&&!G.reducedMotion)?Math.abs(Math.sin(G.time*7+p.idx))*.16:0;
   /* hips dip at double-support, small rise mid-stride: contact, not hover */
-  const bob=(Math.abs(sw)-.62)*(.028*walkAmt+.05*runAmt+.03*sprintAmt);
-  const dribbleBob=p.hasBall&&speed<2.6?Math.sin(p.dribblePhase||0)*.022:0;
-  const hipYT=(.92+bob+dribbleBob+breathe+celeb-crouch*.1)*s;
+  const bob=groundedHoldPose?0:
+    (Math.abs(sw)-.62)*(.028*walkAmt+.05*runAmt+.03*sprintAmt);
+  const dribbleBob=!groundedHoldPose&&p.hasBall&&speed<2.6?
+    Math.sin(p.dribblePhase||0)*.022:0;
+  const hipYT=(.92+bob+dribbleBob+(groundedHoldPose?0:breathe+celeb)-crouch*.1)*s;
   p._hipY=damp(p._hipY==null?hipYT:p._hipY,hipYT,18);
   m.hips.position.y=p._hipY;
   /* torso: walk hunch -> run lean -> turbo drive lean + accel lean */
-  const leanF=(p.leanX||0)*fx+(p.leanZ||0)*fz;
-  const leanS=(p.leanX||0)*fz-(p.leanZ||0)*fx;
+  const leanF=groundedHoldPose?0:(p.leanX||0)*fx+(p.leanZ||0)*fz;
+  const leanS=groundedHoldPose?0:(p.leanX||0)*fz-(p.leanZ||0)*fx;
   let hipsX=(p.hasBall?.16*walkAmt:.05*walkAmt)+.24*runAmt+.26*sprintAmt*DEV.anim
     +leanF*.5
     +(p.anim.trick>0?.2:0)+(shuffle||backpedal?.34:dropRun?.14:0)
@@ -16856,6 +16999,13 @@ function animatePlayer(p,dt){
     aL={x:.35+loadDip*.75,z:.5,e:-.18};}
   else if(p.anim.shoot>0||p.anim.charge){
     const rawUp=p.anim.charge?clamp((G.chargeBy===p?G.shotCharge:.55)*1.35,0,1):1;
+    if(p.anim.charge&&!(p.anim.shoot>0)){
+      /* gather/tap window: feet planted stance, never stride —
+         a tap pump fake begins life as this charge, so the
+         gather itself must already read grounded (Kevin shot) */
+      const fm0=pumpFakeModel(clamp(rawUp*.55,0,1));
+      lHip=fm0.lHip;rHip=fm0.rHip;lKnee=fm0.lKnee;rKnee=fm0.rKnee;
+      lHipZ=fm0.hipZ;rHipZ=-fm0.hipZ;hipsX=fm0.hipsX;hipsZ=0;twist=0;}
     const up=rawUp*rawUp*(3-2*rawUp); /* eased gather, no linear snap */
     aR={x:-.72-up*2.0,z:-.3,e:-1.02+up*.8};                       /* elbow extends into a soft follow-through */
     aL=p.anim.shoot>0?{x:-1.18,z:.58,e:-.42}:                     /* guide hand stays up, then drops */
@@ -16875,12 +17025,12 @@ function animatePlayer(p,dt){
   }else if(p.anim.fake>0){const fm=pumpFakeModel(1-p.anim.fake/.5);
     /* arms lift to chest then settle back to the hip hold;
        both feet planted in stance the whole fake */
-    aR={x:lerp(-.82,-1.9,fm.lift),z:-.18,e:lerp(-1.5,-.7,fm.lift)};
-    aL={x:lerp(-1.05,-1.7,fm.lift),z:.42,e:lerp(-1.45,-.8,fm.lift)};
+    aR={x:fm.armPitch,z:-.22,e:fm.armElbow};
+    aL={x:fm.guidePitch,z:.30,e:fm.guideElbow};
     lHip=fm.lHip;rHip=fm.rHip;lKnee=fm.lKnee;rKnee=fm.rKnee;
     lHipZ=fm.hipZ;rHipZ=-fm.hipZ;
     hipsX=fm.hipsX;hipsZ=0;twist=0;
-    m.root.scale.y*=1+(.58-fm.crouch)*.10; /* hips rise, feet planted */
+    /* no root-scale multiply: scaling root Y raised the feet */
     p._fakePhase=fm.phase;p._fakeFootLift=0;}
   else if(p.anim.block>0||p.rebGrab>0||p.y>.3){
     if(p.rebGrab>0){aR={x:-3.0,z:-.18,e:-.12};aL={x:-3.0,z:.18,e:-.12};}
@@ -17083,22 +17233,21 @@ function animatePlayer(p,dt){
        free foot around the planted foot, then re-plants. Idle
        pivot = both feet planted, no frozen stride hover. */
     const stepAmt=clamp(Math.max(Math.abs(p.pivotTurnVel||0)/1.1,
-      (p.pivotStepT||0)>0?1:0),0,1);
+      p._pivotStepAmt||0,(p.pivotStepT||0)>0?.85:0),0,1);
     const pm=pivotFootModel({step:p.pivotStepCycle||0,stepAmt});
     lHip=pm.plantedHip;lKnee=pm.plantedKnee;lHipZ=pm.plantedHipZ;
     spinPivotAnkle=-1;
     rHip=pm.freeHip;rKnee=pm.freeKnee;rHipZ=pm.freeHipZ;
     p._pivotFreeLift=pm.freeFootLift;p._pivotPlantedLift=0;
     aR={x:-.82,z:-.78,e:-1.58};aL={x:-1.08,z:.34,e:-1.52};
-    hipsX=.12;hipsZ=turnS*.08;twist=turnS*.3;
-    m.root.scale.y*=.97;}
+    hipsX=.12;hipsZ=turnS*.08;twist=turnS*.3;}
   if(isTripleThreat(p)){
     /* triple threat: ball held at the hip, elbows out, stance
        planted — held ball reads "dribble still available",
        never a pound dribble he hasn't started */
     aR={x:-.82,z:-.78,e:-1.58};aL={x:-1.08,z:.34,e:-1.52};
     lHip=.32;rHip=.26;lKnee=.68;rKnee=.60;lHipZ=.26;rHipZ=-.26;
-    hipsX=.08;hipsZ=0;twist=0;m.root.scale.y*=.97;}
+    hipsX=.08;hipsZ=0;twist=0;}
   if(p.emote&&p.fall<=0&&!p.dive){ /* clap / floor slap silhouette */
     const e=p.emote,t=clamp(e.t/e.dur,0,1),env=Math.sin(t*Math.PI);
     if(e.kind==="clap"){
@@ -17148,17 +17297,28 @@ function animatePlayer(p,dt){
   if(p.y<=.05&&!p.dive&&p.fall<=0){
     /* abduction counts: a wide defensive base is a lower base,
        so the planted sole stays on the floor instead of hovering */
-    const reachL=.44*Math.cos(lHip)*Math.cos(lHipZ)+
-      .40*Math.cos(lHip-lKnee)*Math.cos(lHipZ*.72);
-    const reachR=.44*Math.cos(rHip)*Math.cos(rHipZ)+
-      .40*Math.cos(rHip-rKnee)*Math.cos(rHipZ*.72);
-    const reachHipY=(Math.max(reachL,reachR)+.055)*s+(breathe+celeb)*s;
+    /* grounded hold: reach from ACTUAL damped driver angles, not
+       targets — target-based hip height hovered over legs still
+       transitioning out of the dribble stride */
+    const aLH=groundedHoldPose?m.legL.hip.rotation.x:lHip,
+      aLK=groundedHoldPose?m.legL.knee.rotation.x:lKnee,
+      aLZ=groundedHoldPose?m.legL.hip.rotation.z:lHipZ,
+      aRH=groundedHoldPose?m.legR.hip.rotation.x:rHip,
+      aRK=groundedHoldPose?m.legR.knee.rotation.x:rKnee,
+      aRZ=groundedHoldPose?m.legR.hip.rotation.z:rHipZ;
+    const reachL=.44*Math.cos(aLH)*Math.cos(aLZ)+
+      .40*Math.cos(aLH-aLK)*Math.cos(aLZ*.72);
+    const reachR=.44*Math.cos(aRH)*Math.cos(aRZ)+
+      .40*Math.cos(aRH-aRK)*Math.cos(aRZ*.72);
+    const reachHipY=(Math.max(reachL,reachR)+.055)*s+
+      (groundedHoldPose?0:(breathe+celeb)*s);
     const plantK=(shuffle||backpedal||speed<1.2||p.plant>0||
       p.land>0||p.anim.trick>0||p.anim.steal>0||p.anim.fake>0||
       (p.pickedUp&&p.hasBall)||isTripleThreat(p)||
       p.reachRecover>0)?.98:.45;
     const targetHipY=clamp(lerp(hipYT,reachHipY,plantK),.54*s,1.0*s);
-    p._hipY=damp(p._hipY==null?targetHipY:p._hipY,targetHipY,20);
+    p._hipY=damp(p._hipY==null?targetHipY:p._hipY,targetHipY,
+      groundedHoldPose?34:20);
     m.hips.position.y=p._hipY;}
   /* head look toward ball / rim */
   const look=(shotLock||p.hasBall||p.fadeHold>0)?rimPos(p.team):ball.pos;
@@ -17175,8 +17335,10 @@ function animatePlayer(p,dt){
   rKnee=clamp(rKnee,0,deepKnee?2.3:1.5);
   lHip=clamp(lHip,-1.2,1.0);rHip=clamp(rHip,-1.2,1.0);
   const fast=dunking||p.anim.block>0||p.anim.steal>0||p.anim.elbow>0||p.anim.trick>0||p.anim.shove>0||p.emote;
-  const ra=fast?24:16,rl=fast?22:17;
-  m.hips.rotation.x=damp(m.hips.rotation.x,hipsX,12);
+  const ra=groundedHoldPose?30:fast?24:16,
+    rl=groundedHoldPose?30:fast?22:17;
+  m.hips.rotation.x=damp(m.hips.rotation.x,hipsX,
+    groundedHoldPose?24:12);
   m.hips.rotation.z=damp(m.hips.rotation.z,hipsZ,12);
   m.hips.rotation.y=damp(m.hips.rotation.y,twist,12);
   m.legL.hip.rotation.x=damp(m.legL.hip.rotation.x,lHip,rl);
@@ -17224,7 +17386,11 @@ function animatePlayer(p,dt){
     const leadAn=.10,trailAn=.18+(p._stealTrailToe||0)*.72;
     if((p._stealLeadSide||1)>0){anR=leadAn;anL=trailAn;}
     else{anL=leadAn;anR=trailAn;}}
-  if(spinPivotAnkle<0)anL=.88;else if(spinPivotAnkle>0)anR=.88; /* pivot toe */
+  if(p.anim.fake>0||isTripleThreat(p)){anL=-.04;anR=-.04;} /* flat feet */
+  else if(p.pickedUp&&p.hasBall){anL=.38;
+    anR=.1+(p._pivotFreeLift||0)*.75;} /* planted toe, free toe-off */
+  else if(spinPivotAnkle<0)anL=.88;
+  else if(spinPivotAnkle>0)anR=.88; /* pivot toe */
   if(m.legL.ank)m.legL.ank.rotation.x=damp(m.legL.ank.rotation.x,clamp(anL,-.5,1),14);
   if(m.legR.ank)m.legR.ank.rotation.x=damp(m.legR.ank.rotation.x,clamp(anR,-.5,1),14);
   /* toe bend at toe-off: forefoot flexes, heel rises, no floating */
@@ -17400,13 +17566,24 @@ function updateBall(dt){
     const p=ball.owner;
     if(ball.shot&&ball.shot.dunk){/* handled below */}
     const fx=Math.sin(p.face),fz=Math.cos(p.face);
-    if(p.pickedUp&&!p.anim.charge){
-      /* pivot hold: ball tucked at the hip, never at the head;
-         the fake itself only lifts it to chest height */
-      const fm=pumpFakeModel(p.anim.fake>0?1-p.anim.fake/.5:1);
-      const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
-      ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH,
-        p.pos.z+fz*fm.ballFwd-fx*side);}
+    if(p.anim.fake>0){
+      /* fake sell: ball in BOTH hands, palm-synced to the manual
+         chest-height pose — never fixed at the hip while the
+         arms lift (Kevin screenshot: hands up, ball at side) */
+      const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
+      if(fl&&fr)ball.pos.copy(bothGripCenter(fl,fr));
+      else{const fm=pumpFakeModel(1-p.anim.fake/.5);
+        const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
+        ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH,
+          p.pos.z+fz*fm.ballFwd-fx*side);}}
+    else if(p.pickedUp&&!p.anim.charge){
+      /* pivot hold: ball tucked at the hip, both hands on it */
+      const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
+      if(fl&&fr)ball.pos.copy(bothGripCenter(fl,fr));
+      else{const fm=pumpFakeModel(1);
+        const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
+        ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH,
+          p.pos.z+fz*fm.ballFwd-fx*side);}}
     else if(isTripleThreat(p)){
       /* held at the hip, both hands on it — no bounce */
       const fm=pumpFakeModel(1);
@@ -18620,7 +18797,9 @@ function tryShove(p,q,tier){
   const aimT=clamp(aimX*tx+aimZ*tz,-1,1);
   const closing=p.vel.x*nx+p.vel.z*nz;
   const faceDot=Math.sin(p.face)*nx+Math.cos(p.face)*nz;
-  const connect=clamp(.92-Math.max(0,d-1.2)*.35+(faceDot<0?-.25:0)+closing*.04,.25,.97);
+  const shoveAng=q.hasBall?stealAngleInfo(p,q):null;
+  const connect=clamp((shoveAng&&shoveAng.zone==="front"?.78:.55)-
+    Math.max(0,d-1.2)*.35+(faceDot<0?-.25:0)+closing*.04,.2,.9);
   AudioSys.whoosh();
   if(Math.random()>connect){ /* whiff: lunged past him */
     const sw=recoveryWindow("shoveWhiff");
@@ -18631,17 +18810,17 @@ function tryShove(p,q,tier){
     if(p===me())showPrompt("SHOVE WHIFF — he slipped it!",1.1);
     G.lastAction="shove whiff ("+p.def.name+")";return true;}
   const handler=q.hasBall;
-  const strength=.55+(p.def.r.power-q.def.r.power)*.012+(turbo?.3:0)+
+  const strength=Math.min(1,.55+(p.def.r.power-q.def.r.power)*.012+(turbo?.3:0)+
     clamp(closing,0,4)*.06-(handler?(q.def.r.handles-75)*.007:0)-
-    ((q.protectUntil||0)>G.time?.18:0);
+    ((q.protectUntil||0)>G.time?.18:0));
   const knock=(2.2+1.6*strength)*DEV.bump*
     recoveryWindow("shove",{strength}).knockMul;
   const tangent=(aimT*1.5+(p.vel.x*tx+p.vel.z*tz)*.35*DEV.momentum);
   q.vel.x+=nx*knock+tx*tangent+p.vel.x*.14*DEV.momentum;
   q.vel.z+=nz*knock+tz*tangent+p.vel.z*.14*DEV.momentum;
-  q.shoveImmuneUntil=G.time+2.6;
+  q.shoveImmuneUntil=G.time+3.5;
   q.plant=Math.max(q.plant,.4);q.openTimer=0;q.trickWindow=0;
-  const downProb=clamp(.02+strength*.18+(turbo?.06:0),.01,.3);
+  const downProb=clamp(.02+strength*.12+(turbo?.04:0),.01,.18);
   const down=Math.random()<downProb;
   const shr=recoveryWindow("shove",{down,strength});
   if(down){q.fall=Math.max(q.fall,shr.fall);q.stun=Math.max(q.stun,shr.stun);
@@ -18654,7 +18833,7 @@ function tryShove(p,q,tier){
   let loose=false;
   if(handler){
     const looseProb=clamp(.08+strength*.22-(q.def.r.handles-75)*.006+
-      (down?.16:0)-((q.protectUntil||0)>G.time?.2:0),.02,.5);
+      (down?.16:0)-((q.protectUntil||0)>G.time?.2:0),.02,.28);
     if(Math.random()<looseProb){loose=true;
       const contact=contactVelocity({actor:p,other:q,
         contactPoint:{x:ball.pos.x,y:ball.pos.y,z:ball.pos.z},
@@ -18710,6 +18889,10 @@ function specialContext(p){
   const handler=ball.owner;
   if(handler&&handler.team!==p.team&&handler.trickWindow>0&&dist2d(p.pos,handler.pos)<2.3)
     return {id:"counter",label:"TRICK COUNTER"};
+  const shoveFirst=shoveTarget(p);
+  if(shoveFirst&&handler&&handler.y<=.05&&
+     dist2d(p.pos,handler.pos)<1.7)
+    return {id:"shove",label:"SHOVE",def:shoveFirst};
   if((ball.mode==="shot"||ball.mode==="dunk")&&ball.shot&&ball.shot.team!==p.team&&
      dist2d(p.pos,ball.pos)<3.1)
     return {id:"turboblock",label:"TURBO BLOCK"};
@@ -20693,9 +20876,13 @@ const MO_MASKS={
     manual keyframes own arms/legs/root/fall; pickup reach is
     body english only at reduced weight, legs never mocap. */
   shotHold:[.55,.85,.62,.55,.85,.6,.6], /* release: mocap follow-through owns the hand */
-  fake:[0,.35,.25,.35,.35,0,0], /* pump fake: arms/spine clip only —
-     pelvis + legs stay procedural and planted, no airborne stride */
-  pivot:[0,.35,.25,.45,.45,0,0],
+  fake:[0,0,0,0,0,0,0], /* pump fake (1.0.41): manual only, zero
+     mocap — clip arms/spine rode the gather crossfade into a
+     hands-up lean-back over the grounded keyframes */
+  gather:[0,.45,.3,.65,.65,0,0], /* charge/tap window: arms/spine
+     gather, legs+pelvis procedural planted stance */
+  pivot:[0,.18,.15,.18,.18,0,0], /* pivot: body english only,
+     manual arms hold the ball, manual legs step */
   blockCat:[.5,.62,.4,.06,.06,.06,.06],
   brace:[.3,.5,.3,.12,.12,.1,.1], /* brace: procedural arms
      protect the face; mocap is body english only */
@@ -20946,10 +21133,13 @@ function moSelect(p){
     p._shotPhaseT=now;
     p._shotPhase=p._shotPhase==null?target:
       p._shotPhase+(target-p._shotPhase)*(1-Math.exp(-16*dtS));
+    const gatherU=G.chargeBy===p?clamp(G.shotCharge,0,1):1;
     return S(name,{key:"shot-"+name,mode:"scrub",pri:88,
       phase:p._shotPhase,weight:.93,
       yClamp:true,xz:.12,ball:A.shoot>0?null:"both",
-      mask:A.shoot>0?"shotHold":"full",
+      /* tap window (charge<.32 = pump fake on release): grounded
+         gather mask, no full-clip stride legs/pelvis */
+      mask:A.shoot>0?"shotHold":gatherU<.4?"gather":"full",
       mirror:p._shotClip.mirror});}
   if(A.fake>0){const sel=dirPick(["fake_shot","fake_left"],bs>0?-1:1);
     const fm=pumpFakeModel(1-A.fake/.5);
@@ -21055,10 +21245,10 @@ function moSelect(p){
   if(p.pickedUp&&p.hasBall){
     /* CMU pivot fake clip, grounded window only, scrubbed by
        the step cycle as he turns around the planted foot */
-    const stepFrac=((p.pivotStep||0)/Math.PI)%1;
-    const pm=pivotFootModel({step:stepFrac});
+    const pm=pivotFootModel({step:p.pivotStepCycle||0,
+      stepAmt:p._pivotStepAmt||0});
     return S(pm.clip,{key:"pivot-cmu",mode:"scrub",pri:62,
-      phase:pm.clipPhase,weight:.55,ball:null,xz:0,mask:pm.mask,
+      phase:pm.clipPhase,weight:.35,ball:null,xz:0,mask:pm.mask,
       yClamp:true,suppressPitch:true,
       mirror:(p.pivotTurnVel||0)<0});}
   if(p.hasBall){
@@ -21067,7 +21257,7 @@ function moSelect(p){
          triple-threat arms/legs, ball stays in both hands */
       const name=pick(["stance","stance2"],p.idx);
       return S(name,{key:"triple-threat-"+name,pri:52,rate:.9,
-        weight:.6,mask:"lower",ball:null,xz:.05,
+        weight:.45,mask:"pivot",ball:null,xz:.05,
         mirror:ballLat>0});}
     if(fwd<-1.1&&speed>1.2)return S("dribble_back",{key:"drib-back",pri:50,
       rate:clamp(speed/1.23,.6,1.9),mirror:handMirror("dribble_back"),
@@ -21181,6 +21371,11 @@ function applyMocap(p,dt){
   /* picked up (pump fake/pivot): residual dribble-drive pose and
      its leg layer die fast so he plants instead of hovering */
   const groundedHold=(p.pickedUp||p.anim.fake>0||isTripleThreat(p))&&p.hasBall;
+  if(groundedHold){ /* manual pose owns the body NOW: kill the
+       previous clip crossfade + dribble leg layer instantly —
+       decaying full-mask shot/dribble pose was the airborne read */
+    st.prevPose=null;st.fade=1;st.layerW=0;
+    if(p.anim.fake>0)st.weight=0;}
   st.layerW+=(layerTarget-st.layerW)*
     (1-Math.exp(-(layerTarget>st.layerW?10:groundedHold?20:8)*dt));
   if(st.layerSel&&st.layerW>.003)
@@ -21261,7 +21456,9 @@ function applyMocap(p,dt){
   }
   /* mocap owns body shape: fade procedural squash / root spin / pitch */
   const m=p.mesh;
-  m.root.scale.lerp(_moV.set(1,1,1),w*.85);
+  if(!groundedHold)m.root.scale.lerp(_moV.set(1,1,1),w*.85);
+  /* grounded hold: procedural crouch scale stands — lerping root
+     scale to 1 raised the whole body incl. planted feet */
   if(use.suppressSpin&&p._rootSpinAdd)
     m.root.rotation.y-=w*p._rootSpinAdd*(1-(use.spinRemainder||0));
   if(use.suppressPitch){m.root.rotation.x*=(1-w);
@@ -21463,9 +21660,11 @@ function syncQuaternius(p,dt,allowMocap){
      hover together under a travelling swipe. Correction is
      clamped and damped, and eases out when defense ends. */
   const handler=ball.owner;
+  const groundedHandler=p.y<=.02&&p.hasBall&&
+    (p.anim.fake>0||p.pickedUp||isTripleThreat(p));
   const groundedDefense=p.y<=.02&&!p.dive&&p.fall<=0&&
     (p._stealFallEnv||0)<=.25&&
-    ((p.anim&&p.anim.steal>0)||p.reachRecover>0||
+    (groundedHandler||(p.anim&&p.anim.steal>0)||p.reachRecover>0||
      (handler&&handler.team!==p.team&&
       dist2d(p.pos,handler.pos)<4.4&&p.speedNow<3.4));
   let groundTarget=0;
@@ -21480,12 +21679,12 @@ function syncQuaternius(p,dt,allowMocap){
       if(_groundBox.min.y<minY)minY=_groundBox.min.y;}
     if(isFinite(minY)){
       const delta=clamp((p.y+.002-minY)/
-        Math.max(.7,m.root.scale.y),-.16,.045);
-      groundTarget=clamp((p._groundCorr||0)+delta,-.16,.045);}
+        Math.max(.7,m.root.scale.y),-.26,.045);
+      groundTarget=clamp((p._groundCorr||0)+delta,-.26,.045);}
     q.inner.position.y-=(p._groundCorr||0);}
   p._groundCorr=(p._groundCorr||0)+
     (groundTarget-(p._groundCorr||0))*
-    (1-Math.exp(-22*(dt||.016)));
+    (1-Math.exp(-(groundedHandler?40:22)*(dt||.016)));
   if(groundTarget===0&&Math.abs(p._groundCorr)<.0005)p._groundCorr=0;
   q.inner.position.y+=p._groundCorr||0;
   if(p._mocapHands&&(shotLock||Math.abs(p._groundCorr||0)>.001)){
@@ -22881,9 +23080,12 @@ function balanceTests(){
     rAnkles=recoveryWindow("trick",{ankles:true});
   checks.push({name:"stagger/recovery longer, rewards offense",
     prob:rSteal.reach,color:"green",
-    ok:rSteal.reach>=1.45&&rSteal.stun>=.85&&rSteal.open>=1.7&&
-      rStealChain.reach>rSteal.reach&&rStealTrick.open>=2.0&&
-      rStealLock.reach<rSteal.reach&&rStealLock.reach>=1.2&&
+    ok:rSteal.reach>=.8&&rSteal.reach<=1.0&&rSteal.stun<=.55&&
+      rSteal.fall===0&&
+      rStealChain.reach>rSteal.reach&&
+      recoveryWindow("steal",{peak:true}).fall>=1.1&&
+      recoveryWindow("steal",{pressure:.9}).reach>rSteal.reach&&
+      rStealLock.reach<rSteal.reach&&
       rLane.reach>=1.3&&rLane.stun>=.75&&
       rBlock.bitFake>=1.7&&rBlock.landDur>=.72&&rBlock.jumpCd>=2.0&&
       rBlockTurbo.jumpCd>rBlock.jumpCd&&rPump.bitFake>=2.0&&
@@ -22914,7 +23116,7 @@ function balanceTests(){
        w2.phase==="follow"&&w2.reachZ<-.95&&w2.reachElbow<-1.1&&
        w2.guardX>.75&&
        /* whiff/tricked fall toward floor, success recovers */
-       wW.phase==="fall"&&wW.fallPitch>.75&&
+       wW.fallPitch<=.35&&stealWindupModel(1,"beaten").fallPitch>.75&&
        wT.fallPitch>wW.fallPitch&&wS.phase==="recover"&&
        wS.fallPitch<.15&&wS.lean<wW.lean&&
        /* open hand low throughout, mocap never owns the swipe */
@@ -22949,7 +23151,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.39"&&
+      ok:GAME_VERSION==="1.0.41"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -23038,9 +23240,9 @@ function balanceTests(){
       detail:"states "+Object.keys(states).join("/")+
         " square "+square+" driftIndependent "+driftOk});}
   {const w=stealWindupModel(.44),w0=stealWindupModel(.22),
-     envMid=stealFallEnv({outcome:"whiff",contactAt:10,fallDur:1.45},10.5),
-     envEarly=stealFallEnv({outcome:"whiff",contactAt:10,fallDur:1.45},10.05),
-     envDone=stealFallEnv({outcome:"whiff",contactAt:10,fallDur:1.45},11.6),
+     envMid=stealFallEnv({outcome:"beaten",contactAt:10,fallDur:1.45},10.5),
+     envEarly=stealFallEnv({outcome:"beaten",contactAt:10,fallDur:1.45},10.05),
+     envDone=stealFallEnv({outcome:"beaten",contactAt:10,fallDur:1.45},11.6),
      envSucc=stealFallEnv({outcome:"success",contactAt:10,fallDur:1.45},10.5);
    checks.push({name:"steal lunge legs split reach/trail, fall envelope down-hold-up",
      prob:envMid,color:"green",
@@ -23051,6 +23253,45 @@ function balanceTests(){
      detail:"lead "+w.leadHip.toFixed(2)+"/"+w.leadKnee.toFixed(2)+
        " trail "+w.trailHip.toFixed(2)+"/"+w.trailKnee.toFixed(2)+
        " env "+envEarly.toFixed(2)+"/"+envMid.toFixed(2)});}
+  { /* Kevin regression: front 0.7m, ball 0.98m, ONE swipe was
+       3% connect + instant floor. Now: reasonable connect, low
+       pressure, no fall. Spam builds to peak; spaced sheds. */
+   const base={steals:62,handles:98,d:.7,frontDot:1,exposure:0,
+     handDist:.7,bh:.98,handlerSpeed:.8,zone:"front",closing:.4,
+     protect:true,aimMag:.65,aimDot:1,defFaceDot:.8,chain:0};
+   const held=stealProbModel({...base,held:true}).prob;
+   const live=stealProbModel({...base,held:false}).prob;
+   const ideal=stealProbModel({...base,d:1.1,exposure:.5,
+     handDist:.45,bh:.75,held:false,handlerSpeed:2,
+     protect:false,aimMag:1}).prob;
+   const behind=stealProbModel({...base,frontDot:-1,zone:"back",
+     exposure:-.5,held:false}).prob;
+   let spam=0,spamPeakAt=0;
+   for(let i=1;i<=14;i++){const m=stealPressureModel("dribble",spam,i>1?1.35:0);
+     spam=m.after;if(m.peak&&!spamPeakAt)spamPeakAt=i;}
+   let spaced=0;for(let i=0;i<14;i++)
+     spaced=stealPressureModel("dribble",spaced,i?4:0).after;
+   let trickSpam=0,trickPeakAt=0;
+   for(let i=1;i<=6;i++){const m=stealPressureModel("trick",trickSpam,i>1?1.35:0);
+     trickSpam=m.after;if(m.peak&&!trickPeakAt)trickPeakAt=i;}
+   const oneIdle=stealPressureModel("idle",0,0);
+   checks.push({name:"backend steal pressure + front 0.7m regression, no instant fall, no HUD",
+     prob:live,color:"green",
+     ok:held>=.08&&live>=.22&&ideal>=.34&&behind<=.10&&
+       oneIdle.after<=.12&&!oneIdle.peak&&
+       !document.getElementById("stealmeter")&&
+       !document.getElementById("stealfill")&&
+       stealPressureModel("success",.9,0).after===0&&
+       spamPeakAt>=6&&spamPeakAt<=12&&spaced<.3&&
+       trickPeakAt>=2&&trickPeakAt<=4&&
+       stealWindupModel(1,"whiff").fallPitch<=.35&&
+       blockContactModel({kind:"gather",areaDist:.88,chopping:true,
+         user:true}).touched&&
+       !blockContactModel({kind:"gather",areaDist:.88,chopping:true})
+         .touched,
+     detail:"held "+held+" live "+live+" ideal "+ideal+
+       " behind "+behind+" spamPeak "+spamPeakAt+
+       " spaced "+spaced.toFixed(2)+" trickPeak "+trickPeakAt});}
   { /* approved sketch lanes: feed / yellow callout+% / banner
        on top, combo total+chain bottom, no black % box */
    const views=[["desktop",720],["desktop",540],["desktop",1080],
@@ -23101,7 +23342,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.39",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.41",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -23235,10 +23476,15 @@ function balanceTests(){
    const exitSec=diveRecoveryModel(true),exitMiss=diveRecoveryModel(false);
    checks.push({name:"pump fake feet planted set/rise/cancel, no airborne legs; dive slide_exit",
      prob:fMid.ballH/2,color:"green",
-     ok:f0.ballH===.98&&f1.ballH===.98&&fMid.ballH>1.3&&fMid.ballH<1.45&&
+     ok:f0.ballH===1.02&&f1.ballH===1.02&&fMid.ballH>1.3&&fMid.ballH<1.45&&
        fMid.clipPhase<.5&&f1.clipPhase===f0.clipPhase&&
-       fMid.mask==="fake"&&MO_MASKS.fake[5]===0&&MO_MASKS.fake[6]===0&&
-       MO_MASKS.fake[0]===0&&fMid.pelvisWeight===0&&
+       fMid.mask==="fake"&&MO_MASKS.fake.every(w=>w===0)&&
+       MO_MASKS.gather[0]===0&&MO_MASKS.gather[5]===0&&
+       MO_MASKS.gather[6]===0&&MO_MASKS.pivot[0]===0&&
+       MO_MASKS.pivot[5]===0&&MO_MASKS.pivot[6]===0&&
+       fMid.mocapWeight===0&&fMid.pelvisWeight===0&&
+       fMid.ballSync==="both"&&fMid.hipsX>=0&&f0.hipsX>=0&&
+       fMid.armPitch>-1.5&&fMid.guidePitch>-1.5&&
        f0.phase==="set"&&fMid.phase==="rise"&&
        pumpFakeModel(.72).phase==="cancel"&&
        f0.footLiftL===0&&f0.footLiftR===0&&
@@ -23258,7 +23504,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.39"&&
+     ok:GAME_VERSION==="1.0.41"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -23307,6 +23553,40 @@ function balanceTests(){
      detail:"foot "+start.footX.toFixed(2)+","+start.footZ.toFixed(2)+
        " turnedBody "+turned.bodyX.toFixed(2)+","+turned.bodyZ.toFixed(2)+
        " screenStun "+scr.stun+" plant "+scr.plant+" open "+scr.open});}
+  { /* pivot step repeats while held + buffers during fake (1.0.41
+       regression: live 1.0.39 one-cycle-then-stuck, Kevin) */
+   const sim=(frames,fn)=>{let st={cycle:0,t:0,ang:null,
+     buffered:false},starts=0,maxLift=0,stepFrames=0;
+     for(let i=0;i<frames;i++){const o=fn(i,st);
+       st=pivotStepModel(Object.assign({dt:1/60},o,st));
+       if(st.started)starts++;
+       if(st.stepping)stepFrames++;
+       maxLift=Math.max(maxLift,st.freeFootLift);}
+     return {st,starts,maxLift,stepFrames};};
+   const held=sim(180,()=>({mag:1,wantAng:.8,fake:false}));
+   const changed=sim(120,i=>({mag:1,
+     wantAng:i<60?.8:.8+Math.PI/2,fake:false}));
+   const buffered=sim(90,i=>({mag:1,wantAng:-.6,
+     fake:i<30})); /* stick held through the .5s fake */
+   const released=sim(90,i=>({mag:i<45?1:0,wantAng:.8,
+     fake:false}));
+   const gh=groundedHoldModel({hasBall:true,fake:true});
+   const ghPivot=groundedHoldModel({hasBall:true,pickedUp:true});
+   const ghOff=groundedHoldModel({hasBall:true});
+   checks.push({name:"pivot steps repeat held/buffered, grounded hold manual-only",
+     prob:held.starts/10,color:"green",
+     ok:held.starts>=6&&held.stepFrames>150&&held.maxLift>.95&&
+       changed.starts>=4&&buffered.starts>=2&&
+       buffered.stepFrames>40&&!released.st.stepping&&
+       released.st.ang===null&&gh.hold&&gh.mocapWeight===0&&
+       gh.crossfade===0&&gh.layerWeight===0&&
+       gh.rootScaleLerp===0&&gh.soleGroundContact&&
+       gh.ballSync==="both"&&ghPivot.hold&&
+       ghPivot.soleGroundContact&&!ghOff.hold,
+     detail:"held starts "+held.starts+" stepFrames "+
+       held.stepFrames+" maxLift "+held.maxLift+
+       " changed "+changed.starts+" buffered "+buffered.starts+
+       "/"+buffered.stepFrames});}
   checks.push({name:"embedded fonts loaded (Marker/Anton/Oswald/Barlow)",
     prob:fontStatus.permanentMarker?1:0,color:"green",
     ok:fontStatus.permanentMarker&&fontStatus.anton&&
@@ -23348,7 +23628,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.39"&&
+     ok:GAME_VERSION==="1.0.41"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -23450,7 +23730,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.39"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.0.41"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -23627,7 +23907,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   PICK_COVERAGES,PICK_LABELS,PICK_COVER_LABELS,choosePickCoverage,
   startScreen,updateScreen,finishHangModel,FINISH_HANG_MUL,
   replaySpeedModel,REPLAY_SPEED,REPLAY_TIER_SPEED,
-  pumpFakeModel,pumpFakeDribbleModel,markDribbleLive,isTripleThreat,diveRecoveryModel,diveForBall,updateDive,moSelect,
+  pumpFakeModel,pumpFakeDribbleModel,pivotStepModel,groundedHoldModel,markDribbleLive,isTripleThreat,diveRecoveryModel,diveForBall,updateDive,moSelect,
   shotVariantModel,SHOT_VARIANTS,SHOT_PRUNED,
   pivotFootModel,
   get lane(){return LANE;},get gameVersion(){return GAME_VERSION;},
