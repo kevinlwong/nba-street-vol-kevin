@@ -1910,7 +1910,7 @@
     body.stage-rotated .unibox{bottom:190px}
   }
 </style>
-<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script>
+<script>(()=>{const f=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);const m=s.match(/audio\/(track-\d+)\.mp3/);const g=s.includes('assets/quaternius.glb')||s.includes('assets/quaternius-superhero.glb');const c=s.includes('assets/streetball-clips.json');if(!m&&!g&&!c)return f(u,o);const path=c?'assets/streetball-clips.json.b64':g?'assets/quaternius.glb.b64':'audio/'+m[1]+'.mp3.b64';const t=await (await f(path)).text();const b=atob(t.trim());const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a,{headers:{'Content-Type':c?'application/json':g?'model/gltf-binary':'audio/mpeg'}})}})();</script>
 </head>
 <body>
 <div id="stage">
@@ -7776,14 +7776,26 @@ function telemetrySummary(){
     steals:JSON.parse(JSON.stringify(TELEMETRY.steals)),
     audio:AudioSys.levels()};}
 let QBUF=null; /* Quaternius GLB buffer, shared everywhere */
+let QFAILED=false; /* GLB load/attach failed: driver bodies stay
+   visible as fallback — never invisible players (ver 1.0.44,
+   Kevin screenshot: repo shim matched assets/quaternius.glb
+   while code fetched assets/quaternius-superhero.glb, GLB 404ed
+   on Pages, hidden drivers left all six models missing) */
+const Q_ASSET_PATHS=["assets/quaternius.glb",
+  "assets/quaternius-superhero.glb"]; /* Pages shim serves the
+   first from assets/quaternius.glb.b64; local/artifact serves
+   the second real file. Try both, in order. */
 let _qLoadPromise=null;
 function hideDriverBodies(){
   players.forEach(p=>{
     if(!p.mesh||!p.mesh.root)return;
+    const fallback=QFAILED&&!p.qmesh; /* no Quaternius body:
+       procedural driver must show, not an empty marker */
     p.mesh.root.traverse(o=>{
       if(o.isMesh&&o!==p.mesh.blob&&
          !(p.mesh.stars&&p.mesh.stars.children.includes(o))&&
-         !(p.qmesh&&isDescendantOf(o,p.qmesh.inner)))o.visible=false;});});
+         !(p.qmesh&&isDescendantOf(o,p.qmesh.inner)))
+        o.visible=fallback;});});
 }
 function makePlayers(){
   players.forEach(p=>scene.remove(p.mesh.root));
@@ -9426,7 +9438,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.43";
+const GAME_VERSION="1.0.44";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -20863,7 +20875,7 @@ function attachQuaternius(p){
       pelvisRest:model.pelvisRest};
     hideDriverBodies();
     syncQuaternius(p);
-  }catch(e){p.qmesh=null;hideDriverBodies();}
+  }catch(e){p.qmesh=null;QFAILED=true;hideDriverBodies();}
 }
 function isDescendantOf(o,anc){let n=o.parent;
   while(n){if(n===anc)return true;n=n.parent;}return false;}
@@ -21752,13 +21764,15 @@ function ensureQuaternius(){
   }).catch(()=>{});
   if(QBUF)return Promise.resolve(QBUF);
   if(_qLoadPromise)return _qLoadPromise;
-  _qLoadPromise=fetch("assets/quaternius-superhero.glb")
+  const tryPath=i=>fetch(Q_ASSET_PATHS[i])
     .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
-    .then(buf=>{QBUF=buf;if(typeof MC!=="undefined")MC.buf=buf;
+    .catch(e=>{if(i+1<Q_ASSET_PATHS.length)return tryPath(i+1);throw e;});
+  _qLoadPromise=tryPath(0)
+    .then(buf=>{QBUF=buf;QFAILED=false;if(typeof MC!=="undefined")MC.buf=buf;
       refreshQuaterniusSurfaces();return buf;})
     .catch(e=>{
       if(typeof MC!=="undefined")MC.error="Quaternius model could not load ("+e.message+")";
-      hideDriverBodies(); /* no procedural fallback visible */
+      QFAILED=true;hideDriverBodies(); /* driver fallback visible */
       return null;})
     .finally(()=>{_qLoadPromise=null;});
   return _qLoadPromise;
@@ -23192,7 +23206,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.43"&&
+      ok:GAME_VERSION==="1.0.44"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -23383,7 +23397,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.43",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.44",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -23535,6 +23549,8 @@ function balanceTests(){
        heldBallGuardModel({fwd:-.2,lat:.6,h:1.95}).lat===.30&&
        heldBallGuardModel({fwd:-.2,lat:.6,h:1.95}).h===1.42&&
        heldBallGuardModel({fwd:.36,lat:.08,h:1.1}).h===1.1&&
+       Q_ASSET_PATHS[0]==="assets/quaternius.glb"&&
+       Q_ASSET_PATHS[1]==="assets/quaternius-superhero.glb"&&
        groundedHoldModel({hasBall:true,pickedUp:true}).ballSync==="both"&&
        f0.phase==="set"&&fMid.phase==="rise"&&
        pumpFakeModel(.72).phase==="cancel"&&
@@ -23555,7 +23571,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.43"&&
+     ok:GAME_VERSION==="1.0.44"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -23679,7 +23695,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.43"&&
+     ok:GAME_VERSION==="1.0.44"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -23781,7 +23797,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.43"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.0.44"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
