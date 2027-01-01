@@ -12808,7 +12808,13 @@ function clearForInbound(p){
   p.screenCover=null;p.screenCoverT=0;p.screenCoverOn=null;
   p.screenCoverScr=null;p.screenReacted=false;p.screenRescreens=0;
   p.screenShort=false;p.inboundScreen=false;}
+function practiceResetModel(mode){
+  return mode==="practice"?{reset:"top-key",inbound:false}:
+    {reset:"inbound",inbound:true};}
 function resetFormation(offTeam,reason){
+  /* practice after a make: reset top of the key like before —
+     never user inbounding alone with nobody else (Kevin) */
+  if(!practiceResetModel(G.mode).inbound){practiceSetup("free");return;}
   G.pendingTakeout=null;G.reboundLive=false;G.pendingRebound=null;
   G.possession=offTeam;G.clock=possessionClock();G.clockFrozen=false;
   const d=attackDir(offTeam);
@@ -14426,7 +14432,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.61";
+const GAME_VERSION="1.1.0";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -17253,21 +17259,113 @@ const powerFactor=power=>clamp(1.18-(power-50)*.011,.62,1.18);
    contact and movement pull the same shot down through yellow
    into red. No user-only taxes: low turbo / sprinting into the
    shot no longer penalize only the controlled player. */
+
+/* Range-specific shooting (ver 1.1.0, Kevin: Hakeem made a 3 —
+   he has made them before, but rare, not his game). One composite
+   Shots bar cannot tell post touch from three-point touch, so
+   every shooter carries close/mid/three/deep ratings derived
+   from composite Shots + archetype + height/power, with iconic
+   profile overrides by nick (named player = example of a type;
+   the formula carries everyone else, incl. Create-a-Baller).
+   Hakeem type: elite close, good mid, poor three. Shaq type:
+   close only. Stretch bigs keep real three value (no height
+   tax). Smooth distance falloff replaces stepped bands. */
+const RANGE_ARCH_OFFSET={
+  general:[ -2, 2,-6,-10],creator:[0, 6, 4, 0],
+  slasher:[10,-4,-14,-24],poster:[14,-10,-34,-40],
+  lockdown:[2,-2,-8,-20],glass:[16,-8,-36,-48],
+  stretch:[2, 6, 0,-8],twoway:[4, 2,-2,-12]};
+const RANGE_OVERRIDES={
+  RAIN:[94,97,98,92],DREAM:[94,82,32,18],DIESEL:[94,50,18,10],
+  "BIG BEN":[56,34,14,8],FADE:[90,98,94,76],
+  LEGEND:[92,97,96,84],JESUS:[88,92,97,86],REGGIE:[86,90,96,84],
+  NASH:[88,94,95,82],STOCKTON:[86,90,86,68],CLUTCH:[96,98,78,62],
+  MAMBA:[94,97,82,68],FLASH:[94,88,62,48],PARKER:[92,86,60,44],
+  "BIG FUNDAMENTAL":[94,84,34,20],TICKET:[92,88,50,36],
+  MAILMAN:[94,86,36,22],EWING:[92,84,40,26],SKYHOOK:[97,82,24,14],
+  WALL:[92,84,34,20],SHEED:[90,86,82,66],BOSH:[90,88,80,64],
+  PAU:[92,86,68,52],FEAST:[94,92,88,70],ECLIPSE:[88,84,82,66],
+  STAMPEDE:[97,70,48,34],KING:[94,86,78,64],SLIM:[92,98,94,82],
+  MOUNT:[74,42,16,8],SUPERMAN:[94,40,18,10],WORM:[64,40,20,12],
+  RUSSELL:[84,58,24,14],"BIG DIPPER":[96,64,26,14],ZO:[92,72,36,22],
+  STAT:[94,82,46,32],"C-WEBB":[92,86,54,40],ADMIRAL:[94,80,36,24],
+  "ROUND MOUND":[94,76,58,44],KIDD:[80,68,66,50],ANSWER:[92,86,72,62],
+  GLIDE:[94,82,66,52],DOCTOR:[94,80,52,38],SHOWTIME:[92,80,68,54],
+  KNIPER:[84,90,92,76],VELVET:[94,96,78,62],"SLOW BURN":[92,92,90,84],
+  "POSTER CHILD":[94,88,88,76],COLD:[90,90,88,74],
+  NIQUE:[94,84,60,46],PIPPEN:[90,80,70,54],GRANT:[92,84,56,42],
+  PENNY:[92,86,68,54],ZEKE:[90,86,60,44],MELO:[92,94,84,70],
+  "T-MAC":[92,92,84,74],TRUTH:[90,92,88,72],GLOVE:[88,78,64,48],
+  "REIGN MAN":[92,66,40,26],MULLIN:[88,92,94,80],ROCK:[88,90,92,78],
+  BILLUPS:[86,88,90,78],MANU:[90,86,88,72],"HALF-MAN":[92,88,86,74],
+  HARDAWAY:[88,86,80,64],"WHITE CHOCOLATE":[84,78,80,66],
+  "AGENT ZERO":[90,88,90,80],CRAWFORD:[86,88,88,76],
+  BARON:[90,78,78,66],STARBURY:[88,82,76,62],FRANCHISE:[90,80,74,60]};
+function rangeProfileModel(o){
+  o=o||{};const shots=o.shots==null?74:o.shots;
+  const arch=o.archId||"creator",h=o.h==null?1.95:o.h;
+  const power=o.power==null?75:o.power;
+  const nick=String(o.nick||"").toUpperCase();
+  const ov=RANGE_OVERRIDES[nick];
+  if(ov)return {close:ov[0],mid:ov[1],three:ov[2],deep:ov[3],
+    source:"profile"};
+  const off=RANGE_ARCH_OFFSET[arch]||RANGE_ARCH_OFFSET.creator;
+  /* tall non-stretch bigs pay range tax: post touch is not a
+     three-point stroke; stretch archetype is the exception */
+  const tax=arch==="stretch"?0:clamp((h-2.03)*55,0,12);
+  const closeBonus=clamp((power-75)*.25,-4,7);
+  const cl=v=>Math.round(clamp(v,15,99));
+  return {close:cl(shots+off[0]+closeBonus),
+    mid:cl(shots+off[1]),three:cl(shots+off[2]-tax),
+    deep:cl(shots+off[3]-tax*1.2),source:"formula"};}
+const rangeOf=p=>rangeProfileModel({shots:p.def.r.shots,
+  power:p.def.r.power,archId:archOf(p).id,h:p.def.h,
+  nick:p.def.name});
+/* Smooth zone blend: close <=3.2m, mid to the arc, three just
+   beyond, deep past 7.4m. A corner two at 5.8m radial still
+   reads the three rating (two=true floors zone distance). */
+function rangeAtDistance(profile,d,two){
+  const dz=two?Math.max(d,6.2):d;
+  const closeW=clamp((4.6-dz)/1.4,0,1);
+  const deepW=clamp((dz-7.4)/1.2,0,1);
+  const threeW=clamp((dz-4.9)/1.2,0,1)*(1-deepW);
+  const midW=Math.max(0,1-closeW-threeW-deepW);
+  const rating=profile.close*closeW+profile.mid*midW+
+    profile.three*threeW+profile.deep*deepW;
+  const coeff=.006*closeW+.006*midW+.007*threeW+.006*deepW;
+  const zone=closeW>=midW&&closeW>=threeW&&closeW>=deepW?"close":
+    deepW>=threeW&&deepW>=midW?"deep":
+    threeW>=midW?"three":"mid";
+  return {rating:+rating.toFixed(1),coeff,zone,
+    weights:{close:+closeW.toFixed(2),mid:+midW.toFixed(2),
+      three:+threeW.toFixed(2),deep:+deepW.toFixed(2)}};}
+/* Smooth base curve for a 74 zone rating, open set neutral.
+   No cliffs at band edges; arc crossing is continuous. */
+const SHOT_BASE_CURVE=[[0,.84],[2,.80],[3,.79],[4.5,.78],
+  [5.5,.76],[6.1,.72],[6.7,.68],[7.5,.60],[8.5,.42],
+  [9.5,.26],[11,.12],[13,.05],[17,.02]];
+function shotBaseAt(d){
+  const c=SHOT_BASE_CURVE;
+  if(d<=c[0][0])return c[0][1];
+  for(let i=1;i<c.length;i++){
+    if(d<=c[i][0])return lerp(c[i-1][1],c[i][1],
+      (d-c[i-1][0])/(c[i][0]-c[i-1][0]));}
+  return c[c.length-1][1];}
 function shotProbModel(o){
   const pf=powerFactor(o.power);
-  let prob=o.d<2.2?.90:o.d<3.5?.88:o.d<5?.84:o.d<6.1?.80:
-    o.d<7?.72:o.d<8?.58:o.d<9.5?.34:o.d<11?.14:.04;
-  const ratingReach=o.two?clamp(1-(o.d-6.1)*.16,.25,1):1;
-  prob+=(o.shots-74)*.0055*ratingReach;         /* Shots, fading with range */
+  const profile=o.range||rangeProfileModel(o);
+  const rz=rangeAtDistance(profile,o.d,o.two);
+  let prob=shotBaseAt(o.d)+(rz.rating-74)*rz.coeff; /* zone rating, smooth falloff */
   if(o.setFeet&&o.wideOpen&&!o.two)prob+=.02;   /* clean look inside */
-  if(o.two&&o.setFeet&&o.rawContest<.38){
+  if(o.d>5.2&&o.setFeet&&o.rawContest<.38){
     /* set shooter beyond the arc: bonus by Shots rating, fading
        smoothly as the closeout arrives and as range deepens.
        Elite (97) wide open = green; 88 = high yellow; average
        and poor shooters stay yellow even left alone. */
     const rangeFade=clamp(1-Math.max(0,o.d-7)/1.6,0,1);
     const openness=clamp(1-o.rawContest/.38,0,1);
-    prob+=clamp(o.shots-72,0,25)*.004*rangeFade*openness;
+    prob+=clamp(profile.three-72,0,27)*.002*rangeFade*openness*
+      clamp((o.d-5.2)/.9,0,1); /* ramps in, no arc cliff */
   }
   const contestPenalty=o.contest*(o.two?.52:.46)*pf;
   const contactPenalty=(o.contact||0)*.10*pf;   /* body on him at the gather */
@@ -17279,12 +17377,13 @@ function shotProbModel(o){
   if(o.fakeReward>0)prob+=.055*clamp((o.rawContest||0)/.22,0,1); /* he bit: reward scales with remaining contest, never beats wide open */
   else if(o.openTimer>0)prob+=.07;              /* beat him / screened */
   if(o.archId==="creator"&&(o.fade||o.openTimer>0)&&o.d<9.5)prob+=.04;
-  if(o.archId==="stretch"&&o.two&&o.d<8.5)prob+=.04;
+  /* stretch value lives in the three rating, no flat bonus */
   if(o.archId==="general"&&o.openTimer>0)prob+=.03;
   const ceiling=rangeCeiling(o.d,o.rainHeave);
   prob=Math.min(clamp(prob*(o.devShot==null?1:o.devShot),.0005,.96),ceiling);
   return {prob,ceiling,powerFactor:pf,contestPenalty,contactPenalty,
-    fadePenalty,movePenalty};
+    fadePenalty,movePenalty,range:profile,zone:rz.zone,
+    zoneRating:rz.rating};
 }
 const shotColor=prob=>prob>=.90?"green":prob>=.30?"yellow":"red";
 function shotLikelihood(p,opts){
@@ -17316,9 +17415,10 @@ function shotLikelihood(p,opts){
   let contact=ndC.who?clamp((1.15-ndC.d)/1.15,0,1):0;
   if(ndC.who&&(ndC.who.bitFake>0||ndC.who.stun>0||ndC.who.land>.12))
     contact*=.65; /* bit, but body contact is still there */
-  const rainHeave=arch.id==="creator"&&p.def.r.shots>=92&&
+  const range=rangeOf(p);
+  const rainHeave=arch.id==="creator"&&range.deep>=92&&
     rawContest<.15&&(p.openTimer>0||speed<1.5);
-  const model=shotProbModel({d,two,shots:p.def.r.shots,
+  const model=shotProbModel({d,two,shots:p.def.r.shots,range,
     power:p.def.r.power,contest,rawContest,fade,speed,setFeet,wideOpen,
     contact,fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
     archId:arch.id,rainHeave,devShot:DEV.shot});
@@ -17330,7 +17430,7 @@ function shotLikelihood(p,opts){
      green that makes a super-open dunk/layup automatic. */
   const superOpen=d<3.4&&ndC.d>=2.6&&rawContest<=.05&&contact<=0;
   if(superOpen){
-    const finLook=shotProbModel({d,two:false,shots:p.def.r.shots,
+    const finLook=shotProbModel({d,two:false,shots:p.def.r.shots,range,
       power:p.def.r.power,contest,rawContest,fade:false,speed:0,
       setFeet:true,wideOpen:true,contact:0,
       fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
@@ -17361,7 +17461,8 @@ function shotLikelihood(p,opts){
   return {prob,color,d,two,fade,contest:rawContest,contestEff:contest,
     contact,superOpen,nearestDef:ndC.d,powerFactor:model.powerFactor,
     contestPenalty:model.contestPenalty,contactPenalty:model.contactPenalty,
-    gbLevel,speed,setFeet,wideOpen,ceiling,closeout,closeoutSpeed,
+    gbLevel,speed,setFeet,wideOpen,ceiling,range,zone:model.zone,
+    zoneRating:model.zoneRating,closeout,closeoutSpeed,
     closeoutDist,handInLine:cDetail.handInLine,
     handContest:cDetail.handContest,contestDetail:cDetail,
     label:color==="green"?"GREEN LIGHT":color==="yellow"?"YELLOW LOOK":"RED · TOUGH ONE"};
@@ -18053,6 +18154,7 @@ function startDunk(p,isGB,lvl,opts){
   const nearDef=nearestOpp(p);
   const defContact=nearDef.who?clamp((1.15-nearDef.d)/1.15,0,1):0;
   const finLook=shotProbModel({d,two:false,shots:p.def.r.shots,
+    range:rangeOf(p),
     power:p.def.r.power,contest,rawContest:contest,fade:false,
     speed:0,setFeet:true,wideOpen:contest<.12,contact:defContact,
     fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
@@ -21276,16 +21378,16 @@ function showScorePlus(team,pts,minus){
          it back out and re-attack.
    SLASH everyone else: wing inside the arc, baseline cuts. */
 function spacingRole(p){
-  const r=p.def.r;
-  if((r.power>=84||p.def.h>=2.06)&&r.shots<78)return "big";
-  if(r.shots>=80)return "line";
+  const r=p.def.r,three=rangeOf(p).three;
+  if((r.power>=84||p.def.h>=2.06)&&three<72)return "big";
+  if(three>=80)return "line";
   if(r.handles>=86)return "point";
   return "slash";}
 function lobEligible(p){
   const r=p.def.r;
   if(vertOf(p).score<48||r.dunks<62)return false;
   /* elite shooting guards space the floor, they don't run lobs */
-  if(r.shots>=86&&r.handles>=84&&r.dunks<88)return false;
+  if(rangeOf(p).three>=86&&r.handles>=84&&r.dunks<88)return false;
   if(p.def.h<1.88&&r.dunks<80)return false;
   return true;}
 function spacingSpot(p){
@@ -21527,7 +21629,7 @@ function botVarietyModel(o){
   const longOpen=!!o.two&&(o.openSep||0)>1.9&&(o.contest||0)<.3;
   const catchShootProb=longOpen?clamp(
     (role==="line"?.85:role==="point"?.6:role==="slash"?.45:.1)+
-    ((o.shots||70)-80)/100+(o.corner?.1:0),0,.95):0;
+    (((o.three!=null?o.three:o.shots)||70)-80)/100+(o.corner?.1:0),0,.95):0;
   const needAdj=(o.corner?-.1:0)+
     (role==="line"&&o.two?-.08:0)+(role==="big"&&o.two?.15:0);
   return {dunkProb:+dunkProb.toFixed(3),
@@ -21687,17 +21789,17 @@ function updateAiPlan(p,dt,ctx){
   if(ctx.distRim<=3.4||ctx.distRim>11||p.pickedUp){
     p.aiPlanBias=planBiasModel(null,0);return p.aiPlanBias;}
   const mates=teammates(p);
-  const shooter=mates.slice().sort((a,b)=>b.def.r.shots-a.def.r.shots)[0];
+  const shooter=mates.slice().sort((a,b)=>rangeOf(b).three-rangeOf(a).three)[0];
   const roller=mates.slice().sort((a,b)=>
     (b.def.r.power+b.def.r.dunks)-(a.def.r.power+a.def.r.dunks))[0];
   const lobMate=mates.find(m=>lobEligible(m));
   const model=possessionPlanModel({tier:ctx.tier,clock:ctx.clock,
     distRim:ctx.distRim,contest:ctx.contest,laneCommit:ctx.laneCommit,
     arch:archOf(p).id,shots:p.def.r.shots,handles:p.def.r.handles,
-    mateShooter:shooter?shooter.def.r.shots:0,
+    mateShooter:shooter?rangeOf(shooter).three:0,
     screenerRoll:roller?clamp((roller.def.r.power+
       roller.def.r.dunks-140)/70,0,1):0,
-    screenerPop:shooter?clamp((shooter.def.r.shots-74)/24,0,1):0,
+    screenerPop:shooter?clamp((rangeOf(shooter).three-74)/24,0,1):0,
     mateLob:!!lobMate,lastPlan:p.aiLastPlan,
     cooling:Object.keys(p.aiPlanCds).filter(k=>p.aiPlanCds[k]>0)});
   p.aiPlan={kind:model.kind,phase:0,age:0,dur:model.dur,
@@ -21727,7 +21829,7 @@ function transitionRead(p,rim,distRim,contest){
   const attackersAhead=teammates(p)
     .filter(m=>dist2d(m.pos,rim)<distRim-.5).length;
   const speedToRim=p.vel.x*ux+p.vel.z*uz;
-  const eliteOpenArc=!insideArc(p.pos,p.team)&&p.def.r.shots>=90&&
+  const eliteOpenArc=!insideArc(p.pos,p.team)&&rangeOf(p).deep>=90&&
     contest<.12&&nearestOpp(p).d>2.6;
   const read=transitionLaneModel({distRim,speedToRim,defAhead,
     attackersAhead,clock:modeRules().clock>0&&!G.clockFrozen?
@@ -22278,7 +22380,7 @@ function aiThink(p,dt){
        smothered; Rookie teammates may still chuck it */
     if(p.team===0&&me()&&me()!==p){
       const userOpen=nearestOpp(me()).d;
-      if((contest>.55&&userOpen>2.2)||(userOpen>3.6&&p.def.r.shots<78)||
+      if((contest>.55&&userOpen>2.2)||(userOpen>3.6&&rangeOf(p).three<78)||
          (G.clock<6&&userOpen>2.6)){
         if(Math.random()<d.passIQ*.9){
           startPass(p,me().pos.x-p.pos.x,me().pos.z-p.pos.z,false);return;}}}
@@ -22306,7 +22408,7 @@ function aiThink(p,dt){
     if(twoNow&&distRim>3.4&&p.catchCd<=0&&G.clock>=2){
       const variety=botVarietyModel({role:spacingRole(p),two:true,
         corner:cornerNow,openSep:nearestOpp(p).d,contest,
-        shots:p.def.r.shots});
+        shots:p.def.r.shots,three:rangeOf(p).three});
       if(variety.catchShootProb>0){
         if(Math.random()<variety.catchShootProb&&
            shotLikelihood(p).prob>=.40){
@@ -22353,7 +22455,7 @@ function aiThink(p,dt){
        Math.random()<Math.min(.92,(.14+.09*tier)*bias.pick)){
       callPick(p);
       const scr=teammates(p).find(m=>m.screenPhase);
-      if(scr&&p.aiPlan&&p.aiPlan.kind==="pop"&&scr.def.r.shots>=74)
+      if(scr&&p.aiPlan&&p.aiPlan.kind==="pop"&&rangeOf(scr).three>=74)
         scr.screenPlan="pop";
       else if(scr&&p.aiPlan&&p.aiPlan.kind==="pnr"&&
         scr.def.r.power+scr.def.r.dunks>=140)scr.screenPlan="roll";
@@ -22385,7 +22487,7 @@ function aiThink(p,dt){
         return {m,open:nearestOpp(m).d,sealed:info.sealed,
           two:!insideArc(m.pos,m.team)||
             Math.abs(m.pos.z)>=COURT_MARKS.cornerZ};})
-      .filter(x=>x.two&&x.open>2.2&&!x.sealed&&x.m.def.r.shots>=80)
+      .filter(x=>x.two&&x.open>2.2&&!x.sealed&&rangeOf(x.m).three>=80)
       .sort((a,b)=>(b.open+(p.aiPlan&&
         p.aiPlan.targetIdx===b.m.idx?1.5:0))-
         (a.open+(p.aiPlan&&p.aiPlan.targetIdx===a.m.idx?1.5:0)))[0];
@@ -22403,7 +22505,8 @@ function aiThink(p,dt){
          deliberate stepback jumper/fake — plan-biased, capped */
       const pr=handlerPressure(p);
       const space=handlerSpaceModel({tier,contest,distRim,
-        clock:G.clock,shots:p.def.r.shots,
+        clock:G.clock,
+        shots:rangeAtDistance(rangeOf(p),distRim,distRim>6.1).rating,
         stepbackBias:shotProfile(p).stepbackBias,
         tendShoot:archOf(p).tend.shoot,tendPass:archOf(p).tend.pass,
         pressure:pr.pressure,stepCd:p.stepbackCd||0,
@@ -22433,7 +22536,7 @@ function aiThink(p,dt){
           x:clamp(rim.x+Math.sin(rimAng+rot)*nd,-12.6,12.6),
           z:clamp(rim.z+Math.cos(rimAng+rot)*nd,-6.7,6.7)};
         p.aiAngleCd=rand(8,14);return;}}
-    if(tier>=1&&contest>.5&&distRim>3.4&&distRim<8&&p.def.r.shots>74&&
+    if(tier>=1&&contest>.5&&distRim>3.4&&distRim<8&&rangeOf(p).mid>74&&
        Math.random()<clamp(d.shotIQ*(.5+shotProfile(p).fadeBias*.45+
        shotProfile(p).stepbackBias*.4)*archOf(p).tend.shoot*
        bias.fade,0,.95)){ /* CPU fade/stepback */
@@ -22648,7 +22751,7 @@ function aiThink(p,dt){
     p.aiTarget.copy(anchor).lerp(ball.pos,helpAmt*.45);
     const strongSide=handler&&(man.pos.z-handler.pos.z)*
       (ball.pos.z-handler.pos.z)>=0;
-    const lane=laneDefenseModel({tier,manShots:man.def.r.shots,
+    const lane=laneDefenseModel({tier,manShots:rangeOf(man).three,
       manDistRim:dist2d(man.pos,ownRim),strongSide,
       corner:Math.abs(man.pos.z)>=COURT_MARKS.cornerZ,
       manBig:man.def.h>=2.04||man.def.r.power>=84});
@@ -29355,6 +29458,7 @@ function step(dt){
           REPLAY.pending=null;REPLAY.offer=null;$("replayui").hidden=true;
           if(G.pendingTakeout!=null){const st=G.pendingTakeout;G.pendingTakeout=null;
             takeOutAfterScore(st);}
+          else if(G.mode==="practice"){practiceSetup("free");}
           else{resetFormation(G.pendingPossession==null?0:G.pendingPossession);
             showPrompt(G.possession===0?"Your ball — push it up!":"Get back on defense!",1.8);}}
       }
@@ -29880,7 +29984,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.61"&&
+      ok:GAME_VERSION==="1.1.0"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -30071,7 +30175,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.61",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.1.0",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -30249,7 +30353,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&
+     ok:GAME_VERSION==="1.1.0"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -30472,7 +30576,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&
+     ok:GAME_VERSION==="1.1.0"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -30574,7 +30678,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.1.0"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -30631,7 +30735,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.1.0"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.05&&bcCpu.threshold===.90&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -30647,7 +30751,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&trickPoolOk,
+     ok:GAME_VERSION==="1.1.0"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -30663,7 +30767,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.1.0"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -30690,7 +30794,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.0.61"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.1.0"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -30713,7 +30817,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.1.0"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -30722,7 +30826,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.1.0"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -30739,7 +30843,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.1.0"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -30782,7 +30886,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.0.61"&&assign.max<1&&
+    ok:GAME_VERSION==="1.1.0"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -30817,7 +30921,7 @@ function balanceTests(){
       Math.hypot(a.x-b.x,a.z-b.z));}));
   checks.push({name:"1.0.61 inbound spread lanes goal-side defense",
     prob:Math.min(1,spreadMin/3),color:"green",
-    ok:GAME_VERSION==="1.0.61"&&spreadHelp.lanesSpread&&
+    ok:GAME_VERSION==="1.1.0"&&spreadHelp.lanesSpread&&
       spreadHelp.mateSep>=5&&spreadHelp.safetyInHelp&&
       spreadHelp.workerInHelp&&spreadMin>=1.8&&
       spreadDenyS.goalSide&&spreadDenyW.goalSide&&
@@ -30839,7 +30943,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.0.61"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.1.0"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -30858,7 +30962,7 @@ function balanceTests(){
     "seventeen eighteen nineteen twenty twentyone");
   checks.push({name:"1.0.60 speech bubble reading time by words",
     prob:sp10.secs/7,color:"green",
-    ok:GAME_VERSION==="1.0.61"&&sp5.secs>=2.4&&
+    ok:GAME_VERSION==="1.1.0"&&sp5.secs>=2.4&&
       sp10.secs>sp5.secs&&sp10.secs>=4&&
       spLong.secs===7&&sp10.wpm===175,
     detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
@@ -30886,7 +30990,7 @@ function balanceTests(){
     ratingDiff:5,protection:.2,chain:0});
   checks.push({name:"1.0.60 contact-quality graded steals/blocks",
     prob:cqElite.quality,color:"green",
-    ok:GAME_VERSION==="1.0.61"&&
+    ok:GAME_VERSION==="1.1.0"&&
       cqElite.grade==="excellent"&&cqElite.cleanProb<=.45&&
       cqElite.goodProb>0&&cqGood.cleanProb<=.88&&cqGood.goodProb>0&&
       cqMarg.grade==="marginal"&&cqMarg.marginalProb>0&&
@@ -30922,7 +31026,7 @@ function balanceTests(){
     kind:"dunk",d:2.4,z:.5,alley:true});
   checks.push({name:"1.0.60 dunk label/animation/spatial hands match",
     prob:dhTwo.hands/2,color:"green",
-    ok:GAME_VERSION==="1.0.61"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
+    ok:GAME_VERSION==="1.1.0"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
       dhTwo.ballSync==="both"&&dhTwo.ok&&
       dhOne.hands===1&&dhOne.arm==="tomahawk"&&
       dhOne.ballSync==="finish"&&dhOne.ok&&
@@ -31007,6 +31111,61 @@ function balanceTests(){
      detail:"load pitch "+psLoad.pitch+" elbow "+psLoad.elbow+
        " knee "+psLoad.kneeL+" slam pitch "+psSlam.pitch});
   }
+
+  /* ver 1.1.0 range-specific shooting + practice reset */
+  const rgDream=rangeProfileModel({shots:71,archId:"glass",h:2.13,
+    power:89,nick:"DREAM"});
+  const rgRain=rangeProfileModel({shots:98,archId:"creator",h:1.88,
+    power:44,nick:"RAIN"});
+  const rgDiesel=rangeProfileModel({shots:62,archId:"glass",h:2.16,
+    power:98,nick:"DIESEL"});
+  const rgFade=rangeProfileModel({shots:98,archId:"stretch",h:2.13,
+    power:62,nick:"FADE"});
+  const rgGlass=rangeProfileModel({shots:60,archId:"glass",h:2.10,
+    power:96});
+  const rgStretch=rangeProfileModel({shots:86,archId:"stretch",
+    h:2.06,power:80});
+  const rgOpen=(range,d,two)=>M({d,two,range,shots:74}).prob;
+  const dreamArc=rgOpen(rgDream,6.2,true),
+    dreamMid=rgOpen(rgDream,4.5,false),
+    dreamClose=rgOpen(rgDream,2,false),
+    rainArc=rgOpen(rgRain,6.2,true),
+    dieselArc=rgOpen(rgDiesel,6.2,true),
+    fadeArc=rgOpen(rgFade,6.2,true),
+    cornerDream=rgOpen(rgDream,5.8,true);
+  let smoothOk=true,prev=rgOpen(rgDream,3,false);
+  for(let d=3.1;d<=9.01;d+=.1){
+    const cur=rgOpen(rgDream,d,d>6.1);
+    if(cur>prev+.001||prev-cur>.09)smoothOk=false;
+    prev=cur;}
+  checks.push({name:"1.1.0 range stats close/mid/three/deep + practice top-key",
+    prob:dreamArc,color:"yellow",
+    ok:GAME_VERSION==="1.1.0"&&
+      rgDream.close>=90&&rgDream.mid>=78&&rgDream.three<=40&&
+      rgRain.three>=95&&rgRain.deep>=88&&
+      rgDiesel.close>=90&&rgDiesel.three<=25&&
+      rgFade.three>=90&&rgStretch.three>rgGlass.three+40&&
+      dreamClose>.88&&dreamMid>.78&&dreamArc>.30&&dreamArc<.55&&
+      rainArc>.88&&dieselArc<.45&&fadeArc>.84&&
+      cornerDream<.55&&smoothOk&&
+      rangeAtDistance(rgDream,6.2,true).zone==="three"&&
+      rangeAtDistance(rgDream,4.5,false).zone==="mid"&&
+      botVarietyModel({role:"big",two:true,corner:false,openSep:3,
+        contest:.1,three:rgDream.three}).catchShootProb<
+      botVarietyModel({role:"line",two:true,corner:false,openSep:3,
+        contest:.1,three:rgRain.three}).catchShootProb&&
+      laneDefenseModel({tier:3,manShots:rgDream.three,
+        manDistRim:6.7,strongSide:true}).blend<
+      laneDefenseModel({tier:3,manShots:rgRain.three,
+        manDistRim:6.7,strongSide:true}).blend&&
+      practiceResetModel("practice").reset==="top-key"&&
+      !practiceResetModel("practice").inbound&&
+      practiceResetModel("play").inbound,
+    detail:"Dream "+rgDream.close+"/"+rgDream.mid+"/"+
+      rgDream.three+"/"+rgDream.deep+" arc "+
+      dreamArc.toFixed(3)+" mid "+dreamMid.toFixed(3)+
+      " Rain arc "+rainArc.toFixed(3)+" Diesel arc "+
+      dieselArc.toFixed(3)+" Fade arc "+fadeArc.toFixed(3)});
   return {pass:checks.every(c=>c.ok),checks,
     telemetry:telemetrySummary()};
 }
@@ -31051,7 +31210,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get shotLook(){return G.shotLook;},
   get diskLook(){return G.diskLook||null;},
   clearStaleMotion,contestAt,animatePlayer,updatePlayer,skipReplay,startPresentation,spawnSparks,willWinSim,
-  shotProbModel,powerFactor,shotColor,releaseWindow,cpuShootQuality,
+  shotProbModel,rangeProfileModel,rangeAtDistance,rangeOf,practiceResetModel,powerFactor,shotColor,releaseWindow,cpuShootQuality,
   finishProbModel,shotClockRecovery,possessionClock,offensiveReboundClock,recoveryWindow,
   stealWindupModel,stealAnimProg,MO_MASKS,
   shotFacingModel,shotFacingActive,rimFace,faceRimNow,
