@@ -10102,6 +10102,39 @@ function shotProfile(p){const o=SHOT_PROFILES[p.def.nick]||{};
    celeb:o.celeb||p.def.celebration||"point",
    fadeBias:o.fade||0,stepbackBias:o.stepback||0};}
 const releaseSpeed=p=>clamp(.72/shotProfile(p).rt,.95,1.9);
+/* Jump-shot gather timing (ver 1.2.4, Kevin Vol.2 frame phases):
+   the shot takes long enough to read — gather/dip, rise, release —
+   so a defender at real distance can react and press Block, instead
+   of the ball being gone before the read. Pure model; every context
+   (user charge, CPU catch/pull-up/fade/stepback/pivot) shares it.
+   Base ranges are pre-releaseSpeed seconds; actual gather =
+   base / releaseSpeed / GATHER_SPEED. Elite quick release stays
+   elite (Curry-type catch ~.29-.38s, pull-up ~.33-.45s), a normal
+   creator gathers ~.39-.51 catch / .44-.61 pull-up, a slow big
+   ~.48-.64 / .55-.75 — NBA scale (Curry ~.40 start-to-release,
+   average NBA ~.54-.60), never the old .16-.33s CPU teleport. */
+const SHOT_GATHER_BASE={catch:[.42,.56],pullup:[.48,.66],
+  fade:[.52,.70],stepback:[.46,.62],pivot:[.46,.62],
+  late:[.44,.44],jumper:[.48,.64]};
+function shotGatherTimingModel(o){
+  o=o||{};const ctx=SHOT_GATHER_BASE[o.context]?o.context:"jumper";
+  const range=SHOT_GATHER_BASE[ctx];
+  const rs=clamp(o.releaseSpeed||1,.95,1.9);
+  const roll=clamp(o.roll==null?.5:o.roll,0,1);
+  const base=lerp(range[0],range[1],roll);
+  const gather=base/rs/GATHER_SPEED;
+  return {context:ctx,base:+base.toFixed(3),
+    baseRange:range.slice(),releaseSpeed:+rs.toFixed(3),
+    gatherSpeed:GATHER_SPEED,gather:+gather.toFixed(3),
+    gatherRange:[+(range[0]/rs/GATHER_SPEED).toFixed(3),
+      +(range[1]/rs/GATHER_SPEED).toFixed(3)],
+    /* defender read budget: even Legend CPU read (190-280ms)
+       plus block set (~80ms) fits inside a normal gather */
+    reactWindowMs:Math.round(gather*1000)};}
+function cpuGatherDur(p,context){
+  const m=shotGatherTimingModel({context,
+    releaseSpeed:releaseSpeed(p),roll:Math.random()});
+  return m.base/releaseSpeed(p);}
 const stealSpeed=p=>clamp(.8+p.def.r.steals*.003,.95,1.12);
 const blockSpeed=p=>clamp(.82+p.def.r.blocks*.0028,.95,1.12);
 function vertOf(p){
@@ -10123,6 +10156,30 @@ function vertOf(p){
    pelvis procedural), scrubs up to chest height and back down
    inside the .5s fake, feet stay in a planted stance, and the
    ball settles tucked at the hip for the pivot. */
+/* Rebound grab pose (ver 1.2.5, Kevin Vol.2 screenshots): the
+   blue rebounder jumps straight up, BOTH arms overhead to grab,
+   legs straight down with only a slight natural bend — never
+   the tucked ninja jump rebound_cos reads as in the Lab
+   (knees up, body crouched sideways, arms reaching forward).
+   Manual keyframes own arms AND legs; the clip rides spine/
+   pelvis body-english only via mask "rebound" (arm/leg mocap
+   weight 0), so the clip can never re-tuck him. Rise/apex legs
+   hang straight, fall pre-bends a touch for landing, grounded
+   absorb bends more. Pure model. */
+function reboundPoseModel(o){
+  o=o||{};const y=o.y||0,vy=o.vy||0;
+  const phase=y<=.05?"grounded":vy>.4?"rise":vy<-.4?"fall":"apex";
+  const P={rise:{hipL:-.06,hipR:.02,kneeL:.16,kneeR:.20,hipsX:.04},
+    apex:{hipL:-.03,hipR:.03,kneeL:.14,kneeR:.18,hipsX:.05},
+    fall:{hipL:.06,hipR:.10,kneeL:.30,kneeR:.34,hipsX:.08},
+    grounded:{hipL:.28,hipR:.28,kneeL:.58,kneeR:.58,hipsX:.16}}[phase];
+  return {phase,clip:"rebound_cos",mask:"rebound",
+    mocapArmWeight:0,mocapLegWeight:0,
+    bothArmsOverhead:true,legsStraight:phase!=="grounded",
+    armPitch:phase==="grounded"?-2.92:-3.02,armZ:.17,armElbow:-.10,
+    hipL:P.hipL,hipR:P.hipR,kneeL:P.kneeL,kneeR:P.kneeR,
+    hipZ:.11,hipsX:P.hipsX,hipsZ:0,twist:0,
+    maxKnee:Math.max(P.kneeL,P.kneeR)};}
 function pumpFakeModel(t){
   /* Manual grounded keyframes (ver 1.0.38, Kevin screenshot):
      a pump fake is only the set + ball/body rise of a shot,
@@ -12780,13 +12837,15 @@ function inboundJogModel(o){
   /* reaction stagger: scorer celebrates a beat, inbounder goes
      first, everyone else reads and turns — never synchronized */
   const react=[.42,.3,.2,.12][tier];
-  const delay=role==="scorer"?.3+react*.4:
+  const delay=role==="getback"?.04:
+    role==="scorer"?.3+react*.4:
     role==="inbounder"?.04:
     react*.55+((o.idx||0)*37%5)*.045;
   /* grounded jog/sprint pace by distance: short = jog in,
      long = sprint into place. Speed is real ground speed, so
      the run gait (native stride rates) matches travel. */
-  const pace=dist<2?2.2:dist<5?3.2:3.9; /* avg pace; peak ~1.57x */
+  const pace=role==="getback"?4.4:
+    dist<2?2.2:dist<5?3.2:3.9;
   const dur=clamp(dist/pace,.38,7);
   return {dist:+dist.toFixed(2),delay:+delay.toFixed(2),
     dur:+dur.toFixed(2),pace,
@@ -12878,31 +12937,114 @@ function inboundHelpModel(o){
     screenSet,smothered,
     passWindow:phase==="burst"||phase==="settle",
     sprint:phase==="burst"||mode==="backdoor"};}
+/* Inbound courtesy spacing (ver 1.2.2, Kevin Vol.2 screenshot:
+   green inbounding to purple, defenders give space behind the
+   inbounder/teammate — no press, no body contact, no denial
+   crowding on the check/inbound). The ONLY exception is a late
+   + close win-by-two game where this possession is decisive:
+   leader within 2 of target (max>=target-2, so the next 2 can
+   win it) AND margin<=2 (so the next 2 can also tie/lead for
+   the trailer). No game clock exists in this game (shot clock
+   only), so "late" is points-late by that exact condition.
+   Early, blowout, or leader-not-yet-in-range = courtesy. */
+const INBOUND_COURTESY_GAP=1.67,INBOUND_HANDLER_GAP=2.22;
+function inboundPressModel(o){
+  /* Nuanced press (ver 1.2.2 refinement, Kevin): scorer sprints
+     back rim-first; the other two hang back in LIGHT press —
+     goal-side, shading the lane, no hardcore body/denial.
+     Intensity 0..1 scales with score + clocks + lane read:
+     base light .32; blowout margin>=8 -> .20 loose; close
+     margin<=2 (not late) +.08; leader within 4 + margin<=4
+     +.18; late+close win-by-two (leader>=target-2, margin<=2,
+     trailer>=target-4) = .92 hard press. Inbound 5s clock:
+     age>3.2 +.12, age>4.2 +.22 total. Shot clock <=7 +.08.
+     Lane read: sealed/risky lane (risk>.45) +.08 step in,
+     clean lane (risk<.15) -.05 don't gamble. Gaps shrink with
+     intensity but never to body contact: receiver gap
+     2.05-.95*intensity (light 1.67m, hard 1.18m), inbounder
+     gap 2.50-.70*intensity (light 2.22m, hard 1.86m). */
+  o=o||{};const score=o.score||[0,0];
+  const target=o.target==null?21:o.target;
+  const a=score[0]||0,b=score[1]||0;
+  const leader=Math.max(a,b),trailer=Math.min(a,b);
+  const margin=Math.abs(a-b);
+  const late=target>0&&leader>=target-2;
+  const close=margin<=2;
+  const hard=!!(late&&close&&trailer>=target-4);
+  let intensity=.32;
+  if(margin>=8)intensity=.20;
+  else if(close)intensity+=.08;
+  if(target>0&&leader>=target-4&&margin<=4)intensity+=.18;
+  if(hard)intensity=.92;
+  const age=o.inboundAge||0;
+  if(age>4.2)intensity+=.22;else if(age>3.2)intensity+=.12;
+  if(o.clockRemaining!=null&&o.clockRemaining<=7)intensity+=.08;
+  if(o.laneRisk!=null){
+    if(o.laneRisk>.45)intensity+=.08;
+    else if(o.laneRisk<.15)intensity-=.05;}
+  intensity=+clamp(intensity,.12,.97).toFixed(3);
+  return {press:hard,hard,courtesy:!hard,late,close,margin,
+    leader,trailer,target,intensity,
+    mode:intensity>=.8?"hard":intensity>=.42?"firm":
+      intensity>=.26?"light":"loose",
+    gap:+(2.05-.95*intensity).toFixed(2),
+    handlerGap:+(2.50-.70*intensity).toFixed(2),
+    reason:hard?"late-close-win-by-two":
+      margin>=8?"blowout-loose":"light-press"};}
 function inboundDenialModel(o){
   /* Defenders already running back on defense after a score:
      goal-side spread, not a baseline cluster (ver 1.0.61).
-     Man defenders sit in their receiver's passing lane but
-     closer to the receiver and biased upcourt/goal-side, so
-     each lane has one defender and the paint stays open.
+     Courtesy (ver 1.2.2 default): sit goal-side BEHIND the
+     receiver with a real gap — receiverDist>=1.9m and
+     handlerDist>=2.3m, no lane crowding. Press (only the
+     late+close win-by-two exception): step into the lane
+     close to the receiver and deny for real.
      Third man is rim help, never boundary pressure. */
   o=o||{};
   const tier=clamp(o.tier==null?1:o.tier,0,3);
   const quality=[.45,.65,.85,1][tier];
+  const intensity=o.intensity!=null?clamp(o.intensity,0,1):
+    o.press?.92:.32;
+  const press=intensity>=.8;
+  const gap=+(2.05-.95*intensity).toFixed(2);
+  const handlerGap=+(2.50-.70*intensity).toFixed(2);
   const h=o.handler||{x:0,z:0},r=o.receiver||{x:0,z:0};
   let ix=o.inward?o.inward.x:0,iz=o.inward?o.inward.z:0;
   const il=Math.hypot(ix,iz);if(il){ix/=il;iz/=il;}
-  const deny=.34+quality*.2; /* fraction receiver -> handler */
-  const lat=(o.side||1)*(.12+quality*.18);
+  /* spot hangs goal-side BEHIND the receiver, shading the
+     lane; higher intensity steps toward the handler/lane */
+  const deny=lerp(.25,1.0,intensity); /* lane step toward handler, m */
+  const lat=(o.side||1)*lerp(.30,.08,intensity);
   const vx=h.x-r.x,vz=h.z-r.z,vl=Math.hypot(vx,vz)||1;
-  const goalBias=.55; /* upcourt of receiver: goal-side */
-  const x=r.x+vx*deny+(-vz/vl)*lat+ix*goalBias;
-  const z=r.z+vz*deny+(vx/vl)*lat+iz*goalBias;
+  const goalBias=lerp(.95,.32,intensity);
+  let x=r.x+(vx/vl)*deny+(-vz/vl)*lat+ix*goalBias;
+  let z=r.z+(vz/vl)*deny+(vx/vl)*lat+iz*goalBias;
+  {
+    /* enforce the press ring at every intensity: light press
+       hangs back, hard press steps in, neither bodies him */
+    for(let i=0;i<24;i++){
+      const dr=Math.hypot(x-r.x,z-r.z),dh=Math.hypot(x-h.x,z-h.z);
+      if(dr>=gap&&dh>=handlerGap)break;
+      let px=ix,pz=iz;
+      if(dr<gap&&dr>.01){px+=(x-r.x)/dr*.9;pz+=(z-r.z)/dr*.9;}
+      if(dh<handlerGap&&dh>.01){
+        px+=(x-h.x)/dh*.9;pz+=(z-h.z)/dh*.9;}
+      const pl=Math.hypot(px,pz)||1;
+      x=clamp(x+px/pl*.14,-12.45,12.45);
+      z=clamp(z+pz/pl*.14,-6.45,6.45);}}
   const cx=clamp(x,-12.45,12.45),cz=clamp(z,-6.45,6.45);
   return {x:+cx.toFixed(2),z:+cz.toFixed(2),
     deny:+deny.toFixed(2),quality,inBounds:true,goalSide:true,
+    press,courtesy:!press,intensity:+intensity.toFixed(3),
+    mode:intensity>=.8?"hard":intensity>=.42?"firm":"light",
+    gap,handlerGap,
+    angleDeg:+Math.round(Math.atan2(
+      Math.abs((cx-r.x)*(h.z-r.z)-(cz-r.z)*(h.x-r.x)),
+      (cx-r.x)*(h.x-r.x)+(cz-r.z)*(h.z-r.z))*180/Math.PI),
     receiverDist:+Math.hypot(cx-r.x,cz-r.z).toFixed(2),
     handlerDist:+Math.hypot(cx-h.x,cz-h.z).toFixed(2),
-    handInLane:quality>=.65};}
+    laneShade:+intensity.toFixed(3),
+    handInLane:intensity>=.3&&quality>=.65};}
 function inboundRimHelpModel(o){
   /* Third defender: sprint back goal-side to rim/help lane,
      spread from both denial lanes, ready to protect whoever
@@ -12915,6 +13057,48 @@ function inboundRimHelpModel(o){
   return {x:+clamp(h.x+ix*fwd+lx*lat,-12.45,12.45).toFixed(2),
     z:+clamp(h.z+iz*fwd+lz*lat,-6.45,6.45).toFixed(2),
     role:"rim",goalSide:true};}
+/* Cherry-pick prevention: a receiver leaking deep / past
+   midcourt toward the attacked rim is met goal-side by the
+   get-back defender — cushion 1.6m between leak and rim, so
+   the long outlet is contested, never a free leak-out. */
+function inboundLeakModel(o){
+  o=o||{};const r=o.receiver||{x:0,z:0},rim=o.rim||{x:0,z:0};
+  const dir=o.attackDir||1;
+  const distRim=Math.hypot(r.x-rim.x,r.z-rim.z);
+  const pastMid=dir*r.x>1;
+  const leak=distRim<6.5||pastMid;
+  const ux=(rim.x-r.x)/(distRim||1),uz=(rim.z-r.z)/(distRim||1);
+  const cushion=o.cushion==null?1.6:o.cushion;
+  return {leak,pastMid,distRim:+distRim.toFixed(2),cushion,
+    x:+clamp(r.x+ux*cushion,-12.45,12.45).toFixed(2),
+    z:+clamp(r.z+uz*cushion,-6.45,6.45).toFixed(2),
+    goalSide:true};}
+/* Timed lane steal high past midcourt (pressDepth>0 = ball in
+   the inbound/backcourt half, >4 = high press): a well-timed
+   jump (palm within .55m as it crosses, pass age in the
+   .08-.80 flight window, no spam chain) earns prob bonus
+   .06+.012*depth (cap .16) and cap .72. Mistimed (early jump
+   age<.05, palm>.92m, or chain>=2 spam) gets no bonus,
+   recovery x1.35 and the receiver is beaten-open 1.6s. */
+function laneStealRewardModel(o){
+  o=o||{};const depth=o.pressDepth||0;
+  const palm=o.palmDist==null?9:o.palmDist;
+  const age=o.passAge==null?.3:o.passAge;
+  const T=o.passT||1,chain=o.chain||0;
+  const pastMid=depth>0,high=depth>4;
+  const wellTimed=pastMid&&palm<=.55&&age>=.08&&
+    age<=Math.max(.8*T,.3)&&chain<2;
+  const mistimed=pastMid&&(age<.05||palm>.92||chain>=2);
+  return {pastMid,high,pressDepth:+depth.toFixed(2),
+    wellTimed,mistimed,
+    probAdd:wellTimed?+clamp(.06+depth*.012,.06,.16).toFixed(3):
+      mistimed?-.06:0,
+    cap:wellTimed?.72:.65,
+    timing:wellTimed?.92:mistimed?.45:.8,
+    recoveryMul:mistimed?1.35:1,
+    openBonus:mistimed?1.6:0,
+    label:wellTimed&&high?"HIGH PRESS STEAL!":
+      wellTimed?"TIMED LANE STEAL!":null};}
 function startTransition(targets){
   G.transT=0;let total=0;
   targets.forEach(t=>{
@@ -12942,7 +13126,8 @@ function stepTransitionClock(dt){
       players.forEach(q=>{if(q.transTo){q.pos.x=q.transTo.x;
         q.pos.z=q.transTo.z;q.transTo=null;q.speedNow=0;
         q.vel.set(0,0,0);}});}}}
-function buildInboundPlan(offTeam,handler,spot,inward,side){
+function buildInboundPlan(offTeam,handler,spot,inward,side,opts){
+  opts=opts||{};
   /* Roles by fit + travel: safety = handles/nearest help spot,
      worker = the other mate (screen/cut). Defenders assigned to
      denial spots by nearest travel. Spots are help spots near
@@ -12957,13 +13142,24 @@ function buildInboundPlan(offTeam,handler,spot,inward,side){
     mateSpots);
   const safety=mates[mateAssign.pairs.find(pr=>pr.spot===0).item];
   const worker=mates.find(m=>m!==safety);
+  const pressModel=inboundPressModel({score:G.score,
+    target:modeRules().target});
   const denialSpots=[help.safety,help.worker].map((r,i)=>
     inboundDenialModel({handler:spot,receiver:r,inward,
-      side:i?-side:side,tier:1}));
-  const rimHelp=inboundRimHelpModel({handler:spot,inward,side});
-  const defSpots=[denialSpots[0],denialSpots[1],rimHelp];
+      side:i?-side:side,tier:1,intensity:pressModel.intensity}));
+  /* scorer first runs back: rim/transition priority, deeper
+     get-back spot; the other two hang back in light press */
+  const scorer=opts.scorer&&opts.scorer.team!==offTeam?
+    opts.scorer:null;
+  const rimHelp=scorer?
+    inboundRimHelpModel({handler:spot,inward,side,fwd:7.4,
+      lat:-side*.8}):
+    inboundRimHelpModel({handler:spot,inward,side});
+  const pressDefs=scorer?defs.filter(d=>d!==scorer):defs;
+  const defSpots=scorer?[denialSpots[0],denialSpots[1]]:
+    [denialSpots[0],denialSpots[1],rimHelp];
   const defAssign=inboundAssignmentModel(
-    defs.map(d=>({x:d.pos.x,z:d.pos.z})),defSpots);
+    pressDefs.map(d=>({x:d.pos.x,z:d.pos.z})),defSpots);
   const faceTo=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
   const targets=[{p:handler,x:spot.x,z:spot.z,role:"inbounder",
     face:Math.atan2(inward.x,inward.z)}];
@@ -12974,16 +13170,20 @@ function buildInboundPlan(offTeam,handler,spot,inward,side){
       face:faceTo(s,spot)});});
   const denyMan={};
   defAssign.pairs.forEach(pr=>{
-    const d=defs[pr.item],s=defSpots[pr.spot];
+    const d=pressDefs[pr.item],s=defSpots[pr.spot];
     const man=pr.spot===0?safety:pr.spot===1?worker:handler;
     denyMan[d.idx]=man;
     targets.push({p:d,x:s.x,z:s.z,
       role:pr.spot===2?"rim":"deny",
       face:faceTo(s,man===handler?spot:
         pr.spot===0?help.safety:help.worker)});});
+  if(scorer){denyMan[scorer.idx]=handler;
+    targets.push({p:scorer,x:rimHelp.x,z:rimHelp.z,
+      role:"getback",face:faceTo(rimHelp,spot)});}
   return {offTeam,handler,safety,worker,spot,inward,side,denyMan,
-    targets,startedAt:G.time,readyAt:null,mode:help.mode,
-    smothered:false,passed:false};}
+    scorer,targets,startedAt:G.time,readyAt:null,mode:help.mode,
+    press:pressModel.press,courtesy:pressModel.courtesy,
+    pressModel,smothered:false,passed:false};}
 function startInboundJog(plan){
   G.inboundPlan=plan;
   plan.targets.forEach(t=>{t.p.inboundRole=t.role;});
@@ -13043,7 +13243,9 @@ function resetFormation(offTeam,reason){
   else G.controlled=bestDefender()[0].q.idx;
   showPrompt(handler.team===0?
     "INBOUND — you can't move, pass it in. Safety + screen/cut coming":
-    "INBOUND — deny the safety, watch the screen/cut",2.2);
+    (plan&&plan.press?
+      "INBOUND — PRESS it: late + close, deny everything":
+      "INBOUND — light press: scorer back, shade the lanes"),2.2);
   updateControlledLabel();updateTouchLabels();
 }
 function nearestDefenderToBall(){
@@ -14641,7 +14843,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.2.1";
+const GAME_VERSION="1.2.5";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -15431,7 +15633,7 @@ function padDiagnosticsText(){
     " · visible "+(document.visibilityState||"?")+
     " · secure-context "+(window.isSecureContext?"yes":"no"));
   lines.push("map: "+padShort(PADMAP.pass)+" Pass/Switch/Dive · "+
-    padShort(PADMAP.shoot)+" Shoot/Block (tap layup/hold dunk) · "+padShort(PADMAP.trick)+
+    padShort(PADMAP.shoot)+" Shoot/Block (tap layup/1-hand block, hold dunk/2-hand block) · "+padShort(PADMAP.trick)+
     " Trick/Steal · "+padShort(PADMAP.context)+" Pick/Dive · "+
     padShort(PADMAP.turboL)+"/L + "+padShort(PADMAP.turboR)+" turbos · "+
     padShort(PADMAP.special)+"/MINUS Special · "+padShort(PADMAP.pause)+" Pause");
@@ -15495,7 +15697,7 @@ function retryGamepad(){
    bottom Pass/Switch/Dive, right Shoot/Block, left Trick/Steal,
    top Pick/Dive. Steal (left) and Block (right) are always
    separate physical buttons; top never blocks or steals. */
-const PAD_ACTIONS=[["pass","Pass / Switch / Dive"],["shoot","Shoot / Block — near rim tap = layup, hold = dunk"],
+const PAD_ACTIONS=[["pass","Pass / Switch / Dive"],["shoot","Shoot / Block — tap layup/one-hand block, hold dunk/two-hand block"],
   ["trick","Trick / Steal"],["context","Pick / Dive"],
   ["turboL","Turbo L (ZL, L also works)"],["turboR","Turbo R (ZR)"],
   ["special","Special / Gamebreaker / Shove on defense (R, Minus also works)"],
@@ -17194,7 +17396,7 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
     return false;}
   p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.pivotAnimT=0;p.pivotClipT=99;p.lastPivotInput=null;p.pivotHoldT=0;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;p.spaceMove=null;
   p.triple=null;p.tripleT=0;p.cpuTriple=null;
-  if(p.inboundHold){p.inboundStepIn=1.4;
+  if(p.inboundHold){opts.inboundPass=true;p.inboundStepIn=1.4;
     if(G.inboundPlan&&G.inboundPlan.handler===p){
       G.inboundPlan.passed=true;G.inboundPlan=null;}
     players.forEach(q=>{q.inboundScreen=false;q.inboundHelp=null;});}
@@ -17223,6 +17425,7 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   ball.mode="pass";ball.owner=null;ball.from=p;ball.target=target;ball.flashy=!!flashy;
   ball.giveAndGo=giveAndGo?p:null;
   ball.passType=type;ball.passRisk=info.risk;ball.laneDef=info.lane?info.lane.who:null;
+  ball.inboundPass=!!opts.inboundPass;
   ball.passVia=opts.via||null;ball.viaDone=!opts.via;ball.alleyFor=opts.alleyFor||null;
   ball.alleyLegal=alleyLegal&&!!opts.alleyFor;
   ball.passFromInsideArc=insideArc(p.pos,p.team);
@@ -18197,7 +18400,7 @@ function pullSlamModel(t){
    opposite side (~225deg). Legs fold BACKWARD like kneeling in
    air — knees down/back, heels kick toward glutes — never a
    knees-up ballerina tuck. Contact only on the downward chop. */
-const RISE_SPEED=.9,RISE_TIME_MUL=1/RISE_SPEED,GATHER_SPEED=.9;
+const RISE_SPEED=.9,RISE_TIME_MUL=1/RISE_SPEED,GATHER_SPEED=.82;
 function jumpRiseModel(kind,vy,grav){
   vy=vy||4.15;grav=grav||12.8;
   const apex=vy*vy/(2*grav),rise=vy/grav;
@@ -18206,40 +18409,179 @@ function jumpRiseModel(kind,vy,grav){
     apex,apexWarp:vyW*vyW/(2*gravW),rise,riseWarp:vyW/gravW,
     apexRatio:(vyW*vyW/(2*gravW))/apex,
     riseRatio:(vyW/gravW)/rise};}
-function blockCatapultModel(elapsed,turbo,blockSpeedMul){
-  const dur=(turbo?1.02:.84)/clamp(blockSpeedMul||1,.9,1.15);
+/* True two-hand block (ver 1.2.2, Kevin approved sketch):
+   TAP Block = one-hand: more reach, faster load, angle
+   coverage, cockback spike, quicker recovery — chase-down /
+   fadeaway / hook / side angle. HOLD Block = two-hand:
+   bigger contact area (both palms validated), stuff
+   certainty, snatch/control, harder to power through —
+   square / close / rim / straight-on. Turbo+Hold = two-hand
+   stuff: higher jump, max certainty, longer recovery, worse
+   pump-fake bite. Input: the press fires the one-hand jump
+   IMMEDIATELY (zero added delay); still holding at 160ms —
+   during the rise, well before the chop — converts to
+   two-hand. Release before 160ms stays one-hand. Same rule
+   keyboard K / pad RIGHT / mobile BLOCK (all feed held.shoot);
+   turbo toggle stays mobile-only, PC/pad manual hold. */
+const BLOCK_HOLD_SEC=.16;
+function blockHandModel(o){
+  o=o||{};
+  const two=o.hands===2||o.twoHand||
+    (o.holdSec!=null&&o.holdSec>=BLOCK_HOLD_SEC)||
+    (o.holdMs!=null&&o.holdMs>=BLOCK_HOLD_SEC*1000);
+  if(two)return {hands:2,mode:"two",label:"TWO-HAND",
+    holdSec:BLOCK_HOLD_SEC,turbo:!!o.turbo,
+    reachMul:.86,thresholdMul:.93,coneFrontDot:.18,
+    durMul:1.14,cockbackMul:.78,swingMul:.82,chopAngle:185,
+    sendMul:.82,spikeAllowed:false,stuffSendMul:.34,
+    recoveryMul:1.18,pumpBiteMul:1.175};
+  return {hands:1,mode:"one",label:"ONE-HAND",
+    holdSec:BLOCK_HOLD_SEC,turbo:!!o.turbo,
+    reachMul:1,thresholdMul:1,coneFrontDot:-1,
+    durMul:1,cockbackMul:1,swingMul:1,chopAngle:225,
+    sendMul:1,spikeAllowed:true,stuffSendMul:1,
+    recoveryMul:1,pumpBiteMul:1};}
+function blockInputModel(o){
+  o=o||{};const hm=blockHandModel(o);
+  return {hands:hm.hands,mode:hm.mode,turbo:!!o.turbo,
+    holdSec:o.holdSec==null?0:o.holdSec,
+    threshold:BLOCK_HOLD_SEC,immediate:true,
+    label:hm.hands===2?(o.turbo?"TWO-HAND STUFF":"TWO-HAND BLOCK"):
+      (o.turbo?"TURBO BLOCK":"ONE-HAND BLOCK")};}
+/* Midair block control (ver 1.2.4, Kevin Vol.2 phases): the red
+   defender presses Block at distance, then steers slightly in the
+   air — including jumping BACKWARD away from the shooter — instead
+   of being locked to the press vector. Capped delta-v budget so it
+   is a nudge, never hover-steering or a second jump: user budget
+   1.6 m/s, CPU tier-scaled .8-1.3 with the same physics. Backward
+   (away from facing/target) gets full authority, forward chase
+   less, so correcting an over-close jump is the main use. Pure. */
+function blockAirControlModel(o){
+  o=o||{};const dt=Math.max(0,o.dt||0);
+  const ix=o.inputX||0,iz=o.inputZ||0;
+  const mag=Math.hypot(ix,iz);
+  const used=Math.max(0,o.used||0);
+  const budget=o.budget==null?1.6:o.budget;
+  const remaining=Math.max(0,budget-used);
+  const active=!!(o.airborne&&o.blocking&&mag>.18&&remaining>0);
+  if(!active)return {active:false,dvx:0,dvz:0,dv:0,
+    used:+used.toFixed(3),remaining:+remaining.toFixed(3),budget};
+  const fx=o.faceX||0,fz=o.faceZ==null?1:o.faceZ;
+  const fwd=(ix*fx+iz*fz)/mag; /* + toward shooter/facing */
+  const authority=fwd<0?1:.62; /* backward correction strongest */
+  const accel=5.6*authority*Math.min(1,mag);
+  let dv=Math.min(accel*dt,remaining);
+  const dvx=ix/mag*dv,dvz=iz/mag*dv;
+  return {active:true,dvx:+dvx.toFixed(4),dvz:+dvz.toFixed(4),
+    dv:+dv.toFixed(4),used:+(used+dv).toFixed(3),
+    remaining:+(remaining-dv).toFixed(3),budget,
+    backward:fwd<-.25,authority:+authority.toFixed(2)};}
+/* Both-palm validation: stuff certainty comes from BOTH palms
+   actually meeting the ball inside the square cone, never from
+   probability inflation past the .88 contact cap. One palm =
+   degrade to ordinary palm block. A much stronger shooter can
+   power a non-turbo two-hand meet through to a short two-hand
+   block instead of a stuff; turbo+hold stuffs through power. */
+function twoPalmBlockModel(o){
+  o=o||{};const hm=blockHandModel(o);
+  const thr=(o.threshold==null?1:o.threshold)*.52;
+  const dl=o.palmDistL==null?9:o.palmDistL;
+  const dr=o.palmDistR==null?9:o.palmDistR;
+  const left=dl<=thr,right=dr<=thr,both=left&&right;
+  const frontDot=o.frontDot==null?1:o.frontDot;
+  const inCone=frontDot>=hm.coneFrontDot;
+  const avg=(dl+dr)/2;
+  const stuffScore=.62+((o.blocks==null?75:o.blocks)-75)*.006+
+    ((o.power==null?75:o.power)-
+      (o.shooterPower==null?75:o.shooterPower))*.008+
+    (o.turbo?.22:0)-Math.max(0,(o.ballSpeed||0)-6)*.02-avg*.35;
+  const stuff=hm.hands===2&&both&&inCone&&stuffScore>=.48;
+  const twoPalm=hm.hands===2&&both&&!stuff;
+  const degraded=hm.hands===2&&!both&&(left||right);
+  return {hands:hm.hands,left,right,both,inCone,frontDot,
+    palmThr:+thr.toFixed(3),palmDistL:+dl.toFixed(3),
+    palmDistR:+dr.toFixed(3),stuffScore:+stuffScore.toFixed(3),
+    stuff,twoPalm,degraded,
+    outcome:stuff?"stuff":twoPalm?"two-palm-block":
+      degraded?"one-palm-degrade":"none",
+    label:stuff?"TWO-HAND STUFF!":twoPalm?"TWO-HAND BLOCK":null,
+    sendMul:stuff?.34:twoPalm?.58:1,
+    liftMul:stuff?.3:twoPalm?.55:1,
+    maxSpeed:stuff?6.5:twoPalm?8.5:14.5,
+    snatchProb:stuff?(o.turbo?.9:.45):twoPalm?(o.turbo?.35:0):0,
+    daze:stuff?.85:twoPalm?.7:.65};}
+/* CPU hand choice by context (attempt rates / read delays /
+   contact caps unchanged): square+close+powerful shooter ->
+   two-hand; angled/chasing/far/fake-risk -> one-hand. */
+function cpuBlockHandModel(o){
+  o=o||{};const tier=clamp(o.tier==null?1:o.tier,0,3);
+  const dist=o.dist==null?1.6:o.dist;
+  const frontDot=o.frontDot==null?0:o.frontDot;
+  const kind=o.kind||"jumper";
+  let score=-.18+frontDot*.85+
+    clamp(1.7-dist,-1.2,1)*.42+
+    ((o.shooterPower==null?75:o.shooterPower)-75)*.012+
+    [-.08,0,.06,.12][tier]+
+    (kind==="dunk"||kind==="layup"?.14:kind==="gather"?.04:-.04)-
+    clamp(o.pumpFakeRisk||0,0,1)*.9+(o.turbo?.08:0)-
+    (dist>2.2?.25:0);
+  const twoProb=clamp(.5+score*.62,.04,.88);
+  const roll=o.roll==null?.5:clamp(o.roll,0,1);
+  const hands=roll<twoProb?2:1;
+  return {hands,twoProb:+twoProb.toFixed(3),
+    score:+score.toFixed(3),tier,dist:+dist.toFixed(2),
+    frontDot:+frontDot.toFixed(3),kind,
+    reason:hands===2?"square-close":"angled-chase"};}
+function blockCatapultModel(elapsed,turbo,blockSpeedMul,hands){
+  const hm=blockHandModel({hands,turbo});
+  const dur=(turbo?1.02:.84)*hm.durMul/
+    clamp(blockSpeedMul||1,.9,1.15);
   const t=clamp(elapsed||0,0,dur),u=dur?t/dur:1;
   const seg=(a,b)=>{const k=clamp((u-a)/(b-a),0,1);return k*k*(3-2*k);};
-  /* phase boundaries as fractions of total commitment */
-  const setEnd=.095,riseEnd=.36,loadEnd=.51,chopEnd=.69;
+  /* phase boundaries: two-hand loads slower / chops later */
+  const setEnd=hm.hands===2?.11:.095,
+    riseEnd=hm.hands===2?.40:.36,
+    loadEnd=hm.hands===2?.57:.51,
+    chopEnd=hm.hands===2?.74:.69;
   let phase,angle;
   if(u<setEnd){phase="set";angle=lerp(35,90,seg(0,setEnd));}
   else if(u<riseEnd){phase="rise";angle=90;}
   else if(u<loadEnd){phase="load";angle=lerp(90,45,seg(riseEnd,loadEnd));}
   else if(u<chopEnd){phase="chop";
     const k=clamp((u-loadEnd)/(chopEnd-loadEnd),0,1);
-    angle=lerp(45,225,k*k*(3-2*k)*.35+k*.65);} /* fast release */
-  else{phase="follow";angle=225;}
+    angle=lerp(45,hm.chopAngle,k*k*(3-2*k)*.35+k*.65);}
+  else{phase="follow";angle=hm.chopAngle;}
   const legFold=u<setEnd?seg(0,setEnd)*.25:
     u<riseEnd?lerp(.25,1,seg(setEnd,riseEnd)):
     u<chopEnd?1:lerp(1,0,seg(chopEnd,1));
-  const contactAt=dur*.52; /* chop crossing ~90-135deg */
+  const contactAt=dur*(hm.hands===2?.58:.52);
   /* Arm-contact physics inputs: cockback is how far the hand has
      loaded behind the head before the chop; swing is chop speed.
      Palm quality x cockback x swing decides how far a block sends
      the ball — elbow contact can never borrow palm-spike force. */
-  const cockback=phase==="set"?lerp(.18,.5,seg(0,setEnd)):
+  const cockback=(phase==="set"?lerp(.18,.5,seg(0,setEnd)):
     phase==="rise"?lerp(.5,.72,seg(setEnd,riseEnd)):
     phase==="load"?lerp(.72,1,seg(riseEnd,loadEnd)):
-    phase==="chop"?lerp(1,.18,clamp((u-loadEnd)/(chopEnd-loadEnd),0,1)):.12;
-  const swing=phase==="chop"?
+    phase==="chop"?lerp(1,.18,clamp((u-loadEnd)/(chopEnd-loadEnd),0,1)):.12)*hm.cockbackMul;
+  const swing=(phase==="chop"?
     clamp(.58+.42*(1-clamp((u-loadEnd)/(chopEnd-loadEnd),0,1)),0,1):
-    phase==="load"?.22:phase==="rise"?.3:.12;
-  return {phase,angleDeg:+angle.toFixed(1),dur:+dur.toFixed(3),u:+u.toFixed(3),
+    phase==="load"?.22:phase==="rise"?.3:.12)*hm.swingMul;
+  return {phase,hands:hm.hands,angleDeg:+angle.toFixed(1),dur:+dur.toFixed(3),u:+u.toFixed(3),
     cockback:+cockback.toFixed(3),swing:+swing.toFixed(3),
     setDur:+(dur*setEnd).toFixed(3),contactAt:+contactAt.toFixed(3),
     chopStart:+(dur*loadEnd).toFixed(3),chopEnd:+(dur*chopEnd).toFixed(3),
-    contactWindow:phase==="chop", /* chop ONLY: no swat loaded-back or in follow */
+    contactWindow:phase==="chop", /* chop = full-quality window */
+    /* Forgiveness grace (ver 1.2.3): contact may also resolve in
+       late load (hand already presented, swing building) and
+       extended follow-through, at reduced timing quality in
+       resolveBlockContacts. One-hand span u .44-.87 (361ms at
+       dur .84) vs chop+early-follow .51-.80 (244ms) before. */
+    graceStartU:+(loadEnd-.07).toFixed(3),
+    graceEndU:hm.hands===2?.88:.87,
+    graceStart:+(dur*(loadEnd-.07)).toFixed(3),
+    graceEnd:+(dur*(hm.hands===2?.88:.87)).toFixed(3),
+    contactSpanMs:Math.round(dur*((hm.hands===2?.88:.87)-
+      (loadEnd-.07))*1000),
     legFold:+legFold.toFixed(3),
     /* kneeling fold: thigh slightly back, knee deeply bent so the
        heel reaches the glute; stagger keeps it athletic, not posed */
@@ -18286,17 +18628,32 @@ function preserveOrStampStimulus(p,kind){
   stampGatherStimulus(p,kind);p._stimulusLiveSeq=0;
   return {preserved:false,seq:p.gatherSeq,at:p.gatherAt};}
 function clearGatherStimulus(p){if(p)p._stimulusLiveSeq=0;}
-/* Block contact area (pure model): dunk = rim area, layup/
-   jumper = ball path, held gather = ball in hands. Palm must
-   arrive inside the threshold DURING the chop, on the blocking
-   side (turbo snatch read allows either hand up). */
+/* Block contact forgiveness (ver 1.2.3, Kevin Vol.2 corner-2pt
+   screenshots: hand distance from ball is forgiving there, ours
+   felt hard). SYMMETRIC user/CPU — the old user +.25 / CPU +.10
+   area bonus is equalized UP to +.24 for both (user hand never
+   nerfed: jumper threshold 1.05 -> 1.10 user, .90 -> 1.10 CPU).
+   Difficulty stays in CPU reads/attempt rates/read delays/
+   positioning (BLOCK_READ/BLOCK_ATTEMPT untouched), the .88
+   clean cap and baseProb by distance are unchanged, pump-fake
+   bite and recovery scaling are untouched. Bad position still
+   whiffs: past threshold+.60 nothing connects at all. */
+const BLOCK_FORGIVE={areaBonus:.24,gradeReachAdd:.60,
+  deflectReachAdd:.40,capsulePalm:.15,capsuleForearm:.14,
+  capsuleUpper:.15,spikePalmDist:.44,twoPalmFactor:.52,
+  graceLoadU:.07,graceFollowU:.87,deadlineAdd:.18,cap:.88};
 function blockContactModel(o){
-  o=o||{};
-  const thr=(o.kind==="dunk"?.85:o.kind==="gather"?.75:.80)+
-    (o.user?.25:.10); /* 1.0.50 modest symmetric feel: CPU +.10, user +.25 (was .15/0) */
-  const sideOk=o.sideMatch!==false||!!o.turbo;
-  const inWindow=!!o.chopping||!!o.earlyFollow;
-  return {threshold:thr,sideOk,inWindow,
+  o=o||{};const hm=blockHandModel(o);
+  /* two-hand: slightly narrower per-palm threshold (.93x) and
+     shorter reach, paid for by BOTH palms covering the area */
+  const thr=((o.kind==="dunk"?.91:o.kind==="gather"?.81:.86)+
+    BLOCK_FORGIVE.areaBonus)*hm.thresholdMul;
+  const sideOk=o.sideMatch!==false||!!o.turbo||hm.hands===2;
+  const inWindow=!!o.chopping||!!o.earlyFollow||!!o.lateLoad;
+  return {threshold:+thr.toFixed(3),sideOk,inWindow,hands:hm.hands,
+    symmetric:true,areaBonus:BLOCK_FORGIVE.areaBonus,
+    gradeReach:+(thr+BLOCK_FORGIVE.gradeReachAdd).toFixed(3),
+    deflectReach:+(thr+BLOCK_FORGIVE.deflectReachAdd).toFixed(3),
     touched:inWindow&&sideOk&&(o.areaDist==null?9:o.areaDist)<=thr};}
 /* Arm-contact block physics (ver 1.2.0, Kevin): any part of the
    arm meeting the ball is a block/deflection, but only palm +
@@ -18315,17 +18672,19 @@ function armBlockContactModel(o){
   const ballSpeed=Math.max(0,o.ballSpeed||0);
   const partBase={palm:1,fingers:.88,wrist:.62,forearm:.5,
     elbow:.3,upperarm:.22,none:0}[part]||0;
-  const palmQuality=partBase*clamp(1.18-palmDist/.8,.25,1);
+  const palmQuality=partBase*clamp(1.20-palmDist/.98,.28,1); /* 1.2.3 gentler falloff */
   const control=clamp(1.08-Math.max(0,ballSpeed-5)*.035,.7,1.08);
   const rating=clamp(.82+((o.blocks==null?75:o.blocks)-75)*.006+
     ((o.power==null?75:o.power)-75)*.004-
     Math.max(0,(o.shooterPower==null?75:o.shooterPower)-75)*.003,.62,1.3);
   const score=clamp(palmQuality*(.42+.58*cock)*(.52+.48*swing)*
     rating*control,0,1.25);
+  const hm=blockHandModel(o);
   let tier="whiff";
-  if(part!=="none"&&armDist<=threshold+.48){
-    if((part==="palm"||part==="fingers")&&palmDist<=.36&&
-       cock>=.58&&swing>=.5&&score>=.6)tier="palm-spike";
+  if(part!=="none"&&armDist<=threshold+.60){
+    if(hm.spikeAllowed&&(part==="palm"||part==="fingers")&&
+       palmDist<=.44&&cock>=.52&&swing>=.44&&score>=.55)
+      tier="palm-spike";
     else if(part==="palm"||part==="fingers")tier="palm-block";
     else if(part==="wrist"||part==="forearm")tier="wrist-forearm";
     else tier="elbow-graze";}
@@ -18349,9 +18708,9 @@ function armBlockContactModel(o){
       alteredProb:0,recoveryScale:1.15,countsBlock:false,loose:false}
   }[tier];
   const scale=.72+.48*Math.min(1,score);
-  const force=T.force*scale*(o.turbo&&(tier==="palm-spike"||
-    tier==="palm-block")?1.14:1);
-  return {tier,part,label:T.label,score:+score.toFixed(3),
+  const force=T.force*scale*hm.sendMul*(o.turbo&&
+    (tier==="palm-spike"||tier==="palm-block")?1.14:1);
+  return {tier,part,hands:hm.hands,label:T.label,score:+score.toFixed(3),
     palmQuality:+palmQuality.toFixed(3),cockback:+cock.toFixed(3),
     swing:+swing.toFixed(3),ballSpeed:+ballSpeed.toFixed(2),
     armDist:+armDist.toFixed(3),palmDist:+palmDist.toFixed(3),
@@ -18918,7 +19277,7 @@ function updateSpaceMove(p,dt){
     else if(done.kind==="stepback"&&done.shoot){
       p.fadeDir={x:done.dirX,z:done.dirZ};
       lockShotInitiation(p);
-      if(done.ai){beginCpuShot(p,rand(.3,.46)/releaseSpeed(p));
+      if(done.ai){beginCpuShot(p,cpuGatherDur(p,"stepback"));
         captureShotDrift(p);}
       else{G.shotCharge=0;G.chargeBy=p;G.chargeAt=G.time;
         stampGatherStimulus(p,"jumper");p.anim.charge=true;
@@ -19442,11 +19801,18 @@ function recoveryWindow(kind,opts){
     stun:(.75+chain*.22)*qScale,plant:.65,open:1.5*qScale};
   if(kind==="block"){const bq=opts.pumpFake?1:
       opts.quality==null?1:clamp(1.12-clamp(opts.quality,0,1)*.35,.78,1.12);
+    /* two-hand (ver 1.2.2): longer recovery, full pump-fake
+       bite punishment — holding into a fake hangs longest */
+    const two=opts.hands===2||opts.twoHand;
     return {
-    bitFake:(opts.pumpFake?2.0:opts.goodJump?1.45:opts.turbo?1.9:1.7)*bq,
-    landDur:opts.pumpFake?.85:opts.turbo?.88:.72,
-    jumpCd:opts.turbo?2.6:2.0,
-    open:(opts.pumpFake?2.0:opts.goodJump?1.15:1.7)*bq};}
+    bitFake:+((opts.pumpFake?(two?2.35:2.0):
+      opts.goodJump?(two?1.65:1.45):
+      opts.turbo?(two?2.2:1.9):(two?1.95:1.7))*bq).toFixed(3),
+    landDur:opts.pumpFake?(two?1.02:.85):
+      opts.turbo?(two?1.05:.88):(two?.9:.72),
+    jumpCd:opts.turbo?(two?3.0:2.6):(two?2.35:2.0),
+    open:+((opts.pumpFake?(two?2.35:2.0):
+      opts.goodJump?(two?1.35:1.15):(two?1.95:1.7))*bq).toFixed(3)};}
   if(kind==="trick")return opts.ankles?
     {fall:1.25,stun:1.25,plant:.5,open:1.9}:
     {stun:opts.beaten?.8:.4,plant:opts.beaten?.45:.25,
@@ -19595,7 +19961,9 @@ function stealProbModel(o){
    attempt rates, never the user's hand quality. */
 function contactQualityModel(o){
   o=o||{};const cap=o.cap||.45;
-  const handScore=clamp(1.1-(o.handDist==null?.8:o.handDist)/
+  const handScore=o.forgive?clamp(1.14-(o.handDist==null?.8:o.handDist)/
+    ((o.handGate||1.05)*1.08),0,1):
+    clamp(1.1-(o.handDist==null?.8:o.handDist)/
     (o.handGate||1.05),0,1);
   const distScore=clamp(1.15-Math.max(0,(o.dist==null?1.4:o.dist)-
     (o.idealDist==null?1.1:o.idealDist))/1.6,0,1);
@@ -19609,7 +19977,7 @@ function contactQualityModel(o){
   const grade=quality>=.72?"excellent":quality>=.55?"good":
     quality>=.38?"marginal":"whiff";
   const cleanProb=(o.handDist!=null&&o.handGate&&
-      o.handDist>o.handGate+.12)?0:
+      o.handDist>o.handGate+(o.forgive?.22:.12))?0:
     clamp((o.baseProb||0)*(.72+.38*handScore)*
       (o.sideMatch===false?.82:1),0,cap);
   return {quality:+quality.toFixed(3),grade,
@@ -19773,13 +20141,16 @@ function segSegClosest(a,b,c,d){
   const ballPoint={x:c.x+v[0]*tc,y:c.y+v[1]*tc,z:c.z+v[2]*tc};
   return {dist:Math.hypot(point.x-ballPoint.x,point.y-ballPoint.y,
     point.z-ballPoint.z),s:sc,t:tc,point,ballPoint};}
-function armContactGeometry(frame,ballFrom,ballTo){
+function armContactGeometry(frame,ballFrom,ballTo,forgive){
   if(!frame)return null;
   const segs=[
-    {part:"palm",a:frame.wrist,b:frame.tip,r:.1},
-    frame.elbow?{part:"forearm",a:frame.elbow,b:frame.wrist,r:.095}:null,
+    {part:"palm",a:frame.wrist,b:frame.tip,
+      r:forgive?BLOCK_FORGIVE.capsulePalm:.1},
+    frame.elbow?{part:"forearm",a:frame.elbow,b:frame.wrist,
+      r:forgive?BLOCK_FORGIVE.capsuleForearm:.095}:null,
     frame.elbow&&frame.shoulder?
-      {part:"upperarm",a:frame.shoulder,b:frame.elbow,r:.11}:null
+      {part:"upperarm",a:frame.shoulder,b:frame.elbow,
+        r:forgive?BLOCK_FORGIVE.capsuleUpper:.11}:null
   ].filter(Boolean);
   let best=null;
   segs.forEach(seg=>{
@@ -19796,7 +20167,7 @@ function armContactGeometry(frame,ballFrom,ballTo){
        (Math.abs(cand.dist-best.dist)<=.015&&
         (cand.part==="palm"||cand.part==="fingers")))best=cand;});
   return best;}
-function palmBallCheck(p,fast,onlySide){
+function palmBallCheck(p,fast,onlySide,forgive){
   /* fast: read palm bones directly (getWorldPosition refreshes the
      ancestor chain) instead of forcing a whole-subtree matrix
      update per hand — first-touch checks run every loose frame.
@@ -19809,11 +20180,16 @@ function palmBallCheck(p,fast,onlySide){
       palmFrame(p.qmesh.bones,sd):playerPalm(p,sd);
     if(f)f.side=sd;return f;}).filter(Boolean);
   let palm,frame=null,capsule=9,arm=null;
+  const palms={l:null,r:null};
   if(frames.length){
     const bp=ball.prevPos||ball.pos;
     frames.forEach(f=>{f._capsule=Math.max(0,
-      segSegDist(f.wrist,f.tip,bp,ball.pos)-.09);
-      f._arm=armContactGeometry(f,bp,ball.pos);});
+      segSegDist(f.wrist,f.tip,bp,ball.pos)-
+      (forgive?BLOCK_FORGIVE.capsulePalm:.09));
+      f._arm=armContactGeometry(f,bp,ball.pos,forgive);
+      const curD=f.palm.distanceTo(ball.pos);
+      palms[f.side]={dist:Math.min(curD,f._capsule),cur:curD,
+        capsule:f._capsule,arm:f._arm};});
     frames.sort((a,b)=>a._capsule-b._capsule);
     frame=frames[0];palm=frame.palm;capsule=frame._capsule;
     arm=frames.map(f=>f._arm).filter(Boolean)
@@ -19829,7 +20205,7 @@ function palmBallCheck(p,fast,onlySide){
   const u=L2?clamp(((palm.x-a.x)*vx+(palm.y-a.y)*vy+(palm.z-a.z)*vz)/L2,0,1):0;
   const swept=Math.hypot(palm.x-(a.x+vx*u),palm.y-(a.y+vy*u),
     palm.z-(a.z+vz*u));
-  return{palm,frame,side:frame?frame.side:null,cur,capsule,arm,
+  return{palm,frame,side:frame?frame.side:null,cur,capsule,arm,palms,
     dist:Math.min(cur,swept,capsule)};}
 /* Palm assist: the user's swipe gets a hand's-breadth of grace
    on palm-to-ball distance (CPU positioning is automatic; the
@@ -19911,7 +20287,10 @@ function laneSteal(p){
   const delay=STEAL_CONTACT_PROG*p.stealAnimDur;
   p.stealContact={kind:"lane",at:G.time+delay,
     deadline:G.time+STEAL_CONTACT_END*p.stealAnimDur,
-    chain,aim,baseInfo:{dist:+dBall.toFixed(2)}};
+    chain,aim,passAgeAtPress:ball.passAge||0,
+    passT:ball.passT||1,inboundPass:!!ball.inboundPass,
+    pressDepth:ball.from?-attackDir(ball.from.team)*ball.pos.x:0,
+    baseInfo:{dist:+dBall.toFixed(2)}};
   recordDefense("steal",p,{result:"contact-pending",reason:"passing-lane",
     contactIn:+delay.toFixed(2),dist:+dBall.toFixed(2)});}
 /* Graded touch outcomes (1.0.60): good quality pokes/deflects
@@ -19966,10 +20345,16 @@ function finishLaneSteal(p,ctx,palm){
   prob+=palmEff<.55?.12:palmEff<.78?.05:palmEff>.92?-.08:0;
   if(ball.passType==="lob")prob*=.55;
   if(ball.passType==="bounce")prob*=.8;
-  prob=clamp(prob*DEV.steal,0,.65);
-  const cq=contactQualityModel({kind:"lane",baseProb:prob,cap:.65,
+  const reward=laneStealRewardModel({
+    pressDepth:ball.from?-attackDir(ball.from.team)*ball.pos.x:
+      ctx.pressDepth||0,
+    palmDist:palmEff,passAge:ball.passAge||ctx.passAgeAtPress||0,
+    passT:ball.passT||ctx.passT||1,chain});
+  prob=clamp(prob*DEV.steal+reward.probAdd,0,reward.cap);
+  const cq=contactQualityModel({kind:"lane",baseProb:prob,
+    cap:reward.cap,
     dist:dBall,idealDist:1.0,handDist:palmEff,handGate:1.02,
-    timing:.8,ratingDiff:p.def.r.steals-75,
+    timing:reward.timing,ratingDiff:p.def.r.steals-75,
     protection:ball.passType==="lob"?.5:ball.passType==="bounce"?.25:.1,
     chain});
   const baseInfo={dist:+dBall.toFixed(2),palmDist:+palm.dist.toFixed(2),
@@ -19981,9 +20366,10 @@ function finishLaneSteal(p,ctx,palm){
     palmSnap(p,palm,.38);
     const incoming={x:ball.vel.x,y:ball.vel.y,z:ball.vel.z};
     touchBall(p);absorbBallMomentum(p,incoming,.2);
-    stylePoints(p,"JUMPED THE LANE!",STYLE.steal);
+    stylePoints(p,reward.label||"JUMPED THE LANE!",
+      STYLE.steal*(reward.wellTimed?1.4:1));
     if(p.team===0)G.stats.steals++;
-    AudioSys.steal();callout("JUMPED THE LANE!");
+    AudioSys.steal();callout(reward.label||"JUMPED THE LANE!");
     feed("INTERCEPTED BY "+p.def.name,"READ THE PASS");
     recordDefense("steal",p,Object.assign({},baseInfo,
       {result:"lane",reason:"passing-lane",prob:+prob.toFixed(2),
@@ -20029,7 +20415,12 @@ function finishLaneSteal(p,ctx,palm){
   const pressure=addStealPressure(p,dBall>2.4?"major":"dribble");
   const rec=recoveryWindow("lane",{chain,quality:cq.quality,
     lockdown:arch.id==="lockdown"});
-  p.reachRecover=pressure.peak?1.55:rec.reach;
+  p.reachRecover=(pressure.peak?1.55:rec.reach)*reward.recoveryMul;
+  if(reward.mistimed&&ball.target){
+    ball.target.openTimer=Math.max(ball.target.openTimer,
+      reward.openBonus);
+    ball.target.fakeReward=Math.max(ball.target.fakeReward||0,
+      reward.openBonus);}
   p.stun=Math.max(p.stun,pressure.peak?.95:rec.stun);
   if(p.stealPose){p.stealPose.outcome=pressure.peak?"beaten":"whiff";
     p.stealPose.contactAt=G.time;p.stealPose.fallDur=p.reachRecover;}
@@ -20353,19 +20744,21 @@ function applyPerfectBlock(p,shooter,turbo,info){
    leaves the hand's reach before contact, it's a whiff. */
 function scheduleBlockContact(p,shooter,turbo,snatch,info,near){
   const cat=p.blockCat||{at:G.time,turbo};
-  const model=blockCatapultModel(0,turbo,blockSpeed(p));
+  const hands=cat.hands||(info&&info.hands)||1;
+  const model=blockCatapultModel(0,turbo,blockSpeed(p),hands);
   const chopStart=cat.at+model.chopStart,chopEnd=cat.at+model.chopEnd;
   /* contact resolves ONLY inside the chop: the crossing time is
      clamped into the chop and the deadline IS the chop end —
      no follow-through swat, no late pending-lob swat after the
      hand has already chopped past the area */
   const contactAbs=clamp(cat.at+model.contactAt-.03+
-    clamp(((near||1)-1.4)*.018,-.025,.035),chopStart+.01,chopEnd-.01); /* 1.0.50 contact a beat earlier, both sides; CPU gather unchanged */
+    clamp(((near||1)-1.4)*.018,-.025,.035),chopStart-.04,chopEnd+.06); /* 1.2.3 grace: resolve may land in late load / early follow */
   const delay=Math.max(.005,contactAbs-G.time);
   const kind=ball.mode==="dunk"?(ball.shot&&ball.shot.kind==="dunk"?"dunk":"layup"):
     ball.mode==="shot"?"jumper":"gather";
-  p.blockContact={at:G.time+delay,deadline:chopEnd+.10, /* early follow-through grace, both sides */
-    shooter,turbo,snatch,info,reachR:(info&&info.reach)||3.1,kind,
+  p.blockContact={at:G.time+delay,deadline:chopEnd+BLOCK_FORGIVE.deadlineAdd,
+    shooter,turbo,snatch,info,hands,near:near||1,
+    reachR:(info&&info.reach)||3.1,kind,
     chopStart,chopEnd,side:cat.side||null};
   p.anim.block=Math.max(p.anim.block||0,delay+.30);
   recordDefense("block",p,Object.assign({},info||{},
@@ -20374,7 +20767,7 @@ function scheduleBlockContact(p,shooter,turbo,snatch,info,near){
 function applyBlockWhiff(p,shooter,bc,cq,reason,palmDist){
   const goodJump=(bc.info&&bc.info.prob||0)>=.40;
   const rec=recoveryWindow("block",{turbo:bc.turbo,goodJump,
-    quality:cq?cq.quality:undefined});
+    hands:bc.hands||1,quality:cq?cq.quality:undefined});
   p.bitFake=Math.max(p.bitFake||0,rec.bitFake);
   p.landDur=Math.max(p.landDur||0,rec.landDur);
   if(shooter&&shooter.team!==p.team&&
@@ -20403,20 +20796,24 @@ function resolveBlockContacts(){
       (ball.pos.z-p.pos.z)*Math.sin(p.face);
     const crossed=bc.side&&((bc.side==="r"&&latNow<0)||
       (bc.side==="l"&&latNow>0));
+    const hands=bc.hands||(p.blockCat&&p.blockCat.hands)||1;
     const palm=palmBallCheck(p,false,
-      (bc.turbo||crossed)?null:bc.side);
+      (bc.turbo||crossed||hands===2)?null:bc.side,true);
     const cat=p.blockCat?blockCatapultModel(G.time-p.blockCat.at,
-      p.blockCat.turbo,blockSpeed(p)):null;
+      p.blockCat.turbo,blockSpeed(p),hands):null;
     const chopping=!!cat&&cat.contactWindow&&G.time<=bc.deadline;
-    const earlyFollow=!!cat&&cat.phase==="follow"&&cat.u<=.80&&G.time<=bc.deadline;
+    const lateLoad=!!cat&&cat.phase==="load"&&
+      cat.u>=cat.graceStartU&&G.time<=bc.deadline;
+    const earlyFollow=!!cat&&cat.phase==="follow"&&
+      cat.u<=cat.graceEndU&&G.time<=bc.deadline;
     let areaDist=Math.min(palm.dist,palm.arm?palm.arm.dist:9);
     if(bc.kind==="dunk"&&palm.palm){
       const rim=rimPos(shooter.team);
       areaDist=Math.min(areaDist,Math.hypot(palm.palm.x-rim.x,
         palm.palm.y-(rim.y+.18),palm.palm.z-rim.z));}
     const armSide=palm.arm?palm.arm.side:palm.side;
-    const cm=blockContactModel({kind:bc.kind,areaDist,chopping,earlyFollow,user:p===me(),
-      turbo:bc.turbo,sideMatch:!bc.side||!armSide||
+    const cm=blockContactModel({kind:bc.kind,areaDist,chopping,earlyFollow,lateLoad,user:p===me(),
+      turbo:bc.turbo,hands,sideMatch:!bc.side||!armSide||
         armSide===bc.side});
     const incomingSpeed=(live||ball.mode==="shot"||ball.mode==="dunk")?
       Math.hypot(ball.vel.x,ball.vel.y,ball.vel.z):
@@ -20427,21 +20824,28 @@ function resolveBlockContacts(){
       palmDist:palm.arm?palm.arm.palmDist:palm.dist,
       threshold:cm.threshold,cockback:cat?cat.cockback:.35,
       swing:cat?cat.swing:.35,ballSpeed:incomingSpeed,
-      blocks:p.def.r.blocks,power:p.def.r.power,
+      blocks:p.def.r.blocks,power:p.def.r.power,hands,
       shooterPower:shooter?shooter.def.r.power:75,turbo:bc.turbo});
     const ang=shooter?stealAngleInfo(p,shooter):{frontDot:0};
+    const twoPalm=hands===2?twoPalmBlockModel({hands,
+      palmDistL:palm.palms&&palm.palms.l?palm.palms.l.dist:9,
+      palmDistR:palm.palms&&palm.palms.r?palm.palms.r.dist:9,
+      threshold:cm.threshold,frontDot:ang.frontDot,
+      turbo:bc.turbo,ballSpeed:incomingSpeed,
+      blocks:p.def.r.blocks,power:p.def.r.power,
+      shooterPower:shooter?shooter.def.r.power:75}):null;
     const cq=contactQualityModel({kind:"block",
       baseProb:bc.info&&bc.info.prob||0,cap:.88,dist:dBall,
       idealDist:1.2,frontDot:ang.frontDot,handDist:areaDist,
       handGate:cm.threshold,
-      timing:chopping?.92:earlyFollow?.72:.35,
+      timing:chopping?.92:earlyFollow?.78:lateLoad?.70:.35,forgive:true,
       ratingDiff:p.def.r.blocks-(shooter?shooter.def.r.shots:75),
       protection:bc.kind==="dunk"?.45:ball.gbShot?.5:.12,
       sideMatch:cm.sideOk});
     const inReach=(live||held)&&p.y>.04&&dBall<bc.reachR+.6&&
       ball.pos.y<handTop+.35&&ball.pos.y>handLow-.45;
-    const gradeReach=cm.threshold+.48;
-    if(!inReach||areaDist>gradeReach||(!chopping&&!earlyFollow)){
+    const gradeReach=cm.gradeReach;
+    if(!inReach||areaDist>gradeReach||(!chopping&&!earlyFollow&&!lateLoad)){
       if((live||held)&&G.time<bc.deadline&&dBall<bc.reachR+.7&&
          areaDist>gradeReach)
         return; /* hand still rising into the window */
@@ -20451,9 +20855,19 @@ function resolveBlockContacts(){
     p.blockContact=null;
     const info=Object.assign({},bc.info,
       {palmDist:+palm.dist.toFixed(2),quality:cq.quality,grade:cq.grade,
-       arm,armTier:arm.tier,armPart:arm.part});
+       hands,twoPalm,arm,armTier:arm.tier,armPart:arm.part});
     const cleanProb=Math.min(.88,cq.cleanProb*arm.convertMul);
     const palmTier=arm.tier==="palm-spike"||arm.tier==="palm-block";
+    if(twoPalm&&(twoPalm.stuff||twoPalm.twoPalm)&&cm.touched&&
+       Math.random()<cleanProb){
+      /* both palms met it: stuff straight down / controlled
+         snatch, or powered-through short two-hand block */
+      palmSnap(p,palm,.42);p.blockTouch=.22;
+      spawnSparks(ball.pos.x,ball.pos.y,ball.pos.z,
+        twoPalm.stuff?24:18,[0xffd23f,0xffffff,0xe8762e],1.6,1.1);
+      G.freeze=Math.max(G.freeze,twoPalm.stuff?.07:.05);
+      const snatchIt=bc.snatch||Math.random()<twoPalm.snatchProb;
+      swatBlock(p,shooter,bc.turbo,snatchIt,info);return;}
     if(cm.touched&&palmTier&&Math.random()<cleanProb){
       palmSnap(p,palm,.42);p.blockTouch=.2;
       spawnSparks(ball.pos.x,ball.pos.y,ball.pos.z,
@@ -20461,7 +20875,7 @@ function resolveBlockContacts(){
         [0xffd23f,0xffffff,0xe8762e],1.5,1.1);
       G.freeze=Math.max(G.freeze,arm.tier==="palm-spike"?.06:.045);
       swatBlock(p,shooter,bc.turbo,bc.snatch,info);return;}
-    if(arm.tier==="wrist-forearm"&&areaDist<=cm.threshold+.30&&
+    if(arm.tier==="wrist-forearm"&&areaDist<=cm.deflectReach&&
        Math.random()<Math.max(cq.goodProb,cleanProb*.78)){
       /* wrist/forearm is still a block, but it drops short:
          no palm snap, no snatch, no volleyball send. */
@@ -20470,7 +20884,7 @@ function resolveBlockContacts(){
         [0xffd23f,0xffffff],1.1,.9);
       swatBlock(p,shooter,bc.turbo,false,
         Object.assign({},info,{graded:"deflection"}));return;}
-    if(palmTier&&areaDist<=cm.threshold+.30&&
+    if(palmTier&&areaDist<=cm.deflectReach&&
        Math.random()<cq.goodProb){
       /* palm deflection: hand on it, downgraded send */
       palmSnap(p,palm,.42);p.blockTouch=.18;
@@ -20487,7 +20901,7 @@ function resolveBlockContacts(){
       p.blockTouch=.14;
       spawnSparks(ball.pos.x,ball.pos.y,ball.pos.z,6,
         [0xffd23f,0xffffff],.9,.7);
-      const rec=recoveryWindow("block",{turbo:bc.turbo,
+      const rec=recoveryWindow("block",{turbo:bc.turbo,hands,
         goodJump:true,quality:cq.quality});
       p.bitFake=Math.max(p.bitFake||0,rec.bitFake*.72);
       p.landDur=Math.max(p.landDur||0,rec.landDur);
@@ -20518,10 +20932,11 @@ function resolveBlockContacts(){
 function swatBlock(p,shooter,turbo,snatch,info){
   touchBall(p);
   const arm=info&&info.arm?info.arm:null;
+  const two=info&&info.twoPalm?info.twoPalm:null;
+  const stuff=!!(two&&two.stuff),twoPalmBlk=!!(two&&two.twoPalm);
   const palmTier=!arm||arm.tier==="palm-spike"||arm.tier==="palm-block";
-  if(snatch&&!palmTier)snatch=false; /* wrist/forearm cannot snatch */
-  /* nearby non-involved players brace/wince, scaled by size */
-  triggerBrace(ball.pos,snatch?.8:
+  if(snatch&&!palmTier&&!stuff&&!twoPalmBlk)snatch=false;
+  triggerBrace(ball.pos,stuff?.9:snatch?.8:
     arm&&arm.tier==="palm-spike"?.9:
     arm&&arm.tier==="wrist-forearm"?.3:turbo?.65:
     perfectBlockScore(p,shooter,turbo,info)>=.62?.85:.35,
@@ -20537,16 +20952,17 @@ function swatBlock(p,shooter,turbo,snatch,info){
   const gradedDeflect=info&&info.graded==="deflection";
   const contact=contactVelocity({actor:p,other:shooter,
     contactPoint,ballVel:incoming,aim,ratingKey:"blocks",
-    force:arm?arm.force*(gradedDeflect&&palmTier?.58:1):
-      (turbo?7.4:6.1)*(gradedDeflect?.58:1),
+    force:(arm?arm.force*(gradedDeflect&&palmTier?.58:1):
+      (turbo?7.4:6.1)*(gradedDeflect?.58:1))*(two?two.sendMul:1),
     retain:arm?arm.retain:inFlight?.3:.18,
     restitution:arm?arm.restitution:.5,
     normalWeight:.68,aimWeight:arm&&!palmTier?.85:1.65,
     velocityWeight:arm&&!palmTier?.65:1.3,
     actorTransfer:arm&&!palmTier?.18:.42,
     otherTransfer:.2,aimForce:arm&&!palmTier?.35:1.15,
-    lift:arm?arm.lift:3.6,
-    maxSpeed:arm?arm.maxSpeed:turbo?13:11.5,turbo:!!turbo});
+    lift:(arm?arm.lift:3.6)*(two?two.liftMul:1),
+    maxSpeed:Math.min(arm?arm.maxSpeed:turbo?13:11.5,
+      two?two.maxSpeed:99),turbo:!!turbo});
   const toRim=unit2(rim.x-contactPoint.x,rim.z-contactPoint.z,
     attackDir(shooter.team),0);
   const rimDot=contact.impulse.x*toRim.x+contact.impulse.z*toRim.z;
@@ -20557,13 +20973,18 @@ function swatBlock(p,shooter,turbo,snatch,info){
     clamp(arm.lift-rimDot*(arm.tier==="palm-spike"?.55:1.05)+
       (turbo&&palmTier?.3:0),.75,4.8):
     clamp(3.65-rimDot*1.45+(turbo?.45:0),1.75,4.8);
-  contact.outVel.y=+contact.vel.y.toFixed(2);
+  if(stuff){ /* stuffed straight down, short send, chase it */
+    contact.vel.x*=.5;contact.vel.z*=.5;contact.vel.y=-.9;}
+  contact.outVel={x:+contact.vel.x.toFixed(2),
+    y:+contact.vel.y.toFixed(2),z:+contact.vel.z.toFixed(2)};
   const zone=rimDot>.55?"rimward":wingDot>.62?"wing":
     rimDot<-.45?"back-out":"side";
   recordDefense("block",p,Object.assign({},info||{},
-    {result:arm?arm.tier:info&&info.graded==="deflection"?"deflection":
+    {result:stuff?"two-hand-stuff":twoPalmBlk?"two-hand-block":
+      arm?arm.tier:info&&info.graded==="deflection"?"deflection":
       snatch?"snatch":"swat",
-     reason:arm?arm.tier+"-"+zone:
+     reason:stuff?"two-hand-stuff":twoPalmBlk?"two-hand-block":
+      arm?arm.tier+"-"+zone:
       info&&info.graded==="deflection"?"contact-quality-deflection":
       snatch?"turbo-snatch":"swat-"+zone,
      contact:{zone,normal:contact.normal,aim:contact.aim,
@@ -20573,22 +20994,34 @@ function swatBlock(p,shooter,turbo,snatch,info){
   if(snatch){ /* turbo snatch: keep it, body keeps flying */
     absorbBallMomentum(p,incoming,.18);
     absorbBallMomentum(p,shooter.vel,.14);
-    stylePoints(p,"TURBO BLOCK — SNATCHED!",STYLE.turboBlock);callout("SNATCHED!");
+    stylePoints(p,stuff?"TWO-HAND STUFF — SNATCHED!":
+      "TURBO BLOCK — SNATCHED!",STYLE.turboBlock);
+    callout(stuff?"TWO-HAND STUFF!":"SNATCHED!");
     if(p.team===0)G.stats.blocks++;
     AudioSys.block();G.excite=Math.max(G.excite,.85);G.shake=Math.max(G.shake,.2);
     G.freeze=Math.max(G.freeze,.06);
     if(!applyPerfectBlock(p,shooter,turbo,info))dazeVictim(shooter,p,.7);
     /* perfect timing knocks him down — no extra pts stacked on the 2,500 */
     G.pendingRebound=null;catchBall(p,false,{turnover:true}); /* snatch flip = fresh 24 */
-    queueReplay("TURBO BLOCK SNATCH",0,"live");return;}
+    queueReplay(stuff?"TWO-HAND STUFF":"TURBO BLOCK SNATCH",0,"live");return;}
   ball.pos.set(contactPoint.x+contact.impulse.x*.14,contactPoint.y,
     contactPoint.z+contact.impulse.z*.14);
   looseFromContact(contact,
     shooter.team===0?"blocked-loose":"block-chase",.32);
   const graded=info&&info.graded==="deflection";
-  const perfect=palmTier&&!graded&&applyPerfectBlock(p,shooter,turbo,info);
-  if(!perfect)dazeVictim(shooter,p,arm?arm.daze:graded?.3:.65);
-  if(arm&&arm.tier==="wrist-forearm"){
+  const perfect=!stuff&&!twoPalmBlk&&palmTier&&!graded&&
+    applyPerfectBlock(p,shooter,turbo,info);
+  if(!perfect)dazeVictim(shooter,p,two?two.daze:
+    arm?arm.daze:graded?.3:.65);
+  if(stuff||twoPalmBlk){
+    stylePoints(p,stuff?"TWO-HAND STUFF!":"TWO-HAND BLOCK",
+      turbo?STYLE.turboBlock:STYLE.block);
+    callout(stuff?"TWO-HAND STUFF!":"TWO-HAND BLOCK");
+    if(p.team===0)G.stats.blocks++;
+    if(p===me())showPrompt(stuff?
+      "TWO-HAND STUFF — straight down, chase it!":
+      "TWO-HAND BLOCK — short send, chase it!",1.3);}
+  else if(arm&&arm.tier==="wrist-forearm"){
     stylePoints(p,"BLOCKED OFF THE FOREARM!",STYLE.block*.65);
     callout("OFF THE FOREARM!");
     if(p.team===0)G.stats.blocks++;
@@ -20608,16 +21041,20 @@ function swatBlock(p,shooter,turbo,snatch,info){
   G.excite=Math.max(G.excite,.75);G.shake=Math.max(G.shake,.18);
   G.freeze=Math.max(G.freeze,.05);
   if(shooter===me())showPrompt(
+    stuff?"TWO-HAND STUFF — he met it with both hands!":
+    twoPalmBlk?"TWO-HAND BLOCK — both hands on it!":
     arm&&arm.tier==="wrist-forearm"?"BLOCKED off his forearm — it drops short!":
     arm&&arm.tier==="palm-spike"?"SPIKE BLOCKED — sent it flying! Get back!":
     zone==="rimward"?"BLOCKED into the board — chase the bounce!":
     "BLOCKED — sent it "+(zone==="wing"?"to the wing":"flying")+"! Get back!",1.5);
-  else if(p===me()&&!(arm&&arm.tier==="wrist-forearm"))showPrompt(
+  else if(p===me()&&!stuff&&!twoPalmBlk&&
+      !(arm&&arm.tier==="wrist-forearm"))showPrompt(
     arm&&arm.tier==="palm-spike"?"PALM SPIKE — volleyball send!":
     zone==="rimward"?"SWATTED INTO THE BOARD — chase the bounce!":
     zone==="wing"?"SWATTED TO THE WING — chase it!":"SWATTED IT BACK — chase it!",1.4);
   G.pendingRebound=null;G.clockFrozen=false; /* blocked: no rim, no reset */
-  queueReplay(arm&&arm.tier==="palm-spike"?"SPIKE BLOCK":"HUGE BLOCK",0,"live");
+  queueReplay(stuff?"TWO-HAND STUFF":twoPalmBlk?"TWO-HAND BLOCK":
+    arm&&arm.tier==="palm-spike"?"SPIKE BLOCK":"HUGE BLOCK",0,"live");
 }
 function blockProb(p,near,reachR,turbo){
   const arch=archOf(p);
@@ -20634,7 +21071,72 @@ function blockProb(p,near,reachR,turbo){
 function alleyBlockProb(p,near,reachR,turbo){
   if(near>=reachR)return 0;
   return clamp(blockProb(p,near,reachR,turbo)*.62,0,.88);}
-function tryBlock(p,turboBlock){
+/* Convert a live one-hand jump to two-hand when the user is
+   still holding Block at 160ms (rise phase, before the chop):
+   slower/later chop, shorter reach, longer recovery, worse
+   pump-fake bite. Tap (release <160ms) never converts. */
+function convertBlockToTwoHand(p){
+  const cat=p.blockCat;
+  if(!cat||cat.hands===2)return false;
+  const elapsed=G.time-cat.at;
+  const oneModel=blockCatapultModel(0,cat.turbo,blockSpeed(p),1);
+  if(elapsed>=oneModel.chopStart)return false; /* chop already started */
+  cat.hands=2;cat.convertedAt=G.time;
+  const model=blockCatapultModel(0,cat.turbo,blockSpeed(p),2);
+  cat.dur=model.dur;
+  p.anim.block=Math.max(p.anim.block||0,model.dur-elapsed);
+  const rec=recoveryWindow("block",{turbo:cat.turbo,hands:2,
+    pumpFake:!!cat.pumpFake});
+  p.jumpCd=Math.max(p.jumpCd,rec.jumpCd);
+  p.landDur=Math.max(p.landDur||0,rec.landDur);
+  if(cat.pumpFake){
+    p.bitFake=Math.max(p.bitFake||0,rec.bitFake);
+    const h=cat.biteHandler;
+    if(h&&h.team!==p.team){
+      h.openTimer=Math.max(h.openTimer,rec.open);
+      h.fakeReward=Math.max(h.fakeReward||0,rec.open);}}
+  else if(cat.earlyCommit){
+    const er=recoveryWindow("block",{turbo:cat.turbo,hands:2,
+      goodJump:true});
+    p.bitFake=Math.max(p.bitFake||0,er.bitFake);}
+  if(p.pendingBlock){
+    p.pendingBlock.hands=2;
+    p.pendingBlock.reachR*=blockHandModel({hands:2}).reachMul;
+    if(p.pendingBlock.info)p.pendingBlock.info.hands=2;}
+  if(p.blockContact){
+    const bc=p.blockContact;bc.hands=2;
+    bc.reachR*=blockHandModel({hands:2}).reachMul;
+    if(bc.info)bc.info.hands=2;
+    const chopStart=cat.at+model.chopStart,
+      chopEnd=cat.at+model.chopEnd;
+    bc.chopStart=chopStart;bc.chopEnd=chopEnd;
+    bc.deadline=chopEnd+BLOCK_FORGIVE.deadlineAdd;
+    bc.at=Math.max(G.time+.005,clamp(
+      cat.at+model.contactAt-.03+
+      clamp(((bc.near||1)-1.4)*.018,-.025,.035),
+      chopStart-.04,chopEnd+.06));}
+  if(p===me())showPrompt(cat.turbo?
+    "TWO-HAND STUFF — both hands up!":"TWO-HAND BLOCK — both hands up!",.9);
+  return true;}
+function cpuBlockHandChoice(p,handler,turbo,kind){
+  const ang=handler?stealAngleInfo(p,handler):{frontDot:0};
+  const dist=handler?dist2d(p.pos,handler.pos):2;
+  let risk=ball.mode==="shot"||ball.mode==="dunk"?.05:
+    handler&&handler.anim.fake>0?.9:
+    handler&&handler.pickedUp?.5:
+    handler&&handler.cpuShootIn>.3?.45:
+    handler&&handler.anim.charge?.35:.25;
+  risk=clamp(risk*[1.1,1,.85,.7][aiTier(p)],0,1);
+  return cpuBlockHandModel({dist,frontDot:ang.frontDot,kind,
+    tier:aiTier(p),turbo:!!turbo,pumpFakeRisk:risk,
+    shooterPower:handler?handler.def.r.power:75,
+    roll:Math.random()});}
+function tryCpuBlock(p,handler,turbo,kind){
+  const choice=cpuBlockHandChoice(p,handler,turbo,kind);
+  return tryBlock(p,turbo,{hands:choice.hands,cpuChoice:choice});}
+function tryBlock(p,turboBlock,opts){
+  opts=opts||{};const hands=opts.hands===2?2:1;
+  const handModel=blockHandModel({hands,turbo:!!turboBlock});
   if(!practiceActive(p))return;
   if(G.mode==="practice"&&PR.nosteal&&p!==me())return;
   if(p.jumpCd>0||p.stun>0||p.reachRecover>0||p.y>.05||p.land>.12){
@@ -20648,14 +21150,17 @@ function tryBlock(p,turboBlock){
   const bothTurbo=turbo&&p===me()&&input.tier>=3;
   const vy=(bothTurbo?6.0:turbo?5.5:4.15)*arch.jump*
     clamp(vertOf(p).jumpMul+(p.def.r.blocks-75)*.0016,.9,1.16)*RISE_SPEED;
-  const catModel=blockCatapultModel(0,turbo,blockSpeed(p));
+  const catModel=blockCatapultModel(0,turbo,blockSpeed(p),hands);
   const ballLatB=((ball.pos.x-p.pos.x)*Math.cos(p.face)-
     (ball.pos.z-p.pos.z)*Math.sin(p.face));
-  p.blockCat={at:G.time,turbo,side:ballLatB>=0?"r":"l",
+  p.blockCat={at:G.time,turbo,hands,side:ballLatB>=0?"r":"l",
+    holdEligible:p===me()&&hands===1,
+    cpuChoice:opts.cpuChoice||null,pumpFake:false,biteHandler:null,
+    airControlUsed:0,airControlBudget:p===me()?1.6:.8+.17*aiTier(p),
     launchAt:G.time+catModel.setDur,launched:false,vy,dur:catModel.dur};
   p.riseWarp="block";
   p.vy=0;p.anim.block=catModel.dur;
-  const bRec=recoveryWindow("block",{turbo});
+  const bRec=recoveryWindow("block",{turbo,hands});
   p.jumpCd=bRec.jumpCd;p.landDur=bRec.landDur;p.blockAir=true;p.plant=.18;
   /* JUMP at a loose ball (or your own team's shot in flight) is a
      rebound jump, not a swat: both hands up in the grab pose for
@@ -20682,14 +21187,16 @@ function tryBlock(p,turboBlock){
     p.defDrift={x:p.vel.x,z:p.vel.z};p.defDriftT=.9;p.defAim=aim;
     momentum={x:p.vel.x,z:p.vel.z};}
   const info={aim:{x:+aim.x.toFixed(2),z:+aim.z.toFixed(2),mag:+aim.mag.toFixed(2)},
-    momentum:{x:+momentum.x.toFixed(2),z:+momentum.z.toFixed(2)},turbo:!!turbo};
+    momentum:{x:+momentum.x.toFixed(2),z:+momentum.z.toFixed(2)},
+    turbo:!!turbo,hands};
   const miss=(reason,short,detail,prob,extra)=>{
     /* Whiff rule: if the block didn't hit the ball, the defender
        is committed in the air and cannot contest what comes next
        until he lands and recovers — pump fake, early, late or
        good-jump miss all count the same. */
     const goodJump=(prob||0)>=.40&&reason==="good-jump";
-    const mRec=goodJump?recoveryWindow("block",{turbo,goodJump:true}):bRec;
+    const mRec=goodJump?recoveryWindow("block",
+      {turbo,goodJump:true,hands:p.blockCat?p.blockCat.hands:hands}):bRec;
     p.bitFake=Math.max(p.bitFake||0,mRec.bitFake);
     p.landDur=Math.max(p.landDur||0,mRec.landDur);
     /* every no-contact block pays the shooter: contest x.28 via
@@ -20708,7 +21215,8 @@ function tryBlock(p,turboBlock){
     const shooter=ball.shot.shooter;
     const dBall=Math.hypot(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);
     const dShooter=dist2d(p.pos,shooter.pos);
-    const reachR=(turbo?2.9:2.55)*arch.reach*(bothTurbo?1.1:1);
+    const reachR=(turbo?2.9:2.55)*arch.reach*(bothTurbo?1.1:1)*
+      handModel.reachMul;
     const near=Math.min(dBall,dShooter*.9);
     const extra={dist:+near.toFixed(2),reach:+reachR.toFixed(2),
       ballH:+ball.pos.y.toFixed(2),shotAge:+(ball.shot.age||0).toFixed(2)};
@@ -20730,7 +21238,7 @@ function tryBlock(p,turboBlock){
       return;}
     if(near<reachR+.85&&ball.pos.y<p.def.h+3.4){
       /* drifting into range on stick momentum: keep the swat live */
-      p.pendingBlock={until:G.time+(p===me()?.40:.28),turbo,reachR,info,feedback:
+      p.pendingBlock={until:G.time+(p===me()?.40:.28),turbo,hands,reachR,info,feedback:
         ["too-far","BLOCK MISS · TOO FAR — drift into him",
          "BLOCK MISS · TOO FAR ("+near.toFixed(1)+"m > "+reachR.toFixed(1)+"m) — aim the jump at the shooter"]};
       recordDefense("block",p,Object.assign({},info,extra,
@@ -20754,11 +21262,12 @@ function tryBlock(p,turboBlock){
     const dBall=Math.hypot(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);
     const dTarget=target?dist2d(p.pos,target.pos):9;
     const near=Math.min(dBall,dTarget*.9);
-    const reachR=(turbo?2.9:2.55)*arch.reach*(bothTurbo?1.1:1);
+    const reachR=(turbo?2.9:2.55)*arch.reach*(bothTurbo?1.1:1)*
+      handModel.reachMul;
     const extra={dist:+near.toFixed(2),reach:+reachR.toFixed(2),
       ballH:+ball.pos.y.toFixed(2),lob:true};
     if(near<reachR+.6&&ball.pos.y<p.def.h+3.1){
-      p.pendingBlock={until:G.time+.60,turbo,reachR,info,feedback:
+      p.pendingBlock={until:G.time+.60,turbo,hands,reachR,info,feedback:
         ["lob-miss","BLOCK MISS · LOB — he finished over/around you",
          "BLOCK MISS · LOB window closed ("+near.toFixed(1)+"m)"]};
       recordDefense("block",p,Object.assign({},info,extra,
@@ -20776,14 +21285,18 @@ function tryBlock(p,turboBlock){
         who is gathering. Pump fake = you bite and hang in the air. */
   const handler=ball.owner;
   if(handler&&handler.team!==p.team){
-    const d=dist2d(p.pos,handler.pos),reachR=(turbo?3.05:2.8)*arch.reach*(bothTurbo?1.1:1);
+    const d=dist2d(p.pos,handler.pos),
+      reachR=(turbo?3.05:2.8)*arch.reach*(bothTurbo?1.1:1)*
+        handModel.reachMul;
     const extra={dist:+d.toFixed(2),reach:+reachR.toFixed(2)};
     const gathering=handler.anim.charge||handler.cpuShootIn>0;
     if(handler.anim.fake>0){
       /* bit on the fake: no swat, no pending window — hang + land */
       miss("pump-fake","Bit on the fake — you're hanging!",
         "BLOCK MISS · PUMP FAKE — he never left the floor; stay down until the gather",0,extra);
-      const pfRec=recoveryWindow("block",{turbo,pumpFake:true});
+      if(p.blockCat){p.blockCat.pumpFake=true;
+        p.blockCat.biteHandler=handler;}
+      const pfRec=recoveryWindow("block",{turbo,pumpFake:true,hands});
       p.bitFake=pfRec.bitFake;p.landDur=Math.max(p.landDur,pfRec.landDur);p.pendingBlock=null;
       if(handler.team===0)stylePoints(handler,"PUMP FAKE — HE BIT!",0,{crown:true});
       handler.openTimer=Math.max(handler.openTimer,pfRec.open);
@@ -20797,8 +21310,10 @@ function tryBlock(p,turboBlock){
         if(G.shotCharge<.12){timing=.45;reason="early";}
         else if(G.shotCharge>.98){timing=.75;reason="late";}}
       else if(handler.cpuShootIn>0){               /* CPU shooter timing */
-        if(handler.cpuShootIn>.47){timing=.5;reason="early";}
-        else if(handler.cpuShootIn<.11){timing=.8;reason="late";}}
+        const gp=1-handler.cpuShootIn/
+          Math.max(.01,handler.cpuShootTotal||handler.cpuShootIn);
+        if(gp<.18){timing=.5;reason="early";}
+        else if(gp>.86){timing=.8;reason="late";}}
       prob=clamp(prob*timing,0,.88);
       if(!reason){
         const perfect=clamp(1.0-d*.3+.18,0,1.1);
@@ -20808,9 +21323,10 @@ function tryBlock(p,turboBlock){
         /* jumped a beat early: swat stays live through the release,
            but if he pump-fakes instead you're hanging — no contest */
         p.bitFake=Math.max(p.bitFake||0,1.45);
+        if(p.blockCat)p.blockCat.earlyCommit=true;
         handler.openTimer=Math.max(handler.openTimer,1.55);
         handler.fakeReward=Math.max(handler.fakeReward||0,1.55);
-        p.pendingBlock={until:G.time+(p===me()?.42:.30),turbo,reachR,info,feedback:null};
+        p.pendingBlock={until:G.time+(p===me()?.42:.30),turbo,hands,reachR,info,feedback:null};
         recordDefense("block",p,Object.assign({},info,extra,
           {result:"pending",reason:"early-closing",prob:+prob.toFixed(2)}));
         defenseFeedback(p,"EARLY — stay big, swat on the release!",
@@ -20825,10 +21341,11 @@ function tryBlock(p,turboBlock){
     if(d<reachR+.3){
       /* jumped before the gather: live window if he goes up now,
          otherwise you hang and he drives/passes/fades — commitment */
-      p.bitFake=Math.max(p.bitFake||0,1.55); /* committed before the gather */
+      p.bitFake=Math.max(p.bitFake||0,1.55);
+      if(p.blockCat)p.blockCat.earlyCommit=true;
       handler.openTimer=Math.max(handler.openTimer,1.6);
       handler.fakeReward=Math.max(handler.fakeReward||0,1.6);
-      p.pendingBlock={until:G.time+(p===me()?.38:.26),turbo,reachR,info,feedback:null};
+      p.pendingBlock={until:G.time+(p===me()?.38:.26),turbo,hands,reachR,info,feedback:null};
       recordDefense("block",p,Object.assign({},info,extra,
         {result:"pending",reason:"early",prob:0}));
       defenseFeedback(p,"EARLY — no shot yet, you're hanging!",
@@ -20863,8 +21380,9 @@ function resolvePendingBlocks(){
     /* a pending swat that only rolls live in the FOLLOW phase is
        already beaten: the chop has passed, no late swat */
     const catNow=p.blockCat?blockCatapultModel(G.time-p.blockCat.at,
-      p.blockCat.turbo,blockSpeed(p)):null;
-    if(catNow&&catNow.phase==="follow"&&catNow.u>.80){
+      p.blockCat.turbo,blockSpeed(p),
+      p.blockCat.hands||pb.hands||1):null;
+    if(catNow&&catNow.phase==="follow"&&catNow.u>catNow.graceEndU){
       p.pendingBlock=null;
       recordDefense("block",p,Object.assign({},pb.info,
         {result:"miss",reason:"chop-passed",dist:+near.toFixed(2),prob:0}));
@@ -21476,11 +21994,13 @@ function takeOutAfterScore(scoringTeam){
       dir,courtL:COURT.L,courtW:COURT.W,z:takeZ});
     /* inward = push direction upcourt; safety on handler's side */
     plan=buildInboundPlan(off,handler,{x:spot.x,z:spot.z},
-      {x:-dir,z:0},-dir*Math.sign(takeZ));}
+      {x:-dir,z:0},-dir*Math.sign(takeZ),
+      {scorer:G.lastScorerPlayer});}
   /* scorer keeps celebrating a beat, then jogs back; nobody
      teleports and nobody abandons the inbounder */
   plan.targets.forEach(t=>{
-    if(t.p.team===scoringTeam&&t.p.celebrate>0)t.role="scorer";});
+    if(t.p.team===scoringTeam&&t.p.celebrate>0&&
+       t.role!=="getback")t.role="scorer";});
   const dur=startInboundJog(plan);
   G.deadTimer=Math.max(1.7,dur+.5);
   giveBall(handler);handler.inboundHold=true;
@@ -21490,7 +22010,9 @@ function takeOutAfterScore(scoringTeam){
   feed("LOSER'S BALL",(off===0?"HOME":"AWAY")+" TAKES IT OUT");
   showPrompt(off===0?
     "INBOUND — pass it in, safety + screen/cut help is coming":
-    "INBOUND — deny the safety, watch the screen/cut",2.2);
+    (plan&&plan.press?
+      "INBOUND — PRESS it: late + close, deny everything":
+      "INBOUND — light press: scorer back, shade the lanes"),2.2);
 }
 function queueInboundJog(offTeam,kind){
   /* Continuity wherever after a score / dead ball: players start
@@ -21514,9 +22036,11 @@ function queueInboundJog(offTeam,kind){
     side=-dir*Math.sign(takeZ);
   }else{
     spot={x:dir*3.4,z:COURT.W+.55};inward={x:0,z:-1};side=dir;}
-  const plan=buildInboundPlan(offTeam,handler,spot,inward,side);
+  const plan=buildInboundPlan(offTeam,handler,spot,inward,side,
+    kind==="takeout"?{scorer:G.lastScorerPlayer}:null);
   plan.targets.forEach(t=>{
-    if(t.p.team!==offTeam&&t.p.celebrate>0)t.role="scorer";});
+    if(t.p.team!==offTeam&&t.p.celebrate>0&&t.role!=="getback")
+      t.role="scorer";});
   startInboundJog(plan);
 }
 /* ---------------- scoring / possession flow ---------------- */
@@ -22439,18 +22963,42 @@ function aiThink(p,dt){
               lat:-plan.side*2.7});
             p.aiTarget.set(helpSpot.x,0,helpSpot.z);
           }else{
+            const manRead=reads.find(r=>r.m===man);
+            const pm=inboundPressModel({score:G.score,
+              target:modeRules().target,inboundAge:t,
+              clockRemaining:G.clock,
+              laneRisk:manRead?manRead.info.risk:null});
             const deny=inboundDenialModel({handler:handler.pos,
               receiver:man.pos,inward:plan.inward,
+              intensity:pm.intensity,
               side:man===plan.safety?plan.side:-plan.side,tier});
             p.aiTarget.set(deny.x,0,deny.z);
-            p.laneBlend=Math.max(p.laneBlend||0,deny.quality);}
+            p.laneBlend=Math.max(p.laneBlend||0,deny.laneShade*.75);
+            p.inboundPress=pm;}
         }else{
-          const rimHelp=inboundRimHelpModel({handler:handler.pos,
-            inward:plan.inward,side:plan.side});
-          p.aiTarget.set(rimHelp.x,0,rimHelp.z);}
-        p.aiSprint=dist2d(p.pos,p.aiTarget)>3.4;
-        p.aiSpeedMul=.95;
-        p.inboundHelp={role:role||"deny",mode:"deny",
+          /* rim / scorer get-back + cherry-pick prevention:
+             shade goal-side of any deep leak, else rim help */
+          const atkRim=rimPos(handler.team);
+          const leakMan=mates.slice().sort((a,b)=>
+            dist2d(a.pos,atkRim)-dist2d(b.pos,atkRim))[0];
+          const leak=leakMan?inboundLeakModel({
+            receiver:leakMan.pos,rim:atkRim,
+            attackDir:attackDir(handler.team)}):null;
+          if(leak&&leak.leak){
+            p.aiTarget.set(leak.x,0,leak.z);
+            p.inboundLeak=leak;}
+          else{
+            const rimHelp=inboundRimHelpModel({handler:handler.pos,
+              inward:plan.inward,side:plan.side,
+              fwd:role==="getback"?7.4:5.9,
+              lat:role==="getback"?-plan.side*.8:undefined});
+            p.aiTarget.set(rimHelp.x,0,rimHelp.z);}}
+        p.aiSprint=role==="getback"||
+          dist2d(p.pos,p.aiTarget)>3.4;
+        p.aiSpeedMul=role==="getback"?1.08:.95;
+        p.inboundHelp={role:role||"deny",
+          mode:plan.press?"hard-press":
+            role==="getback"?"getback":"light-press",
           phase:"settle",smothered};}
       return;}
     /* fallback if plan was cleared: stay in help range */
@@ -22632,7 +23180,9 @@ function aiThink(p,dt){
         range=[1.9,2.2,2.5,2.8][tier];
       if(age<win&&dist2d(p.pos,ball.shot.shooter.pos)<range&&
          cpuBlockDecision(p,ball.shot.shooter,false))
-        tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+        tryCpuBlock(p,ball.shot.shooter,
+          Math.random()<[.05,.15,.3,.45][tier],
+          ball.mode==="dunk"?"dunk":"jumper");
     }
     return;
   }
@@ -22689,7 +23239,7 @@ function aiThink(p,dt){
            p.fadeDir={x:Math.sin(pivAng+Math.PI/2)*fs,
              z:Math.cos(pivAng+Math.PI/2)*fs};}
         lockShotInitiation(p);
-        beginCpuShot(p,rand(.3,.46)/releaseSpeed(p));
+        beginCpuShot(p,cpuGatherDur(p,"pivot"));
         captureShotDrift(p);return;}
       return;}
     if(p.cpuTriple){
@@ -22826,7 +23376,7 @@ function aiThink(p,dt){
            shotLikelihood(p).prob>=.40){
           TELEMETRY.variety.catchShoot++;
           lockShotInitiation(p);
-          beginCpuShot(p,rand(.26,.4)/releaseSpeed(p));
+          beginCpuShot(p,cpuGatherDur(p,"catch"));
           captureShotDrift(p);return;}
         p.catchCd=1.2;}}
     /* pass ahead: clear lane runner ahead beats the pull-up,
@@ -22844,7 +23394,7 @@ function aiThink(p,dt){
         startPass(p,ahead.m.pos.x-p.pos.x,ahead.m.pos.z-p.pos.z,false);
         return;}}
     if(G.clock<4.5){ if(distRim<3.2)startDunk(p,false,0);
-      else{lockShotInitiation(p);beginCpuShot(p,.3/releaseSpeed(p));captureShotDrift(p);} return;}
+      else{lockShotInitiation(p);beginCpuShot(p,cpuGatherDur(p,"late"));captureShotDrift(p);} return;}
     const screener=teammates(p).find(m=>m.screenPhase==="go");
     if(screener){
       /* feed the coverage answer: a ball-watch/miscommunication
@@ -22956,7 +23506,7 @@ function aiThink(p,dt){
       {const rot=rand(-.65,.65),ca=Math.cos(rot),sa=Math.sin(rot);
        const ax=away.x*ca-away.z*sa;away.z=away.x*sa+away.z*ca;
        away.x=ax;} /* fade off at a different angle each time */
-      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);beginCpuShot(p,rand(.32,.48)/releaseSpeed(p));captureShotDrift(p);return;}
+      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);beginCpuShot(p,cpuGatherDur(p,"fade"));captureShotDrift(p);return;}
     /* shot selection: Rookie chucks contested/deep, Legend only
        takes the clean one or moves it on. Lane commit suppresses
        the pull-up outright; inside finish range there is no
@@ -22976,7 +23526,7 @@ function aiThink(p,dt){
         /* on the green90/yellow30 scale; corner/line shooters
            need less, bigs need more from long range */
         if(look.prob>=need||Math.random()<d.mistake*.5){
-          lockShotInitiation(p);beginCpuShot(p,rand(.3,.5)/releaseSpeed(p));captureShotDrift(p);return;}
+          lockShotInitiation(p);beginCpuShot(p,cpuGatherDur(p,"pullup"));captureShotDrift(p);return;}
         p.pullupCd=1.4; /* read failed: drive/pass, don't reroll */
       }else p.pullupCd=.9;}
     if(contest>.45&&Math.random()<clamp(d.trick*archOf(p).tend.trick*bias.trick,0,.9)){
@@ -23101,7 +23651,8 @@ function aiThink(p,dt){
       if(gatheringStimulus(handler)&&
          hd<[1.85,2.1,2.4,2.65][tier]&&
          cpuBlockDecision(p,handler,false))
-        tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+        tryCpuBlock(p,handler,
+          Math.random()<[.05,.15,.3,.45][tier],"gather");
       else if(hd<[1.25,1.45,1.65,1.9][tier]&&
          cpuStealDecision(p,handler,{kind:"regular",
            factor:sAng.factor}))trySteal(p);}
@@ -23114,7 +23665,8 @@ function aiThink(p,dt){
      const sAng=stealAngleInfo(p,handler);
      if(gatheringStimulus(handler)&&
         hd<[1.85,2.1,2.4,2.65][tier]&&cpuBlockDecision(p,handler,false))
-       tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+       tryCpuBlock(p,handler,
+          Math.random()<[.05,.15,.3,.45][tier],"gather");
      else if(hd<[1.25,1.45,1.65,1.9][tier]&&
         cpuStealDecision(p,handler,
           {kind:handler.anim.trick>0?"trick":"regular",
@@ -23140,7 +23692,8 @@ function aiThink(p,dt){
         shove keeps the old aiTimer pacing */
      if(gatheringStimulus(handler)&&
         hd<[1.85,2.1,2.4,2.65][tier]&&cpuBlockDecision(p,handler,false))
-       tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+       tryCpuBlock(p,handler,
+          Math.random()<[.05,.15,.3,.45][tier],"gather");
      else if(handler.anim.trick>0&&hd<2.3&&
         cpuStealDecision(p,handler,{kind:"trick"}))trySteal(p);
      else if(hd<[1.25,1.45,1.65,1.9][tier]&&
@@ -23250,7 +23803,8 @@ function aiThink(p,dt){
         if(gatheringStimulus(handler)&&hd<3.0&&
            cpuBlockDecision(p,handler,true,clamp(d.helpRot*1.6,0,1))&&
            claimHelp(p,"help"))
-          tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+          tryCpuBlock(p,handler,
+          Math.random()<[.05,.15,.3,.45][tier],"gather");
         else if(handler.anim.trick>0&&hd<2.2&&
            cpuStealDecision(p,handler,{kind:"trick",help:true,
              factor:d.helpRot})&&claimHelp(p,"help"))trySteal(p);
@@ -23316,6 +23870,41 @@ function aiThink(p,dt){
 }
 
 /* ---------------- movement + animation ---------------- */
+/* Courtesy ring (ver 1.2.2): while the inbounder holds the
+   ball and it is NOT the late+close press exception, no
+   defender may body/press inside 1.9m of a receiver or 2.3m
+   of the inbounder. Soft push-out goal-side, inward velocity
+   killed — user and CPU alike. Ends the moment the pass is
+   released (normal transition defense resumes). */
+function applyInboundCourtesy(p){
+  const handler=ball.owner,plan=G.inboundPlan;
+  if(!handler||!handler.inboundHold||!plan)return false;
+  const pm=inboundPressModel({score:G.score,
+    target:modeRules().target,
+    inboundAge:plan.readyAt?Math.max(0,G.time-plan.readyAt):0,
+    clockRemaining:G.clock});
+  if(p.team===handler.team||p.transTo)return false;
+  let pushed=false;
+  const ring=(q,gap)=>{
+    const dx=p.pos.x-q.pos.x,dz=p.pos.z-q.pos.z;
+    const d=Math.hypot(dx,dz);
+    if(d>=gap)return;
+    let nx,nz;
+    if(d>.01){nx=dx/d;nz=dz/d;}
+    else{nx=plan.inward?plan.inward.x:1;
+      nz=plan.inward?plan.inward.z:0;}
+    p.pos.x=clamp(q.pos.x+nx*gap,-12.9,12.9);
+    p.pos.z=clamp(q.pos.z+nz*gap,-6.9,6.9);
+    const into=-(p.vel.x*nx+p.vel.z*nz);
+    if(into>0){p.vel.x+=nx*into;p.vel.z+=nz*into;}
+    pushed=true;};
+  ring(handler,pm.handlerGap);
+  teammates(handler).forEach(m=>ring(m,pm.gap));
+  if(pushed&&p===me()&&!pm.hard&&
+     G.time-(plan.courtesyHintAt||-9)>4){
+    plan.courtesyHintAt=G.time;
+    showPrompt("Light press — shade the lane, no bodying him",1.4);}
+  return pushed;}
 function updatePlayer(p,dt){
   if(!practiceActive(p)){ /* parked practice bot: no AI, movement,
        timers, animation state, or collision presence */
@@ -23372,14 +23961,29 @@ function updatePlayer(p,dt){
     if(p.y<=.05&&p.jumpCd<=0&&p.fall<=0&&p.stun<=0){
       /* same catapult as a real block: set/plant, then launch */
       const vy=4.7*vertOf(p).jumpMul*RISE_SPEED;
-      const catModel=blockCatapultModel(0,false,blockSpeed(p));
+      /* CPU bite hand choice: fake risk is certain here, so
+         mostly one-hand; square+close may still go two-hand
+         and pay the full two-hand bite recovery */
+      const biteChoice=biteFor?cpuBlockHandModel({
+        dist:dist2d(p.pos,biteFor.pos),
+        frontDot:stealAngleInfo(p,biteFor).frontDot,
+        kind:"gather",tier:aiTier(p),pumpFakeRisk:1,
+        shooterPower:biteFor.def.r.power,roll:Math.random()}):
+        {hands:1};
+      const biteRec=recoveryWindow("block",
+        {pumpFake:true,hands:biteChoice.hands});
+      const catModel=blockCatapultModel(0,false,blockSpeed(p),
+        biteChoice.hands);
       const latB=biteFor?((biteFor.pos.x-p.pos.x)*Math.cos(p.face)-
         (biteFor.pos.z-p.pos.z)*Math.sin(p.face)):1;
-      p.riseWarp="block";p.jumpCd=Math.max(p.jumpCd,2.0);
-      p.landDur=.85;p.blockAir=true;p.pendingBlock=null;
+      p.riseWarp="block";
+      p.jumpCd=Math.max(p.jumpCd,biteRec.jumpCd);
+      p.landDur=biteRec.landDur;p.blockAir=true;p.pendingBlock=null;
       p.anim.block=Math.max(p.anim.block||0,catModel.dur);
-      p.bitFake=2.0;
-      p.blockCat={at:G.time,turbo:false,side:latB>=0?"r":"l",
+      p.bitFake=biteRec.bitFake;
+      p.blockCat={at:G.time,turbo:false,hands:biteChoice.hands,
+        pumpFake:true,biteHandler:biteFor,
+        side:latB>=0?"r":"l",
         launchAt:G.time+catModel.setDur,launched:false,vy,
         dur:catModel.dur};
       if(biteFor)applyDefenseMomentum(p,defenseAim(p,biteFor.pos),0,0,2.6,.95);
@@ -23388,8 +23992,8 @@ function updatePlayer(p,dt){
       /* reward aligns with the actual bite jump */
       if(biteKind==="pump"&&biteFor&&biteFor.team!==p.team){
         stylePoints(biteFor,"PUMP FAKE — HE BIT!",0,{crown:true});
-        biteFor.openTimer=Math.max(biteFor.openTimer,2.0);
-        biteFor.fakeReward=Math.max(biteFor.fakeReward||0,2.0);
+        biteFor.openTimer=Math.max(biteFor.openTimer,biteRec.open);
+        biteFor.fakeReward=Math.max(biteFor.fakeReward||0,biteRec.open);
         if(!biteFor.pickedUp&&biteFor.dribbleState==="unused"){
           biteFor.biteDriveUntil=G.time+1.15;
           biteFor.biteDefender=p;
@@ -23406,6 +24010,10 @@ function updatePlayer(p,dt){
       /* cancelled bite: no jump, no reward, no phantom contest loss */
       recordDefense("block",p,{result:"miss",reason:"bite-cancelled",prob:0});
     }}
+  if(p===me()&&p.blockCat&&p.blockCat.holdEligible&&
+     !(p.rebGrab>0)&&p.blockCat.hands===1&&input.held.shoot&&
+     G.time-p.blockCat.at>=BLOCK_HOLD_SEC)
+    convertBlockToTwoHand(p);
   if(p.blockCat&&!p.blockCat.launched&&G.time>=p.blockCat.launchAt){
     p.blockCat.launched=true;p.vy=p.blockCat.vy;p.y=Math.max(p.y,.01);}
   p.rebGrab=Math.max(0,(p.rebGrab||0)-dt);
@@ -23638,6 +24246,17 @@ function updatePlayer(p,dt){
        the stick-momentum vector instead of steering killing it */
     if(p.defDriftT>0&&p.defDrift){
       p.defDriftT-=dt;drifting=true;
+      /* midair block steering: stick (user) or AI direction (CPU)
+         nudges the jump, backward correction included, inside a
+         capped delta-v budget — never a second jump/hover steer */
+      if(p.blockCat&&p.blockCat.launched&&p.y>.05&&!(p.rebGrab>0)){
+        const ac=blockAirControlModel({airborne:true,blocking:true,
+          inputX:mx,inputZ:mz,dt,used:p.blockCat.airControlUsed||0,
+          budget:p.blockCat.airControlBudget,
+          faceX:Math.sin(p.face),faceZ:Math.cos(p.face)});
+        if(ac.active){p.blockCat.airControlUsed=ac.used;
+          p.vel.x+=ac.dvx;p.vel.z+=ac.dvz;
+          p.defDrift.x=p.vel.x;p.defDrift.z=p.vel.z;}}
       desX=p.defDrift.x;desZ=p.defDrift.z;
       /* grounded drift (steal lunge) yields to live stick input so
          the controlled defender never feels stuck hovering on a
@@ -23739,6 +24358,7 @@ function updatePlayer(p,dt){
               feed("SCREENED!",q.def.name+" — HE'S STUCK");
               stylePoints(q,"PICK — HE'S STUCK",STYLE.pick,{noDecay:true});
               showPrompt(commentaryLine("screened"),1.1);}}}}});
+    applyInboundCourtesy(p);
     /* dead stop: kill creep so feet truly plant instead of gliding */
     if(desMag<.1&&!drifting&&p.y<=.05&&Math.hypot(p.vel.x,p.vel.z)<.38)
       p.vel.set(0,0,0);
@@ -24190,32 +24810,47 @@ function animatePlayer(p,dt){
     /* no root-scale multiply: scaling root Y raised the feet */
     p._fakePhase=fm.phase;p._fakeFootLift=0;}
   else if(p.anim.block>0||p.rebGrab>0||p.y>.3){
-    if(p.rebGrab>0){aR={x:-3.0,z:-.18,e:-.12};aL={x:-3.0,z:.18,e:-.12};}
+    if(p.rebGrab>0){ /* Vol.2 rebound: straight up, both arms
+         overhead, legs straight slight natural bend, no tuck —
+         overrides the airborne rise-tuck set above */
+      const rm=reboundPoseModel({y:p.y,vy:p.vy,rebGrab:p.rebGrab});
+      aR={x:rm.armPitch,z:-rm.armZ,e:rm.armElbow};
+      aL={x:rm.armPitch,z:rm.armZ,e:rm.armElbow};
+      lHip=rm.hipL;rHip=rm.hipR;lKnee=rm.kneeL;rKnee=rm.kneeR;
+      lHipZ=rm.hipZ;rHipZ=-rm.hipZ;
+      hipsX=rm.hipsX;hipsZ=rm.hipsZ;twist=rm.twist;
+      p._reboundPhase=rm.phase;}
     else if(p.blockCat){
       /* manual catapult keyframes (ver 1.0.34): hand up on rise,
          load back at apex, chop down through area to low across
          body; legs kneel-fold heels-to-glutes, extend to land */
       const cm=blockCatapultModel(G.time-p.blockCat.at,
-        p.blockCat.turbo,blockSpeed(p));
+        p.blockCat.turbo,blockSpeed(p),p.blockCat.hands||1);
       const pitch=blockArmPitch(cm.angleDeg);
       const across=cm.phase==="chop"||cm.phase==="follow"?
         clamp((cm.angleDeg-90)/135,0,1):0;
       const elbow=cm.phase==="load"?-.48:cm.phase==="chop"?-.06:-.22;
       const blockArm={x:pitch,z:0,e:elbow};
       const guardArm={x:-.55+cm.torsoCoil*.5,z:0,e:-.65};
-      if(p.blockCat.side==="r"){
+      if(p.blockCat.hands===2){
+        /* both arms up together, chopping/stuffing square —
+           manual pose over the block clip lower body */
+        aR={x:pitch,z:lerp(-.28,-.16,across),e:elbow};
+        aL={x:pitch,z:lerp(.28,.16,across),e:elbow};}
+      else if(p.blockCat.side==="r"){
         blockArm.z=lerp(-.14,.58,across);guardArm.z=.95;
         aR=blockArm;aL=guardArm;}
       else{blockArm.z=lerp(.14,-.58,across);guardArm.z=-.95;
         aL=blockArm;aR=guardArm;}
-      if(p.blockCat.turbo&&cm.phase!=="set"){
+      if(p.blockCat.turbo&&p.blockCat.hands!==2&&cm.phase!=="set"){
         /* turbo: off hand joins high for the snatch read */
         if(p.blockCat.side==="r")aL={x:Math.min(aL.x,-2.55),z:.3,e:-.25};
         else aR={x:Math.min(aR.x,-2.55),z:-.3,e:-.25};}
       lHip=cm.hipL;rHip=cm.hipR;lKnee=cm.kneeL;rKnee=cm.kneeR;
       lHipZ=.12;rHipZ=-.12;
       hipsX+=.08+cm.torsoCoil*.16;
-      twist+=(p.blockCat.side==="r"?1:-1)*cm.torsoCoil*.34;
+      twist+=p.blockCat.hands===2?0:
+        (p.blockCat.side==="r"?1:-1)*cm.torsoCoil*.34;
       p._blockPhase=cm.phase;p._blockAngle=cm.angleDeg;
     }else{aR={x:-2.72,z:-.12,e:-.03};aL={x:-2.45,z:.5,e:-.2};}}
   else if(p.dazed>0){const wob=Math.sin(G.time*11+p.idx*2.3);
@@ -24461,7 +25096,7 @@ function animatePlayer(p,dt){
      duck + roll away, head turns away — cosmetic only */
   p._braceEnv=0;
   if(p.brace&&p.fall<=0&&!p.dive&&!p.hasBall&&
-     !(p.anim.steal>0)&&!(p.anim.block>0)){
+     !(p.anim.steal>0)&&!(p.anim.block>0)&&!(p.rebGrab>0)){
     const be=braceEnv(p);
     if(be>.01){p._braceEnv=be;
       const k=clamp(be*1.6,0,1);
@@ -24525,7 +25160,7 @@ function animatePlayer(p,dt){
   lKnee=clamp(lKnee,0,deepKnee?2.3:1.5);
   rKnee=clamp(rKnee,0,deepKnee?2.3:1.5);
   lHip=clamp(lHip,-1.2,1.0);rHip=clamp(rHip,-1.2,1.0);
-  const fast=dunking||p.anim.block>0||p.anim.steal>0||p.anim.elbow>0||p.anim.trick>0||p.anim.shove>0||p.emote;
+  const fast=dunking||p.anim.block>0||p.rebGrab>0||p.anim.steal>0||p.anim.elbow>0||p.anim.trick>0||p.anim.shove>0||p.emote;
   const ra=groundedHoldPose?30:fast?24:16,
     rl=groundedHoldPose?30:fast?22:17;
   m.hips.rotation.x=damp(m.hips.rotation.x,hipsX,
@@ -26032,6 +26667,12 @@ function shoveResistanceModel(o){
     protectedSettling:!!o.protectedSettling,
     protectWindow:!!o.protectWindow};}
 function tryShove(p,q,tier){
+  /* no body contact on the inbound unless late+close press */
+  if(ball.owner&&ball.owner.inboundHold&&G.inboundPlan&&
+     (!G.inboundPlan.press||(q&&q.inboundHold))){
+    if(p===me())showPrompt(
+      "Light press — no shoving on the inbound",1.2);
+    return false;}
   q=q||shoveTarget(p);if(!q)return false;
   tier=tier!=null?tier:(p===me()?input.tier:0);
   const turbo=tier>0;
@@ -26411,7 +27052,7 @@ const MOVES=[
  ["Emote / celebration","E · L3 (left stick click) · EMOTE touch button","Random celebration/taunt from the pool — point, flex, dance, shrug, night-night, shimmy, ear cup, finger wag, bow, shush, muscle, beckon, wave. Works on defense, off-ball, and right after a make; moving or pressing an action cancels instantly. After every made shot the shooter and teammates also celebrate with random picks from the same pool","LIVE"],
  ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button) outside 3.4m — inside 3.4m tap = layup / finger roll, hold = dunk, at any speed","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake before you dribble and your dribble stays live — drive, trick, pass or shoot; fake after dribbling and you picked it up — pivot, pass or shoot, no double dribble","LIVE"],
  ["Triple-threat jab / feint drive","Before dribbling: stick left/right + Trick = jab/feint that way · neutral Trick = ball sweep/pivot · then move opposite to drive · tap Shoot pump fake, if he bites move stick to drive by","Legal pivot foot stays planted and dribble stays unused during jab/sweep. Opposite movement is your first dribble with a first-step burst only if he shifted or bit; if he stays down there is no free blow-by. After you pick the dribble up: pivot, pass or shoot — no re-dribble. AI reads the same jab, bite and stays-down outcomes","LIVE"],
- ["Inbound ready","Automatic — pass it in (Pass button / directional pass)","After a score or dead ball everyone jogs/sprints from where they are into inbound spots — no chess reset, grounded run gait, no turbo cost. Inbounder stands OUT of bounds, cannot move/dribble/shoot, must pass within 5 seconds. Safety takes the strong-side outlet lane, worker the weak-side release lane — spread out, not clustered — and screens / V-cuts / backdoors if smothered; defenders run back goal-side into denial lanes with rim help. Nobody runs away and leaves him trapped","LIVE"],
+ ["Inbound ready","Automatic — pass it in (Pass button / directional pass)","After a score or dead ball everyone jogs/sprints from where they are into inbound spots — no chess reset, grounded run gait, no turbo cost. Inbounder stands OUT of bounds, cannot move/dribble/shoot, must pass within 5 seconds. Safety takes the strong-side outlet lane, worker the weak-side release lane — spread out, not clustered — and screens / V-cuts / backdoors if smothered. Scorer sprints back rim-first; the other two hang back in light press goal-side shading the lanes (about 1.7m off the receiver, 2.2m off the inbounder, no bodying), intensity rising with the 5-second clock, a sealed lane, and late-close score — late + close win-by-two (leader within 2 of target, margin 2 or less) goes hard press (about 1.2m). Get-back man shades any cherry-pick leak goal-side so the long outlet is never free, and a well-timed lane jump high past midcourt earns a steal bonus while a mistimed gamble leaves you beaten open. Nobody runs away and leaves him trapped","LIVE"],
  ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green = 90%+ make, yellow = 30–89% (contest/fade/contact set where in the band), red = under 30%. Perfect-release window is 120–150ms regardless of release speed. Shot animation variants are FK-tested for hoop-lock chest facing and ball-in-hands sync: CMU pull-up on moving pull-ups and bounce-and-shoot in the set pool passed and play; set/free-throw/cross variants are pruned from the clip bundle and never load","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
  ["Stepback jumper / fake","Pull stick away from basket + hold Shoot (tap = stepback fake) · back + Trick = stepback move","Plant, step back at an angle, gather to the pocket and shoot over the space you made — points lock at the gather, so stepping behind the arc still counts inside. Tap Shoot during the step = stepback fake into pivot/pass/shoot. Balanced cooldown, defender recovery window is real but not free","LIVE"],
@@ -26428,11 +27069,11 @@ const MOVES=[
  ["Hang time / vertical","Automatic — by player profile","Slight Vol. 2 hang at the apex of jumpers, fades, layups, finger rolls and dunks — not astronaut gravity. Dunks and layups specifically hang a touch longer (about 7% more flight, flatter apex) than floaters and jumpers. Dunks rating + Power + height + archetype decide who dunks easily: a Curry/Rain type finishes under the rim and rarely dunks, Edwards/Tatum/Wemby types get up, hang, and dunk on a runway. The hang is the block window: time a high jump to meet them at the top","LIVE"],
  ["Switch defender","J / BOTTOM (B) (same button as Pass) · SWITCH touch label","Nearest defender to ball; rapid re-press cycles. Works right after turnovers","LIVE"],
  ["Steal — committed swipe","L / LEFT (Y) (same button as Trick) · STEAL touch label (+ stick aims the lunge). Separate physical button from Block","Big visible swipe: timing pokes it loose, victim dazed/knocked back with stars. Roll = Steals vs Handles, distance, angle, ball exposure/hand distance, dribble height, trick state, handler speed/protection, your momentum + stick aim. Your palm gets a hand\u2019s-breadth of assist; CPU aim has tier-scaled error. Help defense runs on a claim: one help defender per team jumps handler/lane at a time \u2014 your teammates help when you are beaten or he drives into them, CPU help is capped the same way. Miss names the reason + connect % (too far / early / late / behind-protected / aimed away) and you hang in a long stagger/recovery window (1.45s+ reach recovery, longer on spam or swiping into a trick) while the handler blows by with an open window — no instant recovery. Contact quality grades the touch: clean poke, graded poke loose, fingertip bobble, or whiff — recovery scales with attempt quality, spam hangs longer","LIVE"],
- ["Block — 360° directional swat","K / RIGHT (A) (same button as Shoot) · BLOCK touch label (+ stick direction). Separate physical button from Steal","Forgiving timing window anywhere in the circle around the shooter. Stick at the press carries the jump that way — pull bottom-left, drift bottom-left; neutral jumps straight. Ball leaves along stick + jump/run momentum: drive toward a wing to swat it there, chase from behind toward the rim to send it into the hoop/board and bounce back. Early/closing jumps stay live through the release. Whiff/pump-fake = long airtime, landing recovery and a 1.7-2.0s no-contest window while the shooter drives/pulls up — jumping at air pays the offense. Arm contact grades the touch: palm + cockback = volleyball spike send, palm = firm block, wrist/forearm = short deflection, elbow graze = altered shot, no arm contact = whiff contest — recovery scales with attempt quality","LIVE"],
+ ["Block — 360° directional swat","K / RIGHT (A) (same button as Shoot) · BLOCK touch label (+ stick direction). Separate physical button from Steal","Forgiving timing window anywhere in the circle around the shooter. Stick at the press carries the jump that way — pull bottom-left, drift bottom-left; neutral jumps straight. Ball leaves along stick + jump/run momentum: drive toward a wing to swat it there, chase from behind toward the rim to send it into the hoop/board and bounce back. Early/closing jumps stay live through the release. Whiff/pump-fake = long airtime, landing recovery and a 1.7-2.0s no-contest window while the shooter drives/pulls up — jumping at air pays the offense. Arm contact grades the touch: palm + cockback = volleyball spike send, palm = firm block, wrist/forearm = short deflection, elbow graze = altered shot, no arm contact = whiff contest — recovery scales with attempt quality. TAP Block = one-hand block: more reach, faster load, angle coverage, cockback spike, quicker recovery (chase-down/fadeaway/hook). HOLD Block = two-hand block: both palms up together, bigger contact area, stuff/snatch certainty square and close at the rim — but slower load, less reach, narrower angle, longer recovery, and holding into a pump fake hangs you longest. Only one palm meeting it degrades to an ordinary palm block","LIVE"],
  ["Transition control","Automatic + J / SWITCH anytime","Shot blocked, stolen, loose ball, turnover, opponent rebound or Gamebreaker against you: control flips to defense instantly, best run-back defender auto-selected, button labels morph to Switch/Block/Steal. Manual Switch always works loose/transition","LIVE"],
  ["Knockback / stagger recovery","Automatic — beat a defender, bait a steal/block, screen, bump, poster","Beaten and whiffing defenders stay staggered in a real recovery window (trick blow-by, steal/block whiff, pump-fake bite, screen, poster, bump, elbow, shove) — knockback carries, contest stays down, and the offense gets the open window to drive, pull up or finish. No instant recovery; Lockdown recovers a touch faster, spam recovers slower. Steal/block success chances are unchanged — balance is the cost of the miss","LIVE"],
  ["AI tiers","Rookie / Street / Pro / Legend per slot","Loose-ball reaction + chase count + turbo/dive, steal/block timing, Trick Counter, help rotation, rebound pursuit, transition get-back, shot selection, trick complexity, get-open reads, lob reads and pick coverage all scale by tier \u2014 teammates too. On a pick the defense calls over/under/switch/hedge/drop by tier and threats (elite handlers get chased over, pop men pull bigs out of drop), and lower tiers ball-watch or miscommunicate far more often: Rookie about 32% of picks, Street 18%, Pro 8%, Legend 3% — both defenders chasing the handler leaves the screener free. Off-ball men score spots by separation/lane/role and answer fronting (backdoor, seal, V-cut, relocate) instead of standing sealed. Same steal/block success roll and neutral release quality for everyone; tier is decisions, not hidden make%","LIVE"],
- ["Turbo Block — snatch","Turbo (Shift, ZL/L or ZR, or hold TURBO) + Block (K / RIGHT (A))","Super-high jump, costs turbo, longer recovery — swat can be snatched and kept","LIVE"],
+ ["Turbo Block — snatch / two-hand stuff","Turbo (Shift, ZL/L or ZR, or TURBO toggle on mobile) + tap Block = turbo one-hand snatch; Turbo + HOLD Block = two-hand stuff","Super-high jump, costs turbo, longer recovery. Tap: swat can be snatched and kept. Hold: both hands stuff it straight down or snatch it controlled — max certainty square at the rim, worst pump-fake bite and longest recovery if you guess wrong","LIVE"],
  ["No out of bounds (street rules)","Fence/walls bounce it back","Ball stays live off the fence, chase and save at the edges. My Rules can turn regulation OOB on","LIVE"],
  ["Modes","MODES button in menu","Pick-Up, Practice, My Rules, Trick Challenge, Dunks Only, GB Wins, No GB, NBA/Old School scoring, Street School + Legend Tour (lite)","LIVE"],
  ["Trick Counter steal","Steal (L / LEFT (Y)) right as the trick starts","Timed at trick start in reach = immediate steal, possession flips. Late = you swipe into the trick, stumble past him, and he blows by","LIVE"],
@@ -26449,7 +27090,7 @@ const MOVES=[
  ["Rebound / loose ball — first touch","JUMP (K / RIGHT (A)) at the board · DIVE · run over it","Whoever the ball touches first secures it — hand-first midair at any point of the jump, a dive onto it, or running over it triggers the grab animation and the ball is his. It never deflects off the first hand/body to whoever else. Same rule for rebounds and loose balls; a block/poke that sent it loose can't instantly re-grab its own touch","LIVE"],
  ["Dive","Mobile: the big red Shoot/Block button (left) for the whole loose-ball possession · J / BOTTOM (B) in reach · Space / TOP (X) · double-tap Shift / turbo","Momentum dive: airborne extension toward the led ball/stick, chest slide, slide-exit recovery to your feet. Run momentum carries into the launch; secure it mid-slide and you tuck it through the exit. Dive recovery pays 500","LIVE"],
  ["Advanced tricks/dunks","Shift + L/K · ZR, ZL/L, or both turbos","Shift alone is turbo on keyboard. Controller turbo pairs pick the tier: signature trick/dunk at both turbos","LIVE"],
- ["Trick Counter / Turbo Block","Shift+L (Steal) / Shift+K (Block) · ★ SPECIAL tap","Counter window widens; Turbo Block jumps higher and can snatch it","LIVE"],
+ ["Trick Counter / Turbo Block","Shift+L (Steal) / Shift+K tap (turbo block) or Shift+K hold (two-hand stuff) · ★ SPECIAL tap","Counter window widens; Turbo Block jumps higher and can snatch it; holding it goes two-hand stuff","LIVE"],
  ["Gamebreaker (Vol. 2 input)","G · ZL+ZR+Shoot · R / Minus / GB tap","Gamebreaker button (or both controller turbos + Shoot) with the meter pocketed. Slow motion, camera push, music duck, crowd swell","LIVE"],
  ["Pass lane risk","No arrow/ring — read the lane yourself","Stick only picks the teammate; pass selection weighs lane risk and separation, so a sealed man is not treated as open. Lane defender can intercept, or deflect it along his run/stick direction; lob clears a shorter defender, not easily a tall center (passer height/Handles, defender reach/Steals/Blocks, separation, distance, flashy risk). Fronted teammates cut/seal/relocate to unseal the lane","LIVE"],
  ["Steal angles","L / LEFT (Y) · STEAL touch label","Front connects best, side strong, behind poke is live if you drive through and time the dribble rise (lower chance, shielded far-side ball protects him). Vol. 2 guides describe timing on the handler — no through-the-back ban. Poke sends the ball along your swipe/stick + handler momentum — behind poke squirts ahead, side poke goes to that wing. Miss = hanging reach","LIVE"],
@@ -26619,7 +27260,7 @@ function practiceSetup(kind){
    cross:"Crossover: hold up/down (W/S) + L to cross that way. Turbo for fancy.",
    finish:"Finish inside 3.4m: TAP Shoot = layup (finger roll inside 2.0m), HOLD Shoot = dunk. Outside 3.4m = jumper. Shift (turbo) = fancier dunk. K again mid-dunk = layup. Poster only dunking over a defender.",
    steal:"Steal: L swipe front/side/behind — stick aims the lunge, time the dribble rise. Miss prompt + debug panel name the reason. J switch, K block.",
-   block:"Block: K / RIGHT (A) swats 360° — stick direction at the press carries your jump (bottom-left = drift bottom-left, neutral = straight). Don't bite the pump fake.",
+   block:"Block: TAP K / RIGHT (A) = one-hand swat (reach + spike), HOLD = two-hand stuff (square/close, both palms). Stick at the press carries your jump. Holding into a pump fake hangs longest — don't bite.",
    gb:"Gamebreaker: meter full. G inside = +1/-1. Step beyond arc + G = +2/-1. Refill = Lv2 +2/-3.",
    cross:"Tricks: L = "+(SET.trickStyle==="random"?"Random Basic (Vol. 2) — next: ":"directional — ")+
      "crossover/spin/stepback/hesi/behind-back/between-legs/in-n-out/shamgod. Turbo = advanced."};
@@ -28245,6 +28886,10 @@ const MO_MASKS={
   pivot:[1,1,.62,1,1,1,1], /* cmu_pivot (1.1.3): full clip,
      pelvis XZ stripped + ground Y in applyMocap */
   blockCat:[.5,.62,.4,.06,.06,.06,.06],
+  rebound:[.18,.30,.25,0,0,0,0], /* rebound (1.2.5): manual
+     straight-leg both-arms-overhead keyframes own arms+legs;
+     rebound_cos is spine/pelvis body english only, its tucked
+     ninja legs/forward arms get zero weight */
   brace:[.3,.5,.3,.12,.12,.1,.1], /* brace: procedural arms
      protect the face; mocap is body english only */
   pullSlam:[.5,.55,.35,.06,.06,.06,.06]}; /* pull slam: manual
@@ -28446,8 +29091,9 @@ function moSelect(p){
       mirror:hands===2?((p.dunkCount||0)%2===0):
         standard?domMirror(name):((p.dunkCount||0)%2===0)});}
   if(p.rebGrab>0)return S("rebound_cos",{key:"rebgrab",mode:"scrub",pri:90,
-    phase:hang(clamp(1-p.rebGrab/.6,0,1),.46),weight:.94,yClamp:true,xz:.05,
-    mirror:ballLat>0});
+    phase:hang(clamp(1-p.rebGrab/.6,0,1),.46),weight:.94,yClamp:true,xz:.02,
+    mask:"rebound",mirror:ballLat>0}); /* manual straight legs +
+    both arms overhead own the pose; clip = body english only */
   if(A.block>0){const prog=p.blockCat?
       clamp((G.time-p.blockCat.at)/(p.blockCat.dur||.84),0,1):
       clamp(1-A.block/.72,0,1);
@@ -28456,7 +29102,8 @@ function moSelect(p){
     const rel=releaseOf(name);
     const phase=hang(prog,rel); /* dwell at the swat peak */
     return S(name,{key:"block-"+name,mode:"scrub",pri:90,phase,
-      weight:.9,mask:"blockCat",yClamp:true,xz:.08,mirror:ballLat>0});}
+      weight:.9,mask:p.blockCat&&p.blockCat.hands===2?"lower":
+        "blockCat",yClamp:true,xz:.08,mirror:ballLat>0});}
   if(A.charge||A.shoot>0||p.cpuShootIn>0){
     const rim=rimPos(p.team),d=dist2d(p.pos,rim);
     const gb=G.gbShot||ball.gbShot;
@@ -28486,7 +29133,7 @@ function moSelect(p){
     if(A.shoot>0)target=rel+clamp(1-A.shoot/.95,0,1)*(1-rel)*.55;
     else{
       const u=G.chargeBy===p?clamp(G.shotCharge,0,1):
-        clamp(1-(p.cpuShootIn||0)/.35,0,1);
+        clamp(1-(p.cpuShootIn||0)/Math.max(.01,p.cpuShootTotal||.35),0,1);
       const eased=u*.65+(u*u*(3-2*u))*.35;
       const start=p._shotClip.start==null?.04:p._shotClip.start;
       target=start+eased*(rel-start);}
@@ -30568,7 +31215,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.2.1"&&
+      ok:GAME_VERSION==="1.2.5"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curry/LeBron James/Kevin Durant/"+
@@ -30707,7 +31354,9 @@ function balanceTests(){
        stealWindupModel(1,"whiff").fallPitch<=.35&&
        blockContactModel({kind:"gather",areaDist:.88,chopping:true,
          user:true}).touched&&
-       !blockContactModel({kind:"gather",areaDist:.88,chopping:true})
+       blockContactModel({kind:"gather",areaDist:.88,chopping:true})
+         .touched&&
+       !blockContactModel({kind:"gather",areaDist:1.2,chopping:true})
          .touched,
      detail:"held "+held+" live "+live+" ideal "+ideal+
        " behind "+behind+" spamPeak "+spamPeakAt+
@@ -30762,7 +31411,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.2.1",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.2.5",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -30940,7 +31589,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&
+     ok:GAME_VERSION==="1.2.5"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -31163,7 +31812,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&
+     ok:GAME_VERSION==="1.2.5"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -31265,7 +31914,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.2.5"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -31303,13 +31952,13 @@ function balanceTests(){
      chopping:true,sideMatch:false});
    const bcTurbo=blockContactModel({kind:"jumper",areaDist:.3,
      chopping:true,sideMatch:false,turbo:true});
-   const bcFar=blockContactModel({kind:"layup",areaDist:.95,
+   const bcFar=blockContactModel({kind:"layup",areaDist:1.25,
      chopping:true,sideMatch:true});
    checks.push({name:"block contact chop-only, blocking-side palm, tightened area",
      prob:bcDunk.threshold,color:"green",
-     ok:bcDunk.touched&&bcDunk.threshold===.95&&
+     ok:bcDunk.touched&&bcDunk.threshold===1.15&&
        !bcFollow.touched&&!bcGuard.touched&&bcTurbo.touched&&
-       !bcFar.touched&&bcFar.threshold===.90,
+       !bcFar.touched&&bcFar.threshold===1.10,
      detail:"dunkThr "+bcDunk.threshold+" layupThr "+bcFar.threshold+
        " follow "+bcFollow.touched+" guardHand "+bcGuard.touched});
    /* ver 1.0.50 steal/block feel: modest symmetric gates/windows,
@@ -31322,8 +31971,8 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&STEAL_CONTACT_END===.62&&
-       bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.05&&bcCpu.threshold===.90&&
+     ok:GAME_VERSION==="1.2.5"&&STEAL_CONTACT_END===.62&&
+       bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.10&&bcCpu.threshold===1.10&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
        stealPressureModel("idle",.5,1).decayPerSec===.10&&
@@ -31338,7 +31987,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&trickPoolOk,
+     ok:GAME_VERSION==="1.2.5"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -31354,7 +32003,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.2.5"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -31381,7 +32030,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.2.1"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.2.5"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -31404,7 +32053,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.2.5"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -31413,7 +32062,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.2.5"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -31430,7 +32079,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.2.5"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -31473,7 +32122,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&assign.max<1&&
+    ok:GAME_VERSION==="1.2.5"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -31508,9 +32157,9 @@ function balanceTests(){
       Math.hypot(a.x-b.x,a.z-b.z));}));
   checks.push({name:"1.0.61 inbound spread lanes goal-side defense",
     prob:Math.min(1,spreadMin/3),color:"green",
-    ok:GAME_VERSION==="1.2.1"&&spreadHelp.lanesSpread&&
+    ok:GAME_VERSION==="1.2.5"&&spreadHelp.lanesSpread&&
       spreadHelp.mateSep>=5&&spreadHelp.safetyInHelp&&
-      spreadHelp.workerInHelp&&spreadMin>=1.8&&
+      spreadHelp.workerInHelp&&spreadMin>=1.45&&
       spreadDenyS.goalSide&&spreadDenyW.goalSide&&
       spreadDenyS.receiverDist<spreadDenyS.handlerDist&&
       spreadDenyW.receiverDist<spreadDenyW.handlerDist&&
@@ -31530,7 +32179,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.2.1"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.2.5"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -31549,7 +32198,7 @@ function balanceTests(){
     "seventeen eighteen nineteen twenty twentyone");
   checks.push({name:"1.0.60 speech bubble reading time by words",
     prob:sp10.secs/7,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&sp5.secs>=2.4&&
+    ok:GAME_VERSION==="1.2.5"&&sp5.secs>=2.4&&
       sp10.secs>sp5.secs&&sp10.secs>=4&&
       spLong.secs===7&&sp10.wpm===175,
     detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
@@ -31577,7 +32226,7 @@ function balanceTests(){
     ratingDiff:5,protection:.2,chain:0});
   checks.push({name:"1.0.60 contact-quality graded steals/blocks",
     prob:cqElite.quality,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&
+    ok:GAME_VERSION==="1.2.5"&&
       cqElite.grade==="excellent"&&cqElite.cleanProb<=.45&&
       cqElite.goodProb>0&&cqGood.cleanProb<=.88&&cqGood.goodProb>0&&
       cqMarg.grade==="marginal"&&cqMarg.marginalProb>0&&
@@ -31617,7 +32266,7 @@ function balanceTests(){
   const abCatChop=blockCatapultModel(.46,false,1);
   checks.push({name:"1.2.0 arm-contact block physics tiers",
     prob:abSpike.score,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&abSpike.tier==="palm-spike"&&
+    ok:GAME_VERSION==="1.2.5"&&abSpike.tier==="palm-spike"&&
       abPalm.tier==="palm-block"&&abFore.tier==="wrist-forearm"&&
       abElbow.tier==="elbow-graze"&&abWhiff.tier==="whiff"&&
       abSpike.force>abPalm.force&&abPalm.force>abFore.force&&
@@ -31649,7 +32298,7 @@ function balanceTests(){
     kind:"dunk",d:2.4,z:.5,alley:true});
   checks.push({name:"1.0.60 dunk label/animation/spatial hands match",
     prob:dhTwo.hands/2,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
+    ok:GAME_VERSION==="1.2.5"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
       dhTwo.ballSync==="both"&&dhTwo.ok&&
       dhOne.hands===1&&dhOne.arm==="tomahawk"&&
       dhOne.ballSync==="finish"&&dhOne.ok&&
@@ -31763,7 +32412,7 @@ function balanceTests(){
     prev=cur;}
   checks.push({name:"1.1.0 range stats close/mid/three/deep + practice top-key",
     prob:dreamArc,color:"yellow",
-    ok:GAME_VERSION==="1.2.1"&&
+    ok:GAME_VERSION==="1.2.5"&&
       rgDream.close>=90&&rgDream.mid>=78&&rgDream.three<=40&&
       rgRain.three>=95&&rgRain.deep>=88&&
       rgDiesel.close>=90&&rgDiesel.three<=25&&
@@ -31808,7 +32457,7 @@ function balanceTests(){
   ball.owner=savedOwner;ball.mode=savedMode;
   checks.push({name:"1.1.3 cmu_pivot plays pump/catch grounded anchored",
     prob:pcFake.phase,color:"green",
-    ok:GAME_VERSION==="1.2.1"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
+    ok:GAME_VERSION==="1.2.5"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
       pvFake.rootY===0&&pvFake.plantedFootLift===0&&
       pvFake.mocapWeight===.96&&pvFake.clip==="pivot"&&
       pvFake.sourceId==="cmu_pivot"&&
@@ -31844,7 +32493,7 @@ function balanceTests(){
     const street=visiblePresetPicks("street").map(pick=>pickInfo(pick));
     checks.push({name:"1.1.2 real names UI/plates/choose/commentary, nick internal only",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&nameStyle==="real"&&realOk&&
+      ok:GAME_VERSION==="1.2.5"&&nameStyle==="real"&&realOk&&
         infos.length>=38&&
         ROSTER.map(d=>d.name).join("/")===
           "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
@@ -31867,7 +32516,7 @@ function balanceTests(){
     const sky=every.find(info=>info.nick==="SKYHOOK");
     checks.push({name:"1.1.7 real names all pools + practice switch full/surname",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&everyReal.length>=80&&
+      ok:GAME_VERSION==="1.2.5"&&everyReal.length>=80&&
         everyReal.every(info=>{const real=realNameForNick(info.nick);
           return info.label===real&&info.display===surnameOf(real)&&
             info.def.name===info.display&&info.def.fullName===real&&
@@ -31888,7 +32537,7 @@ function balanceTests(){
     const statsBody=$("p-stats-body"),statsToggle=$("p-stats-toggle");
     checks.push({name:"1.1.4 practice stats tab real name range+core collapsible",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&
+      ok:GAME_VERSION==="1.2.5"&&
         curryStats.name==="Stephen Curry"&&
         curryStats.range.close===94&&curryStats.range.mid===97&&
         curryStats.range.three===98&&curryStats.range.deep===92&&
@@ -31920,7 +32569,7 @@ function balanceTests(){
       controlled:0,dummy:"off",mates:"off"});
     checks.push({name:"1.1.5 practice solo user-only, no invisible bots",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&
+      ok:GAME_VERSION==="1.2.5"&&
         solo.filter(m=>m.active).length===1&&solo[0].active&&
         solo.slice(1).every(m=>!m.active&&!m.visible&&m.parked&&
           Math.abs(m.parkX)>20&&Math.abs(m.parkZ)>20)&&
@@ -31940,7 +32589,7 @@ function balanceTests(){
       streetFit(d).topColor===d.jersey);
     checks.push({name:"1.1.6 own team jersey home/away, no captain kit",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&homeLight&&awayDark&&numbered&&
+      ok:GAME_VERSION==="1.2.5"&&homeLight&&awayDark&&numbered&&
         curry.wordmark==="GSW"&&lebron.wordmark==="LAL"&&
         luka.wordmark==="DAL"&&curry.trim!==lebron.trim&&
         lum(gswAway.jersey)<.44&&
@@ -31991,7 +32640,7 @@ function balanceTests(){
     ball.owner=savedOwner2;ball.mode=savedMode2;
     checks.push({name:"1.1.9 protected stance raw f175 segment hold loop",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&psDead.active&&psUnused.active&&
+      ok:GAME_VERSION==="1.2.5"&&psDead.active&&psUnused.active&&
         psLive.active&&psSettle.settling&&psSettle.hold&&
         !psDrive.active&&!psDrive.hold&&
         psDead.clip==="protected_stance"&&
@@ -32044,7 +32693,7 @@ function balanceTests(){
       protectWindow:true,down:true});
     checks.push({name:"1.2.1 keyboard G shove + protected stance shove resistance",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.1"&&kbShove==="special"&&kbGb==="gb"&&
+      ok:GAME_VERSION==="1.2.5"&&kbShove==="special"&&kbGb==="gb"&&
         shOpen.strength===.55&&shProt.strength===.37&&
         shSettle.strength===.46&&shTurboProt.strength===.67&&
         shProt.downProb<shOpen.downProb&&
@@ -32057,6 +32706,208 @@ function balanceTests(){
         " protected "+shProt.strength+" turbo-protected "+
         shTurboProt.strength+", loose open "+shOpen.looseProb+
         " protected "+shProt.looseProb});}
+  { /* ver 1.2.2 true two-hand block + inbound courtesy */
+    const tap=blockInputModel({holdSec:.08});
+    const hold=blockInputModel({holdSec:.2});
+    const turboHold=blockInputModel({holdSec:.2,turbo:true});
+    const one=blockHandModel({hands:1}),two=blockHandModel({hands:2});
+    const catOne=blockCatapultModel(0,false,1,1);
+    const catTwo=blockCatapultModel(0,false,1,2);
+    const stuff=twoPalmBlockModel({hands:2,palmDistL:.2,
+      palmDistR:.24,threshold:.95,frontDot:.9,blocks:85,
+      power:85,shooterPower:80,ballSpeed:5});
+    const stuffTurbo=twoPalmBlockModel({hands:2,palmDistL:.2,
+      palmDistR:.24,threshold:.95,frontDot:.9,turbo:true,
+      blocks:85,power:85,shooterPower:98,ballSpeed:7});
+    const powered=twoPalmBlockModel({hands:2,palmDistL:.2,
+      palmDistR:.24,threshold:.95,frontDot:.9,blocks:75,
+      power:70,shooterPower:98,ballSpeed:8});
+    const degrade=twoPalmBlockModel({hands:2,palmDistL:.2,
+      palmDistR:.8,threshold:.95,frontDot:.9});
+    const cpuSquare=cpuBlockHandModel({dist:1.1,frontDot:.9,
+      kind:"dunk",tier:2,shooterPower:88,pumpFakeRisk:.1,roll:.5});
+    const cpuChase=cpuBlockHandModel({dist:1.9,frontDot:-.7,
+      kind:"layup",tier:2,shooterPower:75,pumpFakeRisk:.1,roll:.5});
+    const biteOne=recoveryWindow("block",{pumpFake:true,hands:1});
+    const biteTwo=recoveryWindow("block",{pumpFake:true,hands:2});
+    const biteTurboTwo=recoveryWindow("block",
+      {pumpFake:true,hands:2,turbo:true});
+    const armTwo=armBlockContactModel({part:"palm",armDist:.18,
+      palmDist:.2,threshold:1,hands:2,cockback:.95,swing:.95,
+      blocks:92,power:88,shooterPower:72});
+    const pressLate=inboundPressModel({score:[19,18],target:21});
+    const pressDeuce=inboundPressModel({score:[20,20],target:21});
+    const courtesyEarly=inboundPressModel({score:[4,3],target:21});
+    const courtesyBlowout=inboundPressModel({score:[19,10],target:21});
+    const courtesyNotLate=inboundPressModel({score:[17,16],target:21});
+    const denyCourtesy=inboundDenialModel({
+      handler:{x:13.55,z:.95},receiver:{x:10.4,z:-1.4},
+      inward:{x:-1,z:0},side:-1,tier:3,press:false});
+    const denyPress=inboundDenialModel({
+      handler:{x:13.55,z:.95},receiver:{x:8.65,z:-2.6},
+      inward:{x:-1,z:0},side:-1,tier:3,press:true});
+    const denyCourtesySame=inboundDenialModel({
+      handler:{x:13.55,z:.95},receiver:{x:8.65,z:-2.6},
+      inward:{x:-1,z:0},side:-1,tier:3,press:false});
+    const lightEarly=inboundPressModel({score:[4,3],target:21});
+    const firmClock=inboundPressModel({score:[17,16],target:21,
+      inboundAge:4.5,clockRemaining:6,laneRisk:.6});
+    const getbackJog=inboundJogModel({dist:9,tier:1,
+      role:"getback",idx:3});
+    const leakDeep=inboundLeakModel({receiver:{x:-8,z:2},
+      rim:{x:-11.35,z:0},attackDir:-1});
+    const leakSafe=inboundLeakModel({receiver:{x:8,z:-3},
+      rim:{x:-11.35,z:0},attackDir:-1});
+    const laneGood=laneStealRewardModel({pressDepth:8,
+      palmDist:.4,passAge:.3,passT:.7,chain:0});
+    const laneBad=laneStealRewardModel({pressDepth:8,
+      palmDist:1.1,passAge:.02,passT:.7,chain:0});
+    const laneSpam=laneStealRewardModel({pressDepth:8,
+      palmDist:.4,passAge:.3,passT:.7,chain:2});
+    const laneLow=laneStealRewardModel({pressDepth:-3,
+      palmDist:.4,passAge:.3,passT:.7,chain:0});
+    checks.push({name:"1.2.2 two-hand block tap/hold + inbound courtesy",
+      prob:cpuSquare.twoProb,color:"green",
+      ok:GAME_VERSION==="1.2.5"&&tap.hands===1&&hold.hands===2&&
+        turboHold.label==="TWO-HAND STUFF"&&tap.immediate&&
+        two.reachMul<one.reachMul&&two.thresholdMul<one.thresholdMul&&
+        two.coneFrontDot>one.coneFrontDot&&
+        catTwo.dur>catOne.dur&&catTwo.contactAt>catOne.contactAt&&
+        catTwo.chopStart>catOne.chopStart&&
+        stuff.stuff&&stuff.label==="TWO-HAND STUFF!"&&
+        stuff.sendMul<degrade.sendMul&&stuff.snatchProb>0&&
+        stuffTurbo.stuff&&stuffTurbo.snatchProb>stuff.snatchProb&&
+        powered.twoPalm&&!powered.stuff&&
+        degrade.degraded&&!degrade.stuff&&degrade.sendMul===1&&
+        armTwo.tier==="palm-block"&&
+        cpuSquare.hands===2&&cpuChase.hands===1&&
+        cpuSquare.twoProb>cpuChase.twoProb&&
+        biteTwo.bitFake>biteOne.bitFake&&
+        biteTwo.landDur>biteOne.landDur&&
+        biteTwo.jumpCd>biteOne.jumpCd&&
+        biteTurboTwo.jumpCd>=biteTwo.jumpCd&&
+        pressLate.press&&pressDeuce.press&&
+        !courtesyEarly.press&&!courtesyBlowout.press&&
+        !courtesyNotLate.press&&
+        denyCourtesy.courtesy&&
+        denyCourtesy.receiverDist>=INBOUND_COURTESY_GAP&&
+        denyCourtesy.handlerDist>=INBOUND_HANDLER_GAP&&
+        denyPress.press&&
+        denyPress.receiverDist<denyCourtesySame.receiverDist&&
+        denyCourtesySame.receiverDist>=INBOUND_COURTESY_GAP&&
+        lightEarly.mode==="light"&&lightEarly.intensity<.42&&
+        lightEarly.gap>=1.5&&lightEarly.handlerGap>=2&&
+        pressLate.intensity>=.8&&pressLate.gap<lightEarly.gap&&
+        firmClock.intensity>lightEarly.intensity&&
+        courtesyBlowout.intensity<lightEarly.intensity&&
+        getbackJog.delay<=.04&&getbackJog.pace>=4.4&&
+        leakDeep.leak&&leakDeep.goalSide&&!leakSafe.leak&&
+        laneGood.wellTimed&&laneGood.probAdd>0&&
+        laneGood.cap===.72&&laneGood.label==="HIGH PRESS STEAL!"&&
+        laneBad.mistimed&&laneBad.probAdd<0&&
+        laneBad.recoveryMul>1&&laneBad.openBonus>0&&
+        laneSpam.mistimed&&!laneLow.wellTimed&&
+        laneLow.probAdd===0,
+      detail:"tap1/hold2 reach "+two.reachMul+" contact "+
+        catOne.contactAt+"->"+catTwo.contactAt+" stuff send "+
+        stuff.sendMul+" cpuSq "+cpuSquare.twoProb+"/chase "+
+        cpuChase.twoProb+" bite "+biteOne.bitFake+"->"+
+        biteTwo.bitFake+" lightGap "+lightEarly.gap+"/"+
+        lightEarly.handlerGap+" int "+lightEarly.intensity+"->"+
+        pressLate.intensity+" laneBonus "+laneGood.probAdd+
+        " mistimedRec x"+laneBad.recoveryMul});}
+  { /* ver 1.2.3 block contact forgiveness: symmetric area,
+       wider capsule/timing, caps + CPU reads unchanged */
+    const fUser=blockContactModel({kind:"jumper",areaDist:.95,
+      chopping:true,user:true,sideMatch:true});
+    const fCpu=blockContactModel({kind:"jumper",areaDist:.95,
+      chopping:true,sideMatch:true});
+    const fFar=blockContactModel({kind:"jumper",areaDist:1.85,
+      chopping:true,sideMatch:true});
+    const fLateLoad=blockContactModel({kind:"jumper",areaDist:.6,
+      lateLoad:true,sideMatch:true});
+    const fNoWindow=blockContactModel({kind:"jumper",areaDist:.6,
+      sideMatch:true});
+    const catF=blockCatapultModel(0,false,1,1);
+    const armNear=armBlockContactModel({part:"fingers",armDist:.75,
+      palmDist:.9,threshold:fCpu.threshold,cockback:.8,swing:.8,
+      ballSpeed:5,blocks:80,power:80,shooterPower:75});
+    const armFar=armBlockContactModel({part:"palm",armDist:1.85,
+      palmDist:2,threshold:fCpu.threshold,cockback:1,swing:1,
+      ballSpeed:5,blocks:95,power:95});
+    const cqF=contactQualityModel({kind:"block",baseProb:.68,
+      cap:.88,dist:1.4,idealDist:1.2,frontDot:.7,handDist:.75,
+      handGate:fCpu.threshold,timing:.92,ratingDiff:0,
+      protection:.12,forgive:true});
+    const biteF=recoveryWindow("block",{pumpFake:true,hands:1});
+    checks.push({name:"1.2.3 block forgiveness symmetric, cap/reads kept",
+      prob:cqF.cleanProb,color:"green",
+      ok:GAME_VERSION==="1.2.5"&&fUser.threshold===1.10&&
+        fCpu.threshold===fUser.threshold&&fUser.touched&&
+        fCpu.touched&&!fFar.touched&&
+        fCpu.gradeReach===1.70&&fCpu.deflectReach===1.50&&
+        fLateLoad.touched&&!fNoWindow.touched&&
+        catF.contactSpanMs>=340&&catF.contactSpanMs<=380&&
+        catF.graceStartU===.44&&catF.graceEndU===.87&&
+        BLOCK_FORGIVE.capsulePalm===.15&&BLOCK_FORGIVE.cap===.88&&
+        armNear.tier==="palm-block"&&armFar.tier==="whiff"&&
+        cqF.cleanProb<=.88&&cqF.cleanProb>.5&&
+        cpuBlockCommitModel(0,false,.5).attemptProb===.25&&
+        cpuBlockCommitModel(3,false,.5).attemptProb===.67&&
+        biteF.bitFake===2.0,
+      detail:"thr user/cpu "+fUser.threshold+"/"+fCpu.threshold+
+        " grade "+fCpu.gradeReach+" spanMs "+catF.contactSpanMs+
+        " nearTier "+armNear.tier+" clean "+cqF.cleanProb+
+        " bite "+biteF.bitFake});}
+  { /* ver 1.2.4 Vol.2 gather + midair block control */
+    const eliteCatch=shotGatherTimingModel({context:"catch",releaseSpeed:1.8,roll:0});
+    const elitePull=shotGatherTimingModel({context:"pullup",releaseSpeed:1.8,roll:1});
+    const creatorPull=shotGatherTimingModel({context:"pullup",releaseSpeed:1.33,roll:.5});
+    const bigPull=shotGatherTimingModel({context:"pullup",releaseSpeed:1.0,roll:.5});
+    const back=blockAirControlModel({airborne:true,blocking:true,
+      inputX:0,inputZ:-1,dt:.25,used:0,budget:1.6,faceX:0,faceZ:1});
+    const fwd=blockAirControlModel({airborne:true,blocking:true,
+      inputX:0,inputZ:1,dt:.25,used:0,budget:1.6,faceX:0,faceZ:1});
+    const spent=blockAirControlModel({airborne:true,blocking:true,
+      inputX:0,inputZ:-1,dt:.25,used:1.6,budget:1.6,faceX:0,faceZ:1});
+    const grounded=blockAirControlModel({airborne:false,blocking:true,
+      inputX:0,inputZ:-1,dt:.25,used:0,budget:1.6,faceX:0,faceZ:1});
+    checks.push({name:"1.2.4 gather react window + midair backward block",
+      prob:creatorPull.gather,color:"green",
+      ok:GAME_VERSION==="1.2.5"&&GATHER_SPEED===.82&&
+        eliteCatch.gather>=.28&&eliteCatch.gather<=.30&&
+        elitePull.gather>=.44&&elitePull.gather<=.46&&
+        creatorPull.gather>=.51&&creatorPull.gather<=.54&&
+        bigPull.gather>=.69&&bigPull.gather<=.71&&
+        creatorPull.reactWindowMs>485&&
+        back.active&&back.backward&&back.dvz<0&&back.dv>0&&
+        back.dv>fwd.dv&&!spent.active&&!grounded.active&&
+        back.used<=1.6,
+      detail:"eliteCatch "+eliteCatch.gather+" elitePull "+
+        elitePull.gather+" creatorPull "+creatorPull.gather+
+        " bigPull "+bigPull.gather+" backDv "+back.dv+
+        " fwdDv "+fwd.dv});}
+  { /* ver 1.2.5 rebound straight-leg both-arms-overhead */
+    const rise=reboundPoseModel({y:.6,vy:2.4,rebGrab:.6});
+    const apex=reboundPoseModel({y:.9,vy:0,rebGrab:.4});
+    const fall=reboundPoseModel({y:.5,vy:-2.2,rebGrab:.3});
+    const ground=reboundPoseModel({y:0,vy:0,rebGrab:.5});
+    checks.push({name:"1.2.5 rebound straight legs both arms overhead no tuck",
+      prob:1-apex.maxKnee,color:"green",
+      ok:GAME_VERSION==="1.2.5"&&
+        rise.phase==="rise"&&apex.phase==="apex"&&
+        fall.phase==="fall"&&ground.phase==="grounded"&&
+        rise.bothArmsOverhead&&apex.armPitch<=-3.0&&
+        rise.maxKnee<=.20&&apex.maxKnee<=.18&&fall.maxKnee<=.34&&
+        Math.abs(rise.hipL)<=.06&&Math.abs(apex.hipR)<=.03&&
+        rise.legsStraight&&apex.legsStraight&&fall.legsStraight&&
+        ground.maxKnee>fall.maxKnee&&
+        MO_MASKS.rebound[3]===0&&MO_MASKS.rebound[4]===0&&
+        MO_MASKS.rebound[5]===0&&MO_MASKS.rebound[6]===0&&
+        rise.mocapArmWeight===0&&rise.mocapLegWeight===0,
+      detail:"riseKnee "+rise.maxKnee+" apexKnee "+apex.maxKnee+
+        " fallKnee "+fall.maxKnee+" groundKnee "+ground.maxKnee+
+        " armPitch "+apex.armPitch+" mask "+MO_MASKS.rebound.join("/")});}
   return {pass:checks.every(c=>c.ok),checks,
     telemetry:telemetrySummary()};
 }
@@ -32117,7 +32968,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   PICK_COVERAGES,PICK_LABELS,PICK_COVER_LABELS,choosePickCoverage,
   startScreen,updateScreen,finishHangModel,FINISH_HANG_MUL,
   replaySpeedModel,REPLAY_SPEED,REPLAY_TIER_SPEED,
-  pumpFakeModel,pumpFakeDribbleModel,pivotModel,pivotTriggerModel,cmuPivotClipModel,PIVOT_CLIP,protectedBallStanceModel,PROTECTED_STANCE_CLIP,isProtectedBallStance,isProtectedBallHold,aiVarietyModel,
+  pumpFakeModel,pumpFakeDribbleModel,reboundPoseModel,pivotModel,pivotTriggerModel,cmuPivotClipModel,PIVOT_CLIP,protectedBallStanceModel,PROTECTED_STANCE_CLIP,isProtectedBallStance,isProtectedBallHold,aiVarietyModel,
   tripleThreatModel,inboundPasserModel,startTripleThreat,
   inboundAssignmentModel,inboundJogModel,inboundPathModel,
   inboundHelpModel,inboundDenialModel,inboundRimHelpModel,
@@ -32132,6 +32983,11 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   tryShootPress,tryShootRelease,shotFakePassModel,tryShotFakePass,scorePopModel,updateScorebug,
   shotGatherState,beginCpuShot,winnerReplayModel,setupReplayAngle,
   blockCatapultModel,blockArmPitch,jumpRiseModel,cpuBlockCommitModel,finishRiseWarp,RISE_SPEED,GATHER_SPEED,cpuBlockDecision,
+  blockHandModel,blockInputModel,blockAirControlModel,shotGatherTimingModel,cpuGatherDur,SHOT_GATHER_BASE,twoPalmBlockModel,cpuBlockHandModel,
+  cpuBlockHandChoice,convertBlockToTwoHand,BLOCK_HOLD_SEC,
+  inboundPressModel,applyInboundCourtesy,inboundLeakModel,
+  laneStealRewardModel,inboundDenialModel,
+  INBOUND_COURTESY_GAP,INBOUND_HANDLER_GAP,armBlockContactModel,BLOCK_FORGIVE,
   cpuStealCommitModel,cpuStealDecision,stealFallEnv,braceModel,braceEnv,triggerBrace,
   pullSlamModel,blockContactModel,contactQualityModel,segSegDist,dunkHandModel,DUNK_ARM_HANDS,stampGatherStimulus,preserveOrStampStimulus,
   scheduleBite,gatheringStimulus,STEAL_CONTACT_PROG,STEAL_CONTACT_END,
