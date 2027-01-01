@@ -9719,7 +9719,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.57";
+const GAME_VERSION="1.0.58";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -11716,7 +11716,21 @@ function banner(text,color){
   b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
   LANE.bannerUntil=performance.now()+1500;
   stackBelowBanner(); /* GB boxes / focus hint re-lane under it */}
-function showPrompt(text,secs){G.prompt=text;G.promptTimer=secs||2.2;}
+/* Speech-bubble reading time (ver 1.0.58, Kevin): bubble stays
+   long enough to actually read. Research: Brysbaert 2019
+   meta-analysis (190 studies, 18,573 adults) average silent
+   reading 238 wpm non-fiction / 260 fiction, most adults
+   175-300 wpm. Gameplay splits attention, so plan at the low
+   end (175 wpm) + 0.7s to notice/orient, min 2.4s, max 7s.
+   Explicit caller duration is a floor, never a cap. */
+function speechDurationModel(text){
+  const clean=String(text||"").replace(/\s+/g," ").trim();
+  const words=clean?clean.split(" ").length:0;
+  const secs=clamp(.7+words*60/175,2.4,7);
+  return {words,wpm:175,secs:+secs.toFixed(2),min:2.4,max:7};}
+function showPrompt(text,secs){
+  G.prompt=text;
+  G.promptTimer=Math.max(secs||0,speechDurationModel(text).secs);}
 /* Commentary under the moves: rotating lines, never the same one
    twice in a row. Kevin asked to see them all — full list is in
    the build report; keep this the single source. */
@@ -24849,7 +24863,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.57"&&
+      ok:GAME_VERSION==="1.0.58"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -25040,7 +25054,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.57",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.58",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -25218,7 +25232,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&
+     ok:GAME_VERSION==="1.0.58"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -25441,7 +25455,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&
+     ok:GAME_VERSION==="1.0.58"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -25543,7 +25557,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.0.58"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -25600,7 +25614,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.0.58"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.05&&bcCpu.threshold===.90&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -25616,7 +25630,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&trickPoolOk,
+     ok:GAME_VERSION==="1.0.58"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -25632,7 +25646,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.0.58"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -25659,7 +25673,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.0.57"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.0.58"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -25682,7 +25696,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.0.58"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -25691,7 +25705,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.0.58"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -25708,7 +25722,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.0.58"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -25751,7 +25765,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.0.57"&&assign.max<1&&
+    ok:GAME_VERSION==="1.0.58"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -25778,7 +25792,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.0.57"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.0.58"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -25788,6 +25802,20 @@ function balanceTests(){
      detail:"td stop "+td.jobs.stopBall.x+" rim "+td.jobs.rim.x+
        " chuckCap "+pfChuck.catchSpeedCap+" gather "+
        pfChuck.gather+" shortCap "+pfShort.catchSpeedCap});
+  const sp5=speechDurationModel("one two three four five");
+  const sp10=speechDurationModel(
+    "one two three four five six seven eight nine ten");
+  const spLong=speechDurationModel(
+    "one two three four five six seven eight nine ten "+
+    "eleven twelve thirteen fourteen fifteen sixteen "+
+    "seventeen eighteen nineteen twenty twentyone");
+  checks.push({name:"1.0.58 speech bubble reading time by words",
+    prob:sp10.secs/7,color:"green",
+    ok:GAME_VERSION==="1.0.58"&&sp5.secs>=2.4&&
+      sp10.secs>sp5.secs&&sp10.secs>=4&&
+      spLong.secs===7&&sp10.wpm===175,
+    detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
+      "s long "+spLong.secs+"s @175wpm"});
   const saveT=G.time;
    const fakeH={idx:91,team:1,def:{arch:"creator"}};
    const fakeD={idx:92,team:0,tier:3,def:{arch:"creator"}};
@@ -25922,7 +25950,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   tripleThreatModel,inboundPasserModel,startTripleThreat,
   inboundAssignmentModel,inboundJogModel,inboundPathModel,
   inboundHelpModel,inboundDenialModel,buildInboundPlan,
-  transitionDefenseModel,passForwardModel,
+  transitionDefenseModel,passForwardModel,speechDurationModel,
   startTripleDrive,isInboundHold,
   possessionPlanModel,planBiasModel,AI_PLANS,handlerSpaceModel,handlerPressure,laneDefenseModel,startStepback,startRetreat,groundedHoldModel,markDribbleLive,isTripleThreat,diveRecoveryModel,diveForBall,updateDive,moSelect,
   shotVariantModel,SHOT_VARIANTS,SHOT_PRUNED,
