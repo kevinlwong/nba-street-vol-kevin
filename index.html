@@ -278,7 +278,7 @@
   #practice .p-disk{margin-top:7px;line-height:1.45;color:#e8e2ff}
   #practice .p-disk .g{color:#2ee66b}#practice .p-disk .y{color:#ffd23f}#practice .p-disk .r{color:#ff7b7b}
   #debugread{font-family:monospace;font-size:11.5px;color:#aee6ff;white-space:pre-wrap;line-height:1.45}
-  #movelist{position:fixed;inset:0;z-index:12;background:rgba(10,6,26,.94);overflow-y:auto;padding:18px}
+  #movelist{position:fixed;inset:0;z-index:45; /* above #pause z40: ALL MOVES opens foreground, never behind pause (ver 1.0.56) */background:rgba(10,6,26,.94);overflow-y:auto;padding:18px}
   #movelist[hidden]{display:none}
   #movelist .mv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.22);flex-wrap:wrap}
   #movelist .mv b{min-width:190px;color:#ffd23f}
@@ -2079,7 +2079,7 @@
         <h3 class="ctl-device">📱 PHONE</h3>
         <div class="ctlrow"><b>LEFT STICK</b><span>Move · aim passes, steals and blocks</span></div>
         <div class="ctlrow"><b>SHOOT / BLOCK</b><span>Red, biggest, left of both: shoot on offense (near rim: tap = layup · hold = dunk) · block on defense · dive (red) for a loose ball</span></div>
-        <div class="ctlrow"><b>TRICK / STEAL</b><span>Yellow, diagonal right of Shoot: trick on offense · steal on defense · jump/rebound on a loose ball</span></div>
+        <div class="ctlrow"><b>TRICK / STEAL</b><span>Yellow, diagonal right of Shoot: trick on offense · before you dribble, stick + TRICK = triple-threat jab/feint, neutral TRICK = ball sweep/pivot, move opposite to drive · steal on defense · jump/rebound on a loose ball</span></div>
         <div class="ctlrow"><b>PASS / SWITCH</b><span>Green, smaller, under Trick: pass on offense · switch on defense or a loose ball · <b>shot-fake pass:</b> hold SHOOT, then slide the same thumb onto PASS (or tap PASS with your other thumb) before the ball leaves your hands</span></div>
         <div class="ctlrow"><b>EMOTE</b><span>Small button: random celebration/taunt — tap it right after a make, move to cancel</span></div>
         <div class="ctlrow"><b>TURBO · PICK/GB</b><span>Tap TURBO to toggle auto-turbo on/off for the rest of the game — on: sprint + turbo tier, meter drains as you move; off: stick pushed far still sprints free, no tier, no drain · small button: PICK on offense (white arrow marks your pick setter) — gold GB only on offense with the ball when ready, never on defense — DIVE on defense, loose ball or shot in the air</span></div>
@@ -2088,7 +2088,7 @@
         <div class="ctlrow"><b>LEFT STICK / D-PAD</b><span>Move · menu hover</span></div>
         <div class="ctlrow"><b>BOTTOM (B)</b><span>Pass · Switch · Dive for a loose ball · hold RIGHT (A) to gather, press BOTTOM (B) = shot-fake pass</span></div>
         <div class="ctlrow"><b>RIGHT (A)</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
-        <div class="ctlrow"><b>LEFT (Y)</b><span>Trick · Steal</span></div>
+        <div class="ctlrow"><b>LEFT (Y)</b><span>Trick · Steal · pre-dribble stick + LEFT = jab/feint, neutral = sweep/pivot, opposite move drives</span></div>
         <div class="ctlrow"><b>TOP (X)</b><span>Pick · Dive</span></div>
         <div class="ctlrow"><b>ZL / ZR</b><span>Turbos (manual hold only) · both + a button = special</span></div>
         <div class="ctlrow"><b>L3 (LEFT STICK CLICK)</b><span>Emote — random celebration/taunt</span></div>
@@ -2099,7 +2099,7 @@
         <div class="ctlrow"><b>WASD / ARROWS</b><span>Move · aim passes, steals and blocks</span></div>
         <div class="ctlrow"><b>J</b><span>Pass · Switch · Dive for a loose ball · hold K to gather, press J = shot-fake pass</span></div>
         <div class="ctlrow"><b>K</b><span>Shoot (near rim: tap = layup · hold = dunk) · Block</span></div>
-        <div class="ctlrow"><b>L</b><span>Trick · Steal</span></div>
+        <div class="ctlrow"><b>L</b><span>Trick · Steal · pre-dribble stick + L = jab/feint, neutral = sweep/pivot, opposite move drives</span></div>
         <div class="ctlrow"><b>SPACE</b><span>Pick · Dive</span></div>
         <div class="ctlrow"><b>SHIFT</b><span>Turbo (manual hold only) — sprint, fancy tricks/dunks, Turbo Block</span></div>
         <div class="ctlrow"><b>E</b><span>Emote — random celebration/taunt (anytime you are on your feet; move to cancel)</span></div>
@@ -2258,7 +2258,7 @@
       <div class="ctlrow"><b>MOVE</b><span>Left stick / D-pad / WASD</span></div>
       <div class="ctlrow"><b>J · BOTTOM (B)</b><span>Pass · Switch · Dive (loose ball close) · hold Shoot + press Pass = shot-fake pass</span></div>
       <div class="ctlrow"><b>K · RIGHT (A)</b><span>Shoot (near rim: tap = layup · hold = dunk) · <b>Block</b> · Jump/Putback (loose)</span></div>
-      <div class="ctlrow"><b>L · LEFT (Y)</b><span>Trick · <b>Steal</b> — separate button from Block</span></div>
+      <div class="ctlrow"><b>L · LEFT (Y)</b><span>Trick · <b>Steal</b> — separate button from Block · pre-dribble stick + Trick = triple-threat jab/feint, neutral Trick = sweep/pivot, move opposite to drive; pump-fake bite + move = drive-by</span></div>
       <div class="ctlrow"><b>SPACE · TOP (X)</b><span>Pick · Dive — never Block, never Steal</span></div>
       <div class="ctlrow"><b>RIGHT STICK FLICK</b><span>Directional pass toward the flick</span></div>
       <div class="ctlrow"><b>SHIFT · ZL+ZR</b><span>Turbo (hold Shift) · controller both turbos + button = specials</span></div>
@@ -5456,9 +5456,60 @@ function markDribbleLive(p){
   return false;}
 function isTripleThreat(p){
   return !!(p&&p.hasBall&&p.dribbleState==="unused"&&
-    (p.speedNow||0)<1.25&&!p.anim.charge&&!(p.anim.fake>0)&&
+    ((p.speedNow||0)<1.25||p.tripleT>0||p.inboundHold)&&
+    !p.anim.charge&&!(p.anim.fake>0)&&
     !(p.anim.trick>0)&&!(p.anim.pass>0)&&!(p.cpuShootIn>0)&&
     p.y<=.05);}
+function isInboundHold(p){
+  return !!(p&&p.hasBall&&p.inboundHold&&p.y<=.05);}
+/* Triple-threat jab/feint (ver 1.0.56, Kevin): before the dribble
+   is used, Trick+stick is legal footwork, not a dribble trick.
+   Pivot foot stays planted, free foot jabs / ball sweeps, and the
+   dribble remains unused. Opposite movement is the first dribble;
+   a defender who stays down gives no free blow-by. After pickup
+   there is no re-dribble: pivot, pass or shoot only. Pure model. */
+function tripleThreatModel(o){
+  o=o||{};const state=o.state||"unused";
+  const mag=Math.hypot(o.dirX||0,o.dirZ||0);
+  const lat=o.lat==null?(o.dirX||0):o.lat;
+  const kind=mag<.25?"sweep":"jab";
+  const side=kind==="sweep"?0:(Math.abs(lat)>.18?Math.sign(lat):
+    ((o.fwd||0)<0?-1:1));
+  const tier=clamp(o.tier||0,0,3),handles=o.handles||75;
+  const defDist=o.defDist==null?9:o.defDist;
+  const stayDown=clamp(o.stayDown==null?.45:o.stayDown,0,1);
+  const shiftProb=state!=="unused"||kind==="sweep"||defDist>3.2?0:
+    +clamp((.34+tier*.07+(handles-75)*.004)*
+      clamp(1.25-defDist*.18,.45,1.05)*(1-stayDown*.72),0,.72).toFixed(3);
+  const shifted=!!o.shifted,bit=!!o.defenderBit;
+  return {kind,side,state,legal:state==="unused",
+    pivotFootFixed:true,plantedFootLift:0,
+    dribbleAfter:state==="unused"?"unused":"dead",
+    canDrive:state==="unused",canRedribble:false,
+    dur:kind==="sweep"?.42:.38,window:.78,
+    shiftProb,shifted,
+    driveSide:side?-side:0,
+    firstStepBonus:state!=="unused"?0:bit?2.7:shifted?1.85:0,
+    defenderStun:bit?0:shifted?.24:0,
+    openWindow:bit?1.15:shifted?.62:0,
+    freeBlowBy:state==="unused"&&(bit||shifted)};}
+/* Inbound passer (ver 1.0.56, Kevin screenshot): standing ready to
+   pass in is grounded idle / triple threat with the ball held in
+   both hands. No looping pass_inbound clip, no pelvis hover, no
+   dribble pose before the pass actually leaves. Pure model. */
+function inboundPasserModel(o){
+  o=o||{};const ready=!!(o.hasBall&&o.inboundHold);
+  const dir=o.dir||1,courtL=o.courtL||13,courtW=o.courtW||7;
+  const x=dir*(courtL+.55),z=o.z==null?.95:o.z;
+  const mates=[[dir*8.2,-4.4],[dir*5.6,4.4]];
+  return {ready,grounded:ready,rootY:ready?0:null,
+    x:+x.toFixed(2),z,baseline:dir*courtL,
+    outOfBounds:Math.abs(x)>courtL,
+    teammatesInBounds:mates.every(m=>Math.abs(m[0])<courtL&&
+      Math.abs(m[1])<courtW),teammateSpots:mates,
+    pose:ready?"triple-threat":null,clip:ready?null:undefined,
+    mocapWeight:ready?0:null,ballSync:ready?"both":null,
+    soleGroundContact:ready,hover:ready?false:null};}
 /* Dive recovery (ver 1.0.30): slide_exit clip, not the roll.
    Air -> slide_start, slide -> slide_loop, recovery ->
    slide_exit scrubbed over the exit window (secured = quicker
@@ -5561,7 +5612,7 @@ function pivotModel(o){
    mocap crossfade/layer/root-scale fight. Pure for tests. */
 function groundedHoldModel(o){
   o=o||{};const hold=!!(o.hasBall&&(o.fake||o.pickedUp||
-    o.tripleThreat));
+    o.tripleThreat||o.inbound));
   return {hold,mocapWeight:hold?0:null,crossfade:hold?0:null,
     layerWeight:hold?0:null,rootScaleLerp:hold?0:null,
     soleGroundContact:hold,ballSync:hold?"both":null};}
@@ -7818,47 +7869,273 @@ const teammates=p=>players.filter(q=>q.team===p.team&&q!==p);
 const opponents=p=>players.filter(q=>q.team!==p.team);
 function nearestOpp(p){let b=null,bd=1e9;opponents(p).forEach(q=>{const d=dist2d(p.pos,q.pos);if(d<bd){bd=d;b=q;}});return{who:b,d:bd};}
 
-/* Smooth inbound flow: players jog to their spots over ~0.8s while
-   the scorer celebrates — no teleport cut after a make/violation. */
-function startTransition(targets,dur){
-  G.transT=0;G.transDur=dur||.8;
-  targets.forEach(t=>{t.p.transFrom=t.p.pos.clone();
-    t.p.transTo={x:t.x,z:t.z};t.p.transFaceFrom=t.p.face;
-    t.p.transFaceTo=t.face;});}
+/* Inbound continuity (ver 1.0.57, Kevin): after a score / dead ball
+   players are NOT reset like chess pieces. They keep their current
+   positions and velocity, turn, and jog/sprint on individual curved
+   paths to the nearest sensible inbound spots, at individual delays
+   and durations matched to distance. One safety stays near the
+   inbounder, one worker screens / V-cuts / backdoors, defenders deny.
+   Nobody runs away and leaves the inbounder trapped. Reset-phase
+   sprinting costs no turbo. Pure models below; balanceTests reads
+   them. */
+function inboundAssignmentModel(items,spots){
+  /* items: [{x,z,fit}] spots: [{x,z}] -> min-travel permutation.
+     3v3 groups only, so full permutation search is trivial. */
+  const n=Math.min(items.length,spots.length);
+  let best=null;
+  const perm=(arr,l)=>{
+    if(l===arr.length){
+      let total=0,max=0;const pairs=[];
+      for(let i=0;i<n;i++){
+        const d=Math.hypot(items[i].x-spots[arr[i]].x,
+          items[i].z-spots[arr[i]].z);
+        total+=d-(items[i].fit||0);max=Math.max(max,d);
+        pairs.push({item:i,spot:arr[i],dist:+d.toFixed(2)});}
+      if(!best||total<best.total)best={pairs,total:+total.toFixed(2),
+        max:+max.toFixed(2)};
+      return;}
+    for(let i=l;i<arr.length;i++){
+      [arr[l],arr[i]]=[arr[i],arr[l]];perm(arr,l+1);
+      [arr[l],arr[i]]=[arr[i],arr[l]];}};
+  perm(spots.map((_,i)=>i),0);
+  return best||{pairs:[],total:0,max:0};}
+function inboundJogModel(o){
+  o=o||{};
+  const dist=o.dist||0,tier=clamp(o.tier==null?1:o.tier,0,3);
+  const role=o.role||"mate";
+  /* reaction stagger: scorer celebrates a beat, inbounder goes
+     first, everyone else reads and turns — never synchronized */
+  const react=[.42,.3,.2,.12][tier];
+  const delay=role==="scorer"?.3+react*.4:
+    role==="inbounder"?.04:
+    react*.55+((o.idx||0)*37%5)*.045;
+  /* grounded jog/sprint pace by distance: short = jog in,
+     long = sprint into place. Speed is real ground speed, so
+     the run gait (native stride rates) matches travel. */
+  const pace=dist<2?2.2:dist<5?3.2:3.9; /* avg pace; peak ~1.57x */
+  const dur=clamp(dist/pace,.38,7);
+  return {dist:+dist.toFixed(2),delay:+delay.toFixed(2),
+    dur:+dur.toFixed(2),pace,
+    avgSpeed:+(dist/Math.max(dur,.01)).toFixed(2),
+    peakSpeed:+Math.min(6.4,pace*1.5).toFixed(2),
+    turboCost:0,grounded:true,gait:pace>=3.7?"sprint":
+      pace>=2.9?"jog":"walk"};}
+function inboundPathModel(o,k){
+  /* cubic path: leaves along current velocity (continuity, no
+     snap-turn), curves through a lane offset, arrives facing the
+     spot. k in [0,1] already eased by caller for speed profile. */
+  const fx=o.from.x,fz=o.from.z,tx=o.to.x,tz=o.to.z;
+  const dx=tx-fx,dz=tz-fz,dist=Math.hypot(dx,dz)||1;
+  const ux=dx/dist,uz=dz/dist;
+  const v0=o.vel||{x:0,z:0};
+  const vAlong=clamp(v0.x*ux+v0.z*uz,-1.2,3.2);
+  const c1x=fx+(ux*vAlong+(-uz)*(o.curve||0))*.35;
+  const c1z=fz+(uz*vAlong+(ux)*(o.curve||0))*.35;
+  const c2x=tx-ux*Math.min(.7,dist*.18)+(-uz)*(o.curve||0)*.4;
+  const c2z=tz-uz*Math.min(.7,dist*.18)+(ux)*(o.curve||0)*.4;
+  const u=1-k;
+  const x=u*u*u*fx+3*u*u*k*c1x+3*u*k*k*c2x+k*k*k*tx;
+  const z=u*u*u*fz+3*u*u*k*c1z+3*u*k*k*c2z+k*k*k*tz;
+  const ddx=3*u*u*(c1x-fx)+6*u*k*(c2x-c1x)+3*k*k*(tx-c2x);
+  const ddz=3*u*u*(c1z-fz)+6*u*k*(c2z-c1z)+3*k*k*(tz-c2z);
+  return {x,z,dx:ddx,dz:ddz};}
+function inboundHelpModel(o){
+  /* Smart inbound reads. Geometry is relative to the inbounder:
+     inward = into the court, lateral = along the boundary.
+     Safety stays in help range; worker answers denial with a
+     screen, V-cut or backdoor; smothered = both come closer and
+     the worker screens then slips short. Tier = reaction speed,
+     timing quality and how clean the read is. */
+  o=o||{};
+  const tier=clamp(o.tier==null?1:o.tier,0,3);
+  const quality=[.45,.65,.85,1][tier];
+  const react=[.55,.38,.22,.1][tier];
+  const h=o.handler||{x:0,z:0};
+  let ix=o.inward?o.inward.x:1,iz=o.inward?o.inward.z:0;
+  const il=Math.hypot(ix,iz)||1;ix/=il;iz/=il;
+  const lx=-iz,lz=ix,side=o.side||1;
+  const t=o.t||0,smothered=!!o.smothered;
+  const clampPt=(x,z)=>({x:+clamp(x,-12.45,12.45).toFixed(2),
+    z:+clamp(z,-6.45,6.45).toFixed(2)});
+  const at=(fwd,lat)=>clampPt(h.x+ix*fwd+lx*lat,h.z+iz*fwd+lz*lat);
+  const safety=at(smothered?2.7:3.7,side*(smothered?1.5:2.35));
+  const safetyDist=Math.hypot(safety.x-h.x,safety.z-h.z);
+  let mode=o.workerMode||"vcut";
+  if(o.safetyTopLocked&&o.helpAway)mode="backdoor";
+  else if(o.safetyDenied||smothered)mode="screen";
+  else if(o.workerDenied)mode="vcut";
+  const sellEnd=react+.48,burstEnd=sellEnd+.85;
+  const phase=t<react?"read":t<sellEnd?"sell":
+    t<burstEnd?"burst":"settle";
+  let worker,screenSet=false;
+  if(mode==="screen"){
+    if(phase==="read"||phase==="sell"){
+      /* go set it on the safety's defender, handler side */
+      const sd=o.safetyDef||at(3.4,side*1.6);
+      worker=clampPt(sd.x+(safety.x-sd.x)*.32-ix*.15,
+        sd.z+(safety.z-sd.z)*.32-iz*.15);
+      screenSet=phase==="sell"&&
+        Math.hypot((o.workerPos||worker).x-worker.x,
+          (o.workerPos||worker).z-worker.z)<.8;
+    }else{
+      /* slip short to the other side: second catch option */
+      worker=at(smothered?2.2:2.9,-side*(smothered?1.6:2.1));}
+  }else if(mode==="backdoor"){
+    worker=phase==="sell"?at(4.6,side*3.1):
+      at(6.4,side*.9); /* top-locked: punish behind him */
+  }else{ /* vcut: sell away, burst back to the ball side */
+    worker=phase==="read"||phase==="sell"?
+      at(5.4,side*3.5):at(3.2,-side*2.5);}
+  const workerDist=Math.hypot(worker.x-h.x,worker.z-h.z);
+  return {mode,phase,tier,quality,react,safety,worker,
+    safetyDist:+safetyDist.toFixed(2),
+    workerDist:+workerDist.toFixed(2),
+    safetyInHelp:safetyDist<=5.2,workerInHelp:workerDist<=7.2,
+    screenSet,smothered,
+    passWindow:phase==="burst"||phase==="settle",
+    sprint:phase==="burst"||mode==="backdoor"};}
+function inboundDenialModel(o){
+  /* Defenders deny, they do not chase the ball out of bounds:
+     man defenders sit in the passing lane between inbounder and
+     receiver, third man pressures the boundary / protects rim.
+     Tier = how tight and how early the denial is. */
+  o=o||{};
+  const tier=clamp(o.tier==null?1:o.tier,0,3);
+  const quality=[.45,.65,.85,1][tier];
+  const h=o.handler||{x:0,z:0},r=o.receiver||{x:0,z:0};
+  const deny=.42+quality*.34; /* fraction receiver -> handler */
+  const lat=(o.side||1)*(.12+quality*.18);
+  const vx=h.x-r.x,vz=h.z-r.z,vl=Math.hypot(vx,vz)||1;
+  const x=r.x+vx*deny+(-vz/vl)*lat;
+  const z=r.z+vz*deny+(vx/vl)*lat;
+  return {x:+clamp(x,-12.45,12.45).toFixed(2),
+    z:+clamp(z,-6.45,6.45).toFixed(2),
+    deny:+deny.toFixed(2),quality,inBounds:true,
+    handInLane:quality>=.65};}
+function startTransition(targets){
+  G.transT=0;let total=0;
+  targets.forEach(t=>{
+    const dist=Math.hypot(t.x-t.p.pos.x,t.z-t.p.pos.z);
+    const jog=inboundJogModel({dist,tier:aiTier(t.p),
+      role:t.role,idx:t.p.idx});
+    t.p.transFrom=t.p.pos.clone();
+    t.p.transTo={x:t.x,z:t.z};
+    t.p.transFaceFrom=t.p.face;t.p.transFaceTo=t.face;
+    t.p.transDelay=jog.delay;t.p.transDurP=jog.dur;
+    t.p.transVel={x:t.p.vel.x,z:t.p.vel.z};
+    /* lane curve: bow away from court center / traffic, small */
+    const side=t.p.pos.z>=0?1:-1;
+    t.p.transCurve=clamp(dist*.14,0,.85)*side*
+      ((t.p.idx%2)?1:-.7);
+    t.p.transRole=t.role||"mate";
+    total=Math.max(total,jog.delay+jog.dur);});
+  G.transDur=total;
+  return total;}
 function stepTransitionClock(dt){
   if(G.transDur>0){G.transT+=dt;
-    if(G.transT>=G.transDur+.05){G.transDur=0;
-      /* watchdog: nobody stays on a transition path past its clock */
+    if(G.transT>=G.transDur+.4){G.transDur=0;
+      /* failsafe only: a path that somehow never finished settles
+         on its spot instead of stranding a man mid-court */
       players.forEach(q=>{if(q.transTo){q.pos.x=q.transTo.x;
         q.pos.z=q.transTo.z;q.transTo=null;q.speedNow=0;
         q.vel.set(0,0,0);}});}}}
+function buildInboundPlan(offTeam,handler,spot,inward,side){
+  /* Roles by fit + travel: safety = handles/nearest help spot,
+     worker = the other mate (screen/cut). Defenders assigned to
+     denial spots by nearest travel. Spots are help spots near
+     the inbounder, never far outlets that abandon him. */
+  const mates=players.filter(q=>q.team===offTeam&&q!==handler);
+  const defs=players.filter(q=>q.team!==offTeam);
+  const help=inboundHelpModel({handler:spot,inward,side,tier:1,t:0});
+  const mateSpots=[help.safety,help.worker];
+  const mateAssign=inboundAssignmentModel(
+    mates.map(m=>({x:m.pos.x,z:m.pos.z,
+      fit:(m.def.r.handles-75)*.012})),
+    mateSpots);
+  const safety=mates[mateAssign.pairs.find(pr=>pr.spot===0).item];
+  const worker=mates.find(m=>m!==safety);
+  const denialSpots=[help.safety,help.worker].map((r,i)=>
+    inboundDenialModel({handler:spot,receiver:r,side:i? -side:side,
+      tier:1}));
+  const pressure={x:clamp(spot.x+inward.x*1.5,-12.45,12.45),
+    z:clamp(spot.z+inward.z*1.5,-6.45,6.45)};
+  const defSpots=[denialSpots[0],denialSpots[1],pressure];
+  const defAssign=inboundAssignmentModel(
+    defs.map(d=>({x:d.pos.x,z:d.pos.z})),defSpots);
+  const faceTo=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
+  const targets=[{p:handler,x:spot.x,z:spot.z,role:"inbounder",
+    face:Math.atan2(inward.x,inward.z)}];
+  mates.forEach(m=>{
+    const s=m===safety?help.safety:help.worker;
+    targets.push({p:m,x:s.x,z:s.z,
+      role:m===safety?"safety":"worker",
+      face:faceTo(s,spot)});});
+  const denyMan={};
+  defAssign.pairs.forEach(pr=>{
+    const d=defs[pr.item],s=defSpots[pr.spot];
+    const man=pr.spot===0?safety:pr.spot===1?worker:handler;
+    denyMan[d.idx]=man;
+    targets.push({p:d,x:s.x,z:s.z,
+      role:pr.spot===2?"pressure":"deny",
+      face:faceTo(s,man===handler?spot:
+        pr.spot===0?help.safety:help.worker)});});
+  return {offTeam,handler,safety,worker,spot,inward,side,denyMan,
+    targets,startedAt:G.time,readyAt:null,mode:help.mode,
+    smothered:false,passed:false};}
+function startInboundJog(plan){
+  G.inboundPlan=plan;
+  plan.targets.forEach(t=>{t.p.inboundRole=t.role;});
+  const dur=startTransition(plan.targets);
+  plan.readyAt=G.time+dur;
+  return dur;}
 /* formation after a make / violation / start: offense checks it up top */
+function clearForInbound(p){
+  /* stale possession state clears; position, velocity and
+     celebration carry over — continuity, not a chess reset */
+  p.vy=Math.min(p.vy,0);p.stun=0;p.fall=0;p.dive=null;p.dazed=0;
+  p.anim={};p.stealContact=null;p.blockContact=null;
+  p.pendingBlock=null;p.stealPose=null;p.brace=null;p.biteAt=0;
+  p.defDrift=null;p.defDriftT=0;p.trickBuffer=null;p.reachRecover=0;
+  p.bitFake=0;p.fakeReward=0;p.openTimer=0;p.blockAir=false;
+  p.screenPhase=null;p.screenPlan=null;p.screenFor=null;p.screenT=0;
+  p.screenCover=null;p.screenCoverT=0;p.screenCoverOn=null;
+  p.screenCoverScr=null;p.screenReacted=false;p.screenRescreens=0;
+  p.screenShort=false;p.inboundScreen=false;}
 function resetFormation(offTeam,reason){
   G.pendingTakeout=null;G.reboundLive=false;G.pendingRebound=null;
-  G.possession=offTeam;G.clock=possessionClock();G.clockFrozen=false;G.deadTimer=reason==="start"?0:2.0; /* inbound ready time */
+  G.possession=offTeam;G.clock=possessionClock();G.clockFrozen=false;
   const d=attackDir(offTeam);
-  const spots={off:[[d*3.4,0],[d*7.6,-4.6],[d*8.6,4.2]],
-               def:[[d*4.6,.4],[d*8.4,-3.6],[d*9.4,3.2]]};
-  let oi=0,di=0;const targets=[];
-  players.forEach(p=>{p.vel.set(0,0,0);p.vy=0;p.stun=0;p.fall=0;p.dive=null;p.dazed=0;p.anim={};
-    p.stealContact=null;p.blockContact=null;p.pendingBlock=null;
-    p.stealPose=null;p.brace=null;p.biteAt=0;
-    p.defDrift=null;p.defDriftT=0;p.trickBuffer=null;p.reachRecover=0;
-    p.bitFake=0;p.fakeReward=0;p.openTimer=0;p.blockAir=false;
-    p.screenPhase=null;p.screenPlan=null;p.screenFor=null;p.screenT=0;
-    p.screenCover=null;p.screenCoverT=0;p.screenCoverOn=null;p.screenCoverScr=null;
-    p.screenReacted=false;p.screenRescreens=0;p.screenShort=false;
-    const s=p.team===offTeam?spots.off[oi++]:spots.def[di++];
-    const face=p.team===offTeam?d*Math.PI/2:-d*Math.PI/2;
-    if(reason==="start"){p.pos.set(s[0],0,s[1]);p.face=face;p.y=0;p.transTo=null;}
-    else targets.push({p,x:s[0],z:s[1],face});});
-  if(targets.length)startTransition(targets,1.15);
-  const handler=players.find(p=>p.team===offTeam);
+  if(reason==="start"){
+    /* match start is the one necessary set formation */
+    G.inboundPlan=null;G.deadTimer=0;
+    const spots={off:[[d*3.4,0],[d*7.6,-4.6],[d*8.6,4.2]],
+                 def:[[d*4.6,.4],[d*8.4,-3.6],[d*9.4,3.2]]};
+    let oi=0,di=0;
+    players.forEach(p=>{clearForInbound(p);p.vel.set(0,0,0);
+      const sp=p.team===offTeam?spots.off[oi++]:spots.def[di++];
+      p.pos.set(sp[0],0,sp[1]);p.y=0;p.transTo=null;
+      p.face=p.team===offTeam?d*Math.PI/2:-d*Math.PI/2;});
+    const handler=players.find(p=>p.team===offTeam);
+    giveBall(handler);
+    G.controlled=handler.team===0?handler.idx:bestDefender()[0].q.idx;
+    updateControlledLabel();updateTouchLabels();return;}
+  players.forEach(clearForInbound);
+  let plan=G.inboundPlan;
+  if(!plan||plan.offTeam!==offTeam||plan.passed){
+    const handler=players.find(p=>p.team===offTeam);
+    plan=buildInboundPlan(offTeam,handler,
+      {x:d*3.4,z:COURT.W+.55},{x:0,z:-1},d);}
+  const dur=startInboundJog(plan);
+  G.deadTimer=Math.max(1.6,dur+.5);
+  const handler=plan.handler;
   giveBall(handler);
+  handler.inboundHold=true;
+  handler.inboundFace=Math.atan2(plan.inward.x,plan.inward.z);
   if(handler.team===0)G.controlled=handler.idx;
   else G.controlled=bestDefender()[0].q.idx;
-  if(reason!=="start")showPrompt(handler.team===0?
-    "GET READY — your ball, check it up top":"GET READY — defense, match up!",1.9);
+  showPrompt(handler.team===0?
+    "INBOUND — you can't move, pass it in. Safety + screen/cut coming":
+    "INBOUND — deny the safety, watch the screen/cut",2.2);
   updateControlledLabel();updateTouchLabels();
 }
 function nearestDefenderToBall(){
@@ -7879,6 +8156,7 @@ function outOfBounds(){
   feed("OUT — OFF "+(team===0?"HOME":"AWAY"),"CHECK BALL: "+(other===0?"HOME":"AWAY"));
   callout("OUT OF BOUNDS");
   G.state="dead";G.deadTimer=1.95;G.pendingTakeout=null;G.pendingPossession=other;G.clockFrozen=false;G.pendingRebound=null;
+  queueInboundJog(other,"reset");
   ball.mode="dead";ball.owner=null;players.forEach(q=>q.hasBall=false);
 }
 function containBall(){
@@ -7918,6 +8196,8 @@ function clearStaleMotion(p){
   p.stealContact=null;p.blockContact=null;
   p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;
   p.spaceMove=null;p.closeout=null;p.stunt=null;p.laneMode=null;p.laneBlend=0;p.closeHandUntil=0;
+  p.triple=null;p.tripleT=0;p.cpuTriple=null;p.inboundHold=false;
+  p.biteDriveUntil=0;p.biteDefender=null;
   p.dribbleState="unused";p.fakeCount=0;p.fakeGoUntil=0;
   p.anim.shoot=0;p.anim.fake=0;p.anim.trick=0;p.trickWindow=0;p.lobCut=0;p.shotFaceHold=0;p._shotChestYaw=0;
   if(p.y<=.05){p.defDrift=null;p.defDriftT=0;p.pendingBlock=null;p.blockAir=false;}
@@ -9439,7 +9719,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.53";
+const GAME_VERSION="1.0.57";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -10059,18 +10339,32 @@ function closeTeamSelect(){
   $("teamselect").hidden=true;$("menu").hidden=false;
   buildSetup();menuPose();
   try{$("startbtn").focus({preventScroll:true});}catch(_){}}
-function randomizeTeams(){ /* five shuffled distinct; home captain stays */
+/* Random teams (Kevin 2027-01-01, ver 1.0.54): ALL SIX slots
+   change, HOME captain included — playtesting variety. Pool is
+   the visible Current/Newbies/Legends/Street picks; Mine (saved
+   Create-a-Baller) is excluded. Six distinct, no duplicates. */
+function randomSixPicks(pool,rand){
+  rand=rand||Math.random;
+  const seen=new Set(),uniq=[];
+  pool.forEach(p=>{if(!p||p.tab==="mine")return;
+    const k=p.tab+":"+p.idx;if(seen.has(k))return;
+    seen.add(k);uniq.push(p);});
+  for(let i=uniq.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));
+    const tmp=uniq[i];uniq[i]=uniq[j];uniq[j]=tmp;}
+  return uniq.slice(0,6);}
+function randomizeTeams(){
   AudioSys.init();AudioSys.addConfirm();
-  if(!teamPicks[0]){teamPicks[0]={tab:"mine"};materializeSlot(0);}
   const pool=[];
   ROSTER_TABS.forEach(t=>{if(t[0]==="mine")return;
     visiblePresetPicks(t[0]).forEach(pick=>pool.push(pick));});
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
-    const tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;}
-  const chosen=pool.filter(p=>!pickEq(p,teamPicks[0])).slice(0,5);
-  chosen.forEach((pick,k)=>{const i=k+1;
+  const chosen=randomSixPicks(pool);
+  if(chosen.length<6){AudioSys.errorBuzz();return;}
+  chosen.forEach((pick,i)=>{
     teamPicks[i]=pick;materializeSlot(i);
-    const t=defaultTierFor(pick);if(t!=null)slotTiers[i-1]=t;});
+    const t=defaultTierFor(pick);
+    if(t!=null){if(i===0)captainTier=t;else slotTiers[i-1]=t;}});
+  practicePick=Object.assign({},teamPicks[0]);syncPracticePlayerUI();
+  tsCursor.home=teamPicks[0];tsCursor.away=teamPicks[3];
   refreshPreview();
   teamFocusKey="teamstart";renderTeamSelect();}
 function clearTeams(){
@@ -11893,7 +12187,8 @@ function passReceiverModel(o){
   if(mode!=="hold"&&Math.abs(o.pos.z)>4.6){dz+=-Math.sign(o.pos.z)*.22;
     const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;}
   const runSpeed=mode==="hold"?speed:
-    clamp(Math.max(speed,mode==="advance"?4.2:4.9),4.2,6.6);
+    clamp(Math.max(speed,mode==="advance"?4.2:4.9),4.2,
+      o.speedCap||6.6);
   const travel=mode==="hold"?speed*o.T*.55:
     runSpeed*o.T*(mode==="advance"?.78:.92);
   const maxX=rim.x-dir*1.05; /* catch/through stop short of under-rim */
@@ -11933,6 +12228,12 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   opts=opts||{};
   if(!p.hasBall||p.cool.pass>0)return false;
   p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;p.spaceMove=null;
+  p.triple=null;p.tripleT=0;p.cpuTriple=null;
+  if(p.inboundHold){p.inboundStepIn=1.4;
+    if(G.inboundPlan&&G.inboundPlan.handler===p){
+      G.inboundPlan.passed=true;G.inboundPlan=null;}
+    players.forEach(q=>{q.inboundScreen=false;q.inboundHelp=null;});}
+  p.inboundHold=false;
   p.dribbleState="unused";p.fakeGoUntil=0;
   const target=opts.target||choosePassTarget(p,dirX,dirZ,mag);
   if(!target)return false;
@@ -11978,11 +12279,23 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
      ahead of him (one iteration), so a sprinting receiver is met
      in stride instead of the ball arriving where he was. Alley /
      via passes keep their own targeting. */
-  ball.receiverRun=null;
+  ball.receiverRun=null;ball.passForward=null;
   if(!opts.alleyFor&&!opts.via&&target.team===p.team){
+    const rimF=rimPos(p.team);
+    const defendersBack=opponents(p).filter(q=>
+      dist2d(q.pos,rimF)<dist2d(target.pos,rimF)+1.5).length;
+    const pf=passForwardModel({dist:d0,
+      passerSpeed:Math.hypot(p.vel.x,p.vel.z),
+      receiverSpeed:Math.hypot(target.vel.x,target.vel.z),
+      defendersBack,nearestDef:nearestOpp(target).d,
+      handles:p.def.r.handles});
+    ball.passForward=pf;
+    ball.passRisk=clamp(ball.passRisk+pf.riskAdd,.02,.95);
     const mkRun=TT=>passReceiverModel({dir:attackDir(p.team),
-      rim:rimPos(p.team),pos:target.pos,vel:target.vel,
-      passer:p.pos,T:TT,spotUp:spacingRole(target)==="line"});
+      rim:rimF,pos:target.pos,vel:target.vel,
+      passer:p.pos,T:TT*pf.leadScale,
+      speedCap:pf.catchSpeedCap,
+      spotUp:spacingRole(target)==="line"});
     let run=mkRun(T);
     if(run.forward){ /* iterate to the fixed point: longer lead
          -> longer flight -> receiver further along his lane */
@@ -12019,7 +12332,24 @@ function catchBall(p,wasPass,opts){AudioSys.catchBall&&AudioSys.catchBall();
     p.pickupGather=.24;p.pickupFrom=ball.pos.clone();}
   const securedRebound=!!opts.rebound&&!!G.reboundLive;
   G.reboundLive=false;
+  const pfCatch=wasPass&&from&&from.team===p.team?ball.passForward:null;
   giveBall(p);
+  if(pfCatch&&pfCatch.controlled){
+    /* long sprint chuck: gather under control, speed capped —
+       catch in stride, not full-speed layup teleport */
+    const sp=Math.hypot(p.vel.x,p.vel.z);
+    if(sp>pfCatch.catchSpeedCap){
+      p.vel.x*=pfCatch.catchSpeedCap/sp;
+      p.vel.z*=pfCatch.catchSpeedCap/sp;}
+    p.plant=Math.max(p.plant,pfCatch.gather);
+    p.openTimer=Math.min(p.openTimer,.45);
+    if(pfCatch.bobble>0&&Math.random()<pfCatch.bobble&&
+       nearestOpp(p).d<1.7){
+      looseBall({x:p.vel.x*.55,y:1.6,z:p.vel.z*.55});
+      ball.pos.set(p.pos.x+p.vel.x*.18,.75,p.pos.z+p.vel.z*.18);
+      feed("BOBBLED THE CHUCK","TOO MUCH ON IT");
+      if(p===me())showPrompt("Bobbled the long chuck — recover it!",1.3);
+      return;}}
   /* Loose-ball recovery sets the clock by the NBA rule above
      (defensive/flip 24, offensive off the rim 14, offensive
      no-rim keeps the old clock). Any other catch (pass, clean
@@ -13435,6 +13765,68 @@ function laneDefenseModel(o){
     stayDown:[.25,.45,.65,.82][tier],
     stuntProb:[0,.16,.26,.36][tier],
     closeSpeed:[.8,.92,1.02,1.1][tier]};}
+/* Transition defense (ver 1.0.57, Kevin): priority is protect
+   the rim and whoever is about to score, NOT strict matchup.
+   Jobs by threat: stopBall (goal-side of handler), rim (last
+   line), match (deny most dangerous runner). Assignment is
+   nearest-travel permutation so defenders sprint back goal-side
+   instead of chasing their man from behind. Tier = reaction,
+   sprint commitment and assignment mistakes. Pure model. */
+function transitionDefenseModel(o){
+  o=o||{};
+  const tier=clamp(o.tier==null?1:o.tier,0,3);
+  const quality=[.45,.65,.85,1][tier];
+  const rim=o.rim||{x:11.35,z:0};
+  const handler=o.handler||{x:0,z:0};
+  const hDist=Math.hypot(rim.x-handler.x,rim.z-handler.z);
+  const hSpeed=o.handlerSpeed||0;
+  const runnerAhead=!!o.runnerAhead;
+  const active=hDist>6.2&&(hSpeed>2.2||runnerAhead)||
+    (hDist>8&&hSpeed>1.4);
+  const ux=(rim.x-handler.x)/(hDist||1),uz=(rim.z-handler.z)/(hDist||1);
+  const gap=2.5-quality*.5;
+  const stop={x:handler.x+ux*gap,z:handler.z+uz*gap};
+  const rimSpot={x:rim.x-ux*1.7,z:clamp(handler.z*.45,-2.2,2.2)};
+  const runner=o.runner||handler;
+  /* deny runner: goal-side lane point between handler and runner,
+     biased toward rim so a catch is contested, not a layup line */
+  const match={x:lerp(runner.x,rim.x,.28)+
+      (handler.x-runner.x)*.12*quality,
+    z:lerp(runner.z,rim.z,.28)+(handler.z-runner.z)*.12*quality};
+  const clampPt=q=>({x:+clamp(q.x,-12.55,12.55).toFixed(2),
+    z:+clamp(q.z,-6.55,6.55).toFixed(2)});
+  return {active,tier,quality,
+    react:[.5,.34,.2,.1][tier],
+    sprint:quality>=.65,speedMul:[.82,.94,1.04,1.12][tier],
+    jobs:{stopBall:clampPt(stop),rim:clampPt(rimSpot),
+      match:clampPt(match)},
+    priority:"rim-scorer-over-matchup",
+    recoverWhen:"handler slowed + defenders goal-side"};}
+function passForwardModel(o){
+  /* Pass-forward balance (ver 1.0.57, Kevin): catch in stride
+     stays, full-sprint chuck to a teammate is no longer free.
+     Long pass + sprinting passer/receiver = gather cost, speed
+     cap on catch, added lane risk and bobble chance if a
+     defender is recovering. No defender back still scores, but
+     controlled, not instant full-speed layup teleport. */
+  o=o||{};
+  const dist=o.dist||0;
+  const passerSpeed=o.passerSpeed||0,receiverSpeed=o.receiverSpeed||0;
+  const defendersBack=o.defendersBack||0;
+  const nearestDef=o.nearestDef==null?9:o.nearestDef;
+  const handles=o.handles||75;
+  const chuck=clamp((dist-6.5)/7,0,1);
+  const sprintLoad=clamp((passerSpeed-3.5)/3.5,0,1)*.6+
+    clamp((receiverSpeed-3.5)/3.5,0,1)*.4;
+  const load=clamp(chuck*.65+sprintLoad*.55,0,1);
+  const skill=clamp((handles-70)/30,0,1);
+  return {chuck:+chuck.toFixed(2),load:+load.toFixed(2),
+    catchSpeedCap:+(6.2-load*2.1+skill*.4).toFixed(2),
+    gather:+(load*.42*(1-skill*.35)).toFixed(2),
+    riskAdd:+(load*.16*(defendersBack?1:.55)).toFixed(3),
+    leadScale:+(1-load*.22).toFixed(2),
+    bobble:+(nearestDef<2.2?load*.12*(1-skill*.5):0).toFixed(3),
+    controlled:load>.25};}
 function startPumpFake(p){
   faceRimNow(p);
   const fakeModel=pumpFakeDribbleModel(
@@ -13530,6 +13922,89 @@ function startPumpFake(p){
     else p.cpuFakeGo={t:.85,ang:rimA+rand(-.7,.7)};}
   return true;
 }
+function startTripleThreat(p,dirX,dirZ,tier,opts){
+  opts=opts||{};
+  if(!p.hasBall||p.pickedUp||p.dribbleState!=="unused"||
+     p.stun>0||p.fall>0||p.y>.05)return false;
+  if((p.speedNow||0)>2.45&&!opts.ai)return false;
+  const rim=rimPos(p.team),dRim=dist2d(p.pos,rim)||1;
+  const toRim={x:(rim.x-p.pos.x)/dRim,z:(rim.z-p.pos.z)/dRim};
+  const sideV={x:-toRim.z,z:toRim.x};
+  const mag=Math.hypot(dirX||0,dirZ||0);
+  const dx=mag>.01?dirX/mag:0,dz=mag>.01?dirZ/mag:0;
+  const lat=dx*sideV.x+dz*sideV.z,fwd=dx*toRim.x+dz*toRim.z;
+  const near=nearestOpp(p);
+  const stay=near.who?laneDefenseModel({tier:aiTier(near.who)}).stayDown:.45;
+  let model=tripleThreatModel({state:p.dribbleState,dirX:dx,dirZ:dz,
+    lat,fwd,tier:tier||0,handles:p.def.r.handles,
+    defDist:near.d,stayDown:stay});
+  const shifted=model.kind==="jab"&&near.who&&near.d<3.2&&
+    Math.random()<model.shiftProb;
+  model=tripleThreatModel({state:p.dribbleState,dirX:dx,dirZ:dz,
+    lat,fwd,tier:tier||0,handles:p.def.r.handles,
+    defDist:near.d,stayDown:stay,shifted});
+  const pf=pivotModel({face:p.face,bodyX:p.pos.x,bodyZ:p.pos.z});
+  p.triple={kind:model.kind,side:model.side,dirX:dx,dirZ:dz,
+    lat,fwd,shifted,defender:near.who,model,
+    pivotFoot:{x:pf.footX,z:pf.footZ},
+    until:G.time+model.window,driveUsed:false};
+  p.tripleT=model.dur;p.inboundHold=false;
+  p.plant=Math.max(p.plant,.24);p.vel.x*=.18;p.vel.z*=.18;
+  p.speedNow=Math.hypot(p.vel.x,p.vel.z);
+  p.face=Math.atan2(toRim.x,toRim.z);
+  if(shifted&&near.who){
+    near.who.stun=Math.max(near.who.stun,model.defenderStun);
+    near.who.plant=Math.max(near.who.plant,.28);
+    p.openTimer=Math.max(p.openTimer,model.openWindow);}
+  const label=model.kind==="sweep"?"BALL SWEEP — PIVOT":
+    model.side<0?"JAB LEFT":"JAB RIGHT";
+  stylePoints(p,label,model.kind==="sweep"?150:250);
+  if(p===me())showPrompt(model.kind==="sweep"?
+    "Sweep — pivot foot planted, dribble still live":
+    shifted?"He shifted — go the other way!":
+    "He stayed down — no free blow-by",1.25);
+  AudioSys.squeak&&AudioSys.squeak();
+  return true;}
+function startTripleDrive(p,mx,mz,opts){
+  opts=opts||{};const tr=p.triple;
+  if(!p.hasBall||p.pickedUp||p.dribbleState!=="unused")return false;
+  const mag=Math.hypot(mx,mz);if(mag<.4)return false;
+  const rim=rimPos(p.team),dRim=dist2d(p.pos,rim)||1;
+  const toRim={x:(rim.x-p.pos.x)/dRim,z:(rim.z-p.pos.z)/dRim};
+  const sideV={x:-toRim.z,z:toRim.x};
+  const ux=mx/mag,uz=mz/mag;
+  const lat=ux*sideV.x+uz*sideV.z;
+  const bite=!!(opts.bite||(p.biteDefender&&
+    G.time<(p.biteDriveUntil||0)&&
+    (p.biteDefender.bitFake>0||p.biteDefender.y>.08||
+     p.biteDefender.land>.08)));
+  const opposite=!!(tr&&tr.side&&lat*tr.side<-.28);
+  const sweepGo=!!(tr&&tr.kind==="sweep"&&
+    ux*toRim.x+uz*toRim.z>.25);
+  if(tr&&!opposite&&!sweepGo&&!bite)return false;
+  const model=tripleThreatModel({state:p.dribbleState,
+    dirX:tr?tr.dirX:ux,dirZ:tr?tr.dirZ:uz,
+    lat:tr?tr.lat:lat,fwd:tr?tr.fwd:1,
+    shifted:!!(tr&&tr.shifted),defenderBit:bite});
+  if(!model.freeBlowBy&&!sweepGo)return false;
+  markDribbleLive(p); /* opposite move = first legal dribble */
+  const burst=model.firstStepBonus+(sweepGo?.7:0);
+  const bx=ux*.72+toRim.x*.28,bz=uz*.72+toRim.z*.28;
+  const bl=Math.hypot(bx,bz)||1;
+  p.vel.x+=bx/bl*burst;p.vel.z+=bz/bl*burst;
+  p.face=Math.atan2(bx,bz);p.plant=Math.max(p.plant,.1);
+  p.openTimer=Math.max(p.openTimer,model.openWindow);
+  if(tr&&tr.defender&&tr.shifted){
+    tr.defender.plant=Math.max(tr.defender.plant,.34);}
+  const name=bite?"PUMP FAKE — DRIVE BY!":
+    tr&&tr.side<0?"FEINT LEFT, GO RIGHT!":
+    tr&&tr.side>0?"FEINT RIGHT, GO LEFT!":"SWEEP AND GO!";
+  stylePoints(p,name,bite?650:550,{crown:bite||!!(tr&&tr.shifted)});
+  if(p===me())showPrompt(name,1.15);
+  p.triple=null;p.tripleT=0;p.cpuTriple=null;
+  p.biteDriveUntil=0;p.biteDefender=null;p.fakeGoUntil=0;
+  if(p.anim.fake>0)p.anim.fake=0;
+  return true;}
 function tryShootRelease(p){
   if(p.spaceMove&&p.spaceMove.kind==="stepback"&&p.spaceMove.shoot){
     const held=G.time-(p.trickStartAt||G.time);
@@ -13604,6 +14079,13 @@ function tryTrick(p,dirX,dirZ,tier){
     return;}
   if(!p.hasBall){p.cool.trick=.85;p.cutBurst=.45;AudioSys.whoosh();return;}
   if(p.pickedUp){if(p===me())showPrompt("Dribble picked up — pivot, pass or shoot!",1.2);return;}
+  if(p.dribbleState==="unused"&&(p.speedNow||0)<=2.45){
+    /* pre-dribble Trick = triple-threat jab/feint or neutral
+       sweep/pivot; dribble stays unused, pivot foot planted.
+       Mobile swipe direction is the jab direction. */
+    const sw=p===me()?input.trickSwipe:null;
+    if(sw){dirX=sw.x;dirZ=sw.z;input.trickSwipe=null;}
+    if(startTripleThreat(p,dirX,dirZ,tier))return;}
   markDribbleLive(p); /* a trick puts the ball on the floor */
   if(p.anim.fake>0)p.anim.fake=Math.min(p.anim.fake,.12); /* fake-and-go */
   const rim=rimPos(p.team),dRim=dist2d(p.pos,rim)||1;
@@ -15449,37 +15931,65 @@ function showShotProb(prob,label){
    Teams set in transition: outlet lanes upcourt, defense getting back. */
 function takeOutAfterScore(scoringTeam){
   const off=1-scoringTeam,dir=attackDir(scoringTeam); /* scored rim side */
-  G.possession=off;G.clock=possessionClock();G.clockFrozen=false;G.pendingRebound=null;G.deadTimer=1.9; /* inbound ready time */
+  G.possession=off;G.clock=possessionClock();G.clockFrozen=false;
+  G.pendingRebound=null;
   const rim=rimPos(scoringTeam);
   const nearestTo=(team,x,z)=>players.filter(q=>q.team===team)
     .sort((a,b)=>Math.hypot(a.pos.x-x,a.pos.z-z)-Math.hypot(b.pos.x-x,b.pos.z-z))[0];
-  /* user takes it out when home concedes; user picks up the handler
-     when home scores — control stays sensible both ways */
   const handler=off===0?players[0]:nearestTo(off,rim.x,rim.z);
   const pickUp=scoringTeam===0?players[0]:nearestTo(scoringTeam,dir*8.6,0);
-  const takeZ=handler.pos.z>=0?.95:-.95;
-  players.forEach(q=>{q.vel.set(0,0,0);q.vy=0;q.stun=0;q.fall=0;q.dive=null;
-    q.anim={};q.fadeDir=null;q.stealContact=null;q.blockContact=null;
-    q.pendingBlock=null;q.defDrift=null;q.defDriftT=0;q.trickBuffer=null;
-    q.reachRecover=0;q.bitFake=0;q.fakeReward=0;q.openTimer=0;q.blockAir=false;
-    if(q.team===scoringTeam){if(q.celebrate>0)
-        q.celebrate=Math.max(q.celebrate,q===G.lastScorerPlayer?1.15:.8);
-      else startCelebration(q,q===G.lastScorerPlayer?"shooter":"team");}});
-  const targets=[{p:handler,x:dir*(COURT.rimX+.55),z:takeZ,face:-dir*Math.PI/2},
-    {p:pickUp,x:dir*8.6,z:takeZ*.55,face:dir*Math.PI/2}];
-  const outlets=[[dir*8.2,-4.4],[dir*5.6,4.4]];let oi=0;
-  players.filter(q=>q.team===off&&q!==handler).forEach(q=>{
-    const s=outlets[oi++];targets.push({p:q,x:s[0],z:s[1],face:-dir*Math.PI/2});});
-  const back=[[dir*2.4,-3.2],[dir*-3.6,3.0]];let bi=0;
-  players.filter(q=>q.team===scoringTeam&&q!==pickUp).forEach(q=>{
-    const s=back[bi++];targets.push({p:q,x:s[0],z:s[1],face:dir*Math.PI/2});});
-  startTransition(targets,1.1);
-  giveBall(handler);
+  players.forEach(q=>{clearForInbound(q);
+    if(q.team===scoringTeam&&q.celebrate<=0)
+      startCelebration(q,q===G.lastScorerPlayer?"shooter":"team");});
+  let plan=G.inboundPlan;
+  if(!plan||plan.offTeam!==off||plan.handler!==handler||plan.passed){
+    const takeZ=handler.pos.z>=0?.95:-.95;
+    const spot=inboundPasserModel({hasBall:true,inboundHold:true,
+      dir,courtL:COURT.L,courtW:COURT.W,z:takeZ});
+    /* inward = push direction upcourt; safety on handler's side */
+    plan=buildInboundPlan(off,handler,{x:spot.x,z:spot.z},
+      {x:-dir,z:0},-dir*Math.sign(takeZ));}
+  /* scorer keeps celebrating a beat, then jogs back; nobody
+     teleports and nobody abandons the inbounder */
+  plan.targets.forEach(t=>{
+    if(t.p.team===scoringTeam&&t.p.celebrate>0)t.role="scorer";});
+  const dur=startInboundJog(plan);
+  G.deadTimer=Math.max(1.7,dur+.5);
+  giveBall(handler);handler.inboundHold=true;
+  handler.inboundFace=Math.atan2(plan.inward.x,plan.inward.z);
   G.controlled=off===0?handler.idx:pickUp.idx;
   updateControlledLabel();updateTouchLabels();
   feed("LOSER'S BALL",(off===0?"HOME":"AWAY")+" TAKES IT OUT");
-  showPrompt(off===0?"GET READY — loser's ball, take it out and push it up!":
-    "GET READY — loser's ball, they take it out. Get back on defense!",1.9);
+  showPrompt(off===0?
+    "INBOUND — pass it in, safety + screen/cut help is coming":
+    "INBOUND — deny the safety, watch the screen/cut",2.2);
+}
+function queueInboundJog(offTeam,kind){
+  /* Continuity wherever after a score / dead ball: players start
+     jogging to inbound help/denial spots DURING the dead-ball
+     beat (celebration, whistle), so takeout/reset only continues
+     the run instead of resetting pieces. No turbo cost. */
+  if(G.mode==="practice")return;
+  const dir=kind==="takeout"?attackDir(1-offTeam):attackDir(offTeam);
+  const rim=rimPos(1-offTeam);
+  const nearestTo=(team,x,z)=>players.filter(q=>q.team===team)
+    .sort((a,b)=>Math.hypot(a.pos.x-x,a.pos.z-z)-Math.hypot(b.pos.x-x,b.pos.z-z))[0];
+  const handler=kind==="takeout"?
+    (offTeam===0?players[0]:nearestTo(offTeam,rim.x,rim.z)):
+    players.find(p=>p.team===offTeam);
+  let spot,inward,side;
+  if(kind==="takeout"){
+    const takeZ=handler.pos.z>=0?.95:-.95;
+    const sp=inboundPasserModel({hasBall:true,inboundHold:true,
+      dir,courtL:COURT.L,courtW:COURT.W,z:takeZ});
+    spot={x:sp.x,z:sp.z};inward={x:-dir,z:0};
+    side=-dir*Math.sign(takeZ);
+  }else{
+    spot={x:dir*3.4,z:COURT.W+.55};inward={x:0,z:-1};side=dir;}
+  const plan=buildInboundPlan(offTeam,handler,spot,inward,side);
+  plan.targets.forEach(t=>{
+    if(t.p.team!==offTeam&&t.p.celebrate>0)t.role="scorer";});
+  startInboundJog(plan);
 }
 /* ---------------- scoring / possession flow ---------------- */
 function onScore(team,pts,shot){
@@ -15598,6 +16108,7 @@ function onScore(team,pts,shot){
   if(checkWin())return;
   G.state="dead";G.deadTimer=1.95;G.pendingPossession=1-team;
   G.pendingTakeout=team; /* loser's ball: conceding team takes it out */
+  queueInboundJog(1-team,"takeout"); /* run into place during the beat */
   G.defenseContext=team===0;G.transitionReason=team===0?"scored-get-back":"conceded-takeout";
 }
 function checkWin(){
@@ -15613,6 +16124,7 @@ function shotClockViolation(){
   feed(possessionClock()+"-SECOND VIOLATION",G.possession===0?"HOME":"AWAY");
   G.pendingRebound=null;
   G.state="dead";G.deadTimer=1.9;G.pendingTakeout=null;G.pendingPossession=1-G.possession;
+  queueInboundJog(G.pendingPossession,"reset");
 }
 function startWinnerReplay(winner){
   G.winBeat=null;
@@ -16278,6 +16790,27 @@ function cpuStealDecision(p,handler,opts){
   const tend=archOf(p).tend.steal||1;
   return Math.random()<clamp(model.attemptProb*tend*
     (opts.factor==null?1:opts.factor),0,.85);}
+function transitionJobFor(p,handler,runner){
+  /* Team-consistent job assignment: every defender computes the
+     same permutation, so stopBall/rim/match never double up.
+     Priority rim + about-to-score over strict matchup. */
+  const rim=ownRimPos(p.team);
+  const toRim={x:(rim.x-handler.pos.x)/(dist2d(handler.pos,rim)||1),
+    z:(rim.z-handler.pos.z)/(dist2d(handler.pos,rim)||1)};
+  const hSpeed=handler.vel.x*toRim.x+handler.vel.z*toRim.z;
+  const model=transitionDefenseModel({tier:aiTier(p),rim,
+    handler:handler.pos,handlerSpeed:hSpeed,
+    runner:runner?runner.pos:handler.pos,
+    runnerAhead:!!(runner&&dist2d(runner.pos,rim)<
+      dist2d(handler.pos,rim)-1)});
+  if(!model.active)return null;
+  const defs=players.filter(q=>q.team===p.team);
+  const spots=[model.jobs.stopBall,model.jobs.rim,model.jobs.match];
+  const assign=inboundAssignmentModel(
+    defs.map(d=>({x:d.pos.x,z:d.pos.z})),spots);
+  const mine=assign.pairs.find(pr=>defs[pr.item]===p);
+  const job=["stopBall","rim","match"][mine?mine.spot:2];
+  return {model,job,target:spots[mine?mine.spot:2]};}
 function aiThink(p,dt){
   if(p.dive){p.aiTarget.copy(p.pos);return;}
   const d=aiDiff(p),tier=aiTier(p);
@@ -16299,6 +16832,100 @@ function aiThink(p,dt){
   const handler=ball.owner,myBall=handler&&handler.team===p.team;
   const rim=rimPos(p.team),ownRim=ownRimPos(p.team);
   p.aiSprint=false;
+  if(handler&&handler.inboundHold){
+    const plan=G.inboundPlan;
+    if(p===handler){
+      /* inbounder cannot move, must pass. CPU reads denial/help
+         timing: hit the safety when the lane is there, wait for
+         the screen/V-cut burst if smothered, force the safest
+         pass before the 5-second inbound clock dies. */
+      p.aiTarget.copy(p.pos);
+      if(p.team!==0&&!p.transTo&&plan){
+        const t=G.time-(plan.readyAt||G.time);
+        const mates=teammates(p);
+        const reads=mates.map(m=>{
+          const info=passLaneInfo(p,m,false);
+          return {m,info,sep:nearestOpp(m).d,
+            score:nearestOpp(m).d*1.3-info.risk*3-
+              (info.sealed?1.2:0)-
+              Math.hypot(m.pos.x-p.pos.x,m.pos.z-p.pos.z)*.08};})
+          .sort((a,b)=>b.score-a.score);
+        const best=reads[0];
+        const smothered=reads.every(r=>r.info.sealed||
+          r.info.risk>.5||r.sep<1.05);
+        plan.smothered=smothered;
+        const react=[.8,.6,.42,.28][tier];
+        const helpReady=t>react+.55; /* screen/V burst window */
+        if(t>react&&best&&((best.info.risk<.4&&best.sep>1.15)||
+            (helpReady&&best.info.risk<.55)||t>3.4)){
+          startPass(p,best.m.pos.x-p.pos.x,best.m.pos.z-p.pos.z,
+            false,1,false,{target:best.m,info:best.info});}}
+      return;}
+    if(plan&&plan.handler===handler){
+      const t=Math.max(0,G.time-(plan.readyAt||G.time));
+      const mates=teammates(handler);
+      const reads=mates.map(m=>({m,info:passLaneInfo(handler,m,false),
+        sep:nearestOpp(m).d}));
+      const smothered=reads.every(r=>r.info.sealed||
+        r.info.risk>.5||r.sep<1.05);
+      plan.smothered=smothered;
+      if(p.team===handler.team){
+        /* safety + worker: stay around the inbounder and help.
+           Nobody leaks downcourt and leaves him trapped. */
+        const safetyRead=reads.find(r=>r.m===plan.safety);
+        const workerRead=reads.find(r=>r.m===plan.worker);
+        const safetyDef=safetyRead&&safetyRead.info.lane?
+          safetyRead.info.lane.who:nearestOpp(plan.safety).who;
+        const help=inboundHelpModel({handler:handler.pos,
+          inward:plan.inward,side:plan.side,tier,t,smothered,
+          safetyDenied:!!(safetyRead&&(safetyRead.info.sealed||
+            safetyRead.info.risk>.45||safetyRead.sep<1.2)),
+          safetyTopLocked:!!(safetyRead&&safetyRead.info.lane&&
+            safetyRead.info.lane.fronting&&safetyRead.sep<1.2),
+          helpAway:opponents(p).every(q=>q!==safetyDef&&
+            dist2d(q.pos,rimPos(p.team))>2.6),
+          workerDenied:!!(workerRead&&workerRead.info.sealed),
+          workerMode:plan.mode,safetyDef:safetyDef?safetyDef.pos:null,
+          workerPos:plan.worker.pos});
+        plan.mode=help.mode;
+        const tgt=p===plan.safety?help.safety:help.worker;
+        p.aiTarget.set(tgt.x,0,tgt.z);
+        p.aiSprint=help.sprint&&dist2d(p.pos,p.aiTarget)>1.4;
+        p.aiSpeedMul=help.phase==="burst"?1.08:.95;
+        /* worker plants a real screen: wall collision while set */
+        p.inboundScreen=p===plan.worker&&help.mode==="screen"&&
+          help.phase==="sell"&&dist2d(p.pos,p.aiTarget)<.85;
+        if(p.inboundScreen)p.plant=Math.max(p.plant,.16);
+        p.inboundHelp={role:p===plan.safety?"safety":"worker",
+          mode:help.mode,phase:help.phase,smothered};
+      }else{
+        /* defenders deny: lane between inbounder and man, third
+           man pressures the boundary / protects the rim */
+        const role=p.inboundRole;
+        if(role==="deny"){
+          const man=(plan.denyMan&&plan.denyMan[p.idx])||plan.safety;
+          const deny=inboundDenialModel({handler:handler.pos,
+            receiver:man.pos,side:plan.side,tier});
+          p.aiTarget.set(deny.x,0,deny.z);
+          p.laneBlend=Math.max(p.laneBlend||0,deny.quality);
+        }else{
+          p.aiTarget.set(clamp(handler.pos.x+plan.inward.x*1.6,
+              -12.45,12.45),0,
+            clamp(handler.pos.z+plan.inward.z*1.6,-6.45,6.45));}
+        p.aiSprint=dist2d(p.pos,p.aiTarget)>3.4;
+        p.aiSpeedMul=.95;
+        p.inboundHelp={role:role||"deny",mode:"deny",
+          phase:"settle",smothered};}
+      return;}
+    /* fallback if plan was cleared: stay in help range */
+    if(p.team===handler.team){
+      const t=getOpenTarget(p,handler);
+      const dh=Math.hypot(t.x-handler.pos.x,t.z-handler.pos.z);
+      const cap=dh>6?6/dh:1;
+      p.aiTarget.set(handler.pos.x+(t.x-handler.pos.x)*cap,0,
+        handler.pos.z+(t.z-handler.pos.z)*cap);
+    }else p.aiTarget.copy(p.pos);
+    return;}
   const manOf=q=>players.filter(x=>x.team!==p.team)
     [players.filter(x=>x.team===p.team).indexOf(q)]||handler;
   /* --- loose ball: tier-scaled reaction/chase/turbo/dive ---
@@ -16333,11 +16960,16 @@ function aiThink(p,dt){
     }else{
       const man=manOf(p);
       if(ball.lastTouch!=null&&ball.lastTouch!==p.team){
-        /* transition defense: sprint/jog back to the hoop lane */
-        const anchor=man?man.pos:ownRim;
-        p.aiTarget.set(lerp(anchor.x,ownRim.x,.5),0,lerp(anchor.z,ownRim.z,.5));
-        p.aiSpeedMul=d.transSpeed;
-        p.aiSprint=tier>=2&&dist2d(p.pos,p.aiTarget)>4;
+        /* get back goal-side: rim first, then match runners */
+        const tj=transitionJobFor(p,man||p,man);
+        if(tj){p.aiTarget.set(tj.target.x,0,tj.target.z);
+          p.aiSpeedMul=tj.model.speedMul;p.aiSprint=true;
+          p.transJob=tj.job;}
+        else{const anchor=man?man.pos:ownRim;
+          p.aiTarget.set(lerp(anchor.x,ownRim.x,.55),0,
+            lerp(anchor.z,ownRim.z,.55));
+          p.aiSpeedMul=d.transSpeed;
+          p.aiSprint=tier>=1&&dist2d(p.pos,p.aiTarget)>3.5;}
         p.loosePlan.role="getback";
       }else{
         p.aiTarget.copy(spacingSpot(p));       /* outlet / space */
@@ -16350,27 +16982,42 @@ function aiThink(p,dt){
     return;
   }
   if(ball.mode==="pass"&&ball.from&&ball.from.team!==p.team){
-    /* lane claim: only the closest defender jumps the pass;
-       the others contain their man / the rim instead of all
-       three chasing the ball and leaving shooters open */
+    /* Transition/pass defense: protect rim + receiver about to
+       score first. Stop-ball jumps the lane goal-side, rim man
+       is last line, match man denies the runner. No three-man
+       ball chase leaving the rim naked. */
     const dBall=dist2d(p.pos,ball.pos);
-    const laneMan=players.filter(q=>q.team===p.team)
-      .sort((a,b)=>dist2d(a.pos,ball.pos)-dist2d(b.pos,ball.pos))[0];
-    if(p===laneMan){
-      p.aiTarget.set(ball.pos.x,0,ball.pos.z);
-      p.aiSprint=dBall>3;p.aiSpeedMul=d.transSpeed;
-      if(dBall<2.2&&helpClaimAvailable(p)&&
-         cpuStealDecision(p,ball.from,{kind:"lane"})&&
-         claimHelp(p,"lane"))trySteal(p);
+    const tj=transitionJobFor(p,ball.from,ball.target);
+    if(tj){
+      if(tj.job==="stopBall"){
+        const run=ball.receiverRun;
+        const cx=run&&run.forward?run.catchX:ball.target.pos.x;
+        const cz=run&&run.forward?run.catchZ:ball.target.pos.z;
+        p.aiTarget.set(lerp(cx,ownRim.x,.22),0,lerp(cz,ownRim.z,.22));
+        p.laneBlend=Math.max(p.laneBlend||0,tj.model.quality);
+        if(dBall<2.2&&helpClaimAvailable(p)&&
+           cpuStealDecision(p,ball.from,{kind:"lane"})&&
+           claimHelp(p,"lane"))trySteal(p);
+      }else p.aiTarget.set(tj.target.x,0,tj.target.z);
+      p.aiSprint=true;p.aiSpeedMul=tj.model.speedMul;
+      p.transJob=tj.job;
     }else{
-      const man=manOf(p);
-      const anchor=(ball.target&&man===ball.target)?ball.target.pos:
-        man?man.pos:ownRim;
-      p.aiTarget.set(lerp(anchor.x,ownRim.x,.3),0,
-                     lerp(anchor.z,ownRim.z,.3));
-      p.aiSpeedMul=d.transSpeed;
-      p.aiSprint=dist2d(p.pos,p.aiTarget)>4.5;
-    }
+      const laneMan=players.filter(q=>q.team===p.team)
+        .sort((a,b)=>dist2d(a.pos,ball.pos)-dist2d(b.pos,ball.pos))[0];
+      if(p===laneMan){
+        p.aiTarget.set(ball.pos.x,0,ball.pos.z);
+        p.aiSprint=dBall>3;p.aiSpeedMul=d.transSpeed;
+        if(dBall<2.2&&helpClaimAvailable(p)&&
+           cpuStealDecision(p,ball.from,{kind:"lane"})&&
+           claimHelp(p,"lane"))trySteal(p);
+      }else{
+        const man=manOf(p);
+        const anchor=(ball.target&&man===ball.target)?ball.target.pos:
+          man?man.pos:ownRim;
+        p.aiTarget.set(lerp(anchor.x,ownRim.x,.3),0,
+                       lerp(anchor.z,ownRim.z,.3));
+        p.aiSpeedMul=d.transSpeed;
+        p.aiSprint=dist2d(p.pos,p.aiTarget)>4.5;}}
     return;}
   if(ball.mode==="pass"&&ball.from&&ball.from.team===p.team){
     /* OUR pass in flight (1.0.52): ball.owner is null mid-pass, so
@@ -16423,10 +17070,16 @@ function aiThink(p,dt){
       p.aiSpeedMul=d.looseSpeed;
       p.aiSprint=tier>=3||(tier===2&&dist2d(p.pos,p.aiTarget)<5.5);
     }else if(p.team===ball.shot.team){
-      const man=manOf(p),anchor=man?man.pos:ownRim;
-      p.aiTarget.set(lerp(anchor.x,ownRim.x,.45),0,lerp(anchor.z,ownRim.z,.45));
-      p.aiSpeedMul=d.transSpeed;
-      p.aiSprint=tier>=2&&dist2d(p.pos,p.aiTarget)>4.5;
+      /* after our shot: sprint back goal-side, rim first */
+      const man=manOf(p);
+      const tj=man?transitionJobFor(p,man,man):null;
+      if(tj){p.aiTarget.set(tj.target.x,0,tj.target.z);
+        p.aiSpeedMul=tj.model.speedMul;p.aiSprint=true;p.transJob=tj.job;}
+      else{const anchor=man?man.pos:ownRim;
+        p.aiTarget.set(lerp(anchor.x,ownRim.x,.55),0,
+          lerp(anchor.z,ownRim.z,.55));
+        p.aiSpeedMul=d.transSpeed;
+        p.aiSprint=tier>=1&&dist2d(p.pos,p.aiTarget)>3.5;}
     }else{
       const man=manOf(p);
       p.aiTarget.copy(man?man.pos:spacingSpot(p));
@@ -16503,8 +17156,34 @@ function aiThink(p,dt){
         beginCpuShot(p,rand(.3,.46)/releaseSpeed(p));
         captureShotDrift(p);return;}
       return;}
+    if(p.cpuTriple){
+      p.cpuTriple.t-=dt;p.aiTarget.copy(p.pos);
+      if(p.cpuTriple.t<=0){
+        const tr=p.triple,near=nearestOpp(p);
+        const rimA=Math.atan2(rim.x-p.pos.x,rim.z-p.pos.z);
+        if(tr&&(tr.shifted||(near.who&&near.who.bitFake>0))){
+          const goSide=tr.side?-tr.side:(Math.random()<.5?-1:1);
+          const ang=rimA+goSide*.62;
+          startTripleDrive(p,Math.sin(ang),Math.cos(ang),
+            {bite:!!(near.who&&near.who.bitFake>0)});
+          p.cpuFakeGo={t:.75,ang};}
+        else{
+          /* defender stayed down: no free blow-by — re-read
+             shoot/pass/drive through normal branches */
+          p.triple=null;p.tripleT=0;p.aiTimer=0;
+          p.aiTripleCd=rand(2.6,4.2);}
+        p.cpuTriple=null;}
+      return;}
     if(p.cpuFakeGo){
       p.cpuFakeGo.t-=dt;
+      const near=nearestOpp(p);
+      if(!p.pickedUp&&p.dribbleState==="unused"&&near.who&&
+         (near.who.bitFake>0||near.who.y>.08)){
+        const rimA=Math.atan2(rim.x-p.pos.x,rim.z-p.pos.z);
+        const side=(near.who.pos.z-p.pos.z)>=0?-1:1;
+        p.cpuFakeGo.ang=rimA+side*.55;
+        startTripleDrive(p,Math.sin(p.cpuFakeGo.ang),
+          Math.cos(p.cpuFakeGo.ang),{bite:true});}
       p.aiTarget.set(p.pos.x+Math.sin(p.cpuFakeGo.ang)*4,0,
         p.pos.z+Math.cos(p.cpuFakeGo.ang)*4);
       p.aiSprint=tier>=1;
@@ -16536,6 +17215,20 @@ function aiThink(p,dt){
        clear reads above/below still interrupt it */
     const bias=updateAiPlan(p,dt,{tier,distRim,contest,laneCommit,
       clock:modeRules().clock>0&&!G.clockFrozen?G.clock:24});
+    p.aiTripleCd=Math.max(0,(p.aiTripleCd||0)-dt);
+    if(p.dribbleState==="unused"&&!p.inboundHold&&
+       p.aiTripleCd<=0&&p.aiTimer<=0&&distRim>3.4&&distRim<9.2&&
+       contest>.16&&contest<.72&&G.clock>3&&
+       (p.speedNow||0)<2.2&&Math.random()<
+       ([.08,.16,.26,.36][tier]*(bias.fake||1))){
+      const side=Math.random()<.5?-1:1;
+      const rimA=Math.atan2(rim.x-p.pos.x,rim.z-p.pos.z);
+      const jabA=rimA+side*1.15;
+      if(startTripleThreat(p,Math.sin(jabA),Math.cos(jabA),tier,
+         {ai:true})){
+        p.cpuTriple={t:rand(.3,.46)};
+        p.aiTripleCd=rand(3.2,5.2);
+        p.aiTarget.copy(p.pos);return;}}
     p.aiTarget.copy(rim);p.aiTarget.x-=attackDir(p.team)*1.1;
     if(laneCommit){ /* straight at the rim, no lane probe */
       p.aiTarget.z=lerp(p.pos.z,rim.z,.55);
@@ -16853,7 +17546,29 @@ function aiThink(p,dt){
   }
   /* --- defense --- */
   const man=manOf(p);
-  if(handler&&pickCoverTarget(p)){
+  const transRunner=handler?teammates(handler)
+    .sort((a,b)=>dist2d(a.pos,ownRim)-dist2d(b.pos,ownRim))[0]:null;
+  const tj=handler?transitionJobFor(p,handler,transRunner):null;
+  if(handler&&tj&&dist2d(handler.pos,ownRim)>6.2){
+    /* transition: sprint back goal-side, stop ball / rim / match
+       runner by threat. Strict matchup recovers once handler
+       slows and defenders are goal-side (model goes inactive). */
+    p.aiTarget.set(tj.target.x,0,tj.target.z);
+    p.aiSprint=true;p.aiSpeedMul=tj.model.speedMul;
+    p.transJob=tj.job;
+    if(tj.job==="match")p.laneBlend=Math.max(p.laneBlend||0,
+      tj.model.quality*.8);
+    const hd=dist2d(p.pos,handler.pos);
+    if(tj.job==="stopBall"&&hd<2.4){
+      const sAng=stealAngleInfo(p,handler);
+      if(gatheringStimulus(handler)&&
+         hd<[1.85,2.1,2.4,2.65][tier]&&
+         cpuBlockDecision(p,handler,false))
+        tryBlock(p,Math.random()<[.05,.15,.3,.45][tier]);
+      else if(hd<[1.25,1.45,1.65,1.9][tier]&&
+         cpuStealDecision(p,handler,{kind:"regular",
+           factor:sAng.factor}))trySteal(p);}
+  }else if(handler&&pickCoverTarget(p)){
     /* pick coverage job (over/under/switch/hedge/drop, or a
        lower-tier ball-watch/miscommunication). Whoever the
        coverage puts on the handler still gets his steal/block
@@ -17090,6 +17805,9 @@ function updatePlayer(p,dt){
   p.stepbackCd=Math.max(0,(p.stepbackCd||0)-dt);
   p.retreatCd=Math.max(0,(p.retreatCd||0)-dt);
   p.trickWindow=Math.max(0,(p.trickWindow||0)-dt);
+  p.tripleT=Math.max(0,(p.tripleT||0)-dt);
+  if(p.triple&&G.time>p.triple.until&&p.dribbleState==="unused"){
+    p.triple=null;}
   p.stealRecover=Math.max(0,(p.stealRecover||0)-dt);
   p.reachRecover=Math.max(0,(p.reachRecover||0)-dt);
   p.land=Math.max(0,(p.land||0)-dt);p.plant=Math.max(0,(p.plant||0)-dt);
@@ -17132,6 +17850,11 @@ function updatePlayer(p,dt){
         stylePoints(biteFor,"PUMP FAKE — HE BIT!",0,{crown:true});
         biteFor.openTimer=Math.max(biteFor.openTimer,2.0);
         biteFor.fakeReward=Math.max(biteFor.fakeReward||0,2.0);
+        if(!biteFor.pickedUp&&biteFor.dribbleState==="unused"){
+          biteFor.biteDriveUntil=G.time+1.15;
+          biteFor.biteDefender=p;
+          biteFor.fakeGoUntil=Math.max(biteFor.fakeGoUntil||0,
+            G.time+.9);}
         feed("HE BIT ON THE FAKE",biteFor.pickedUp?
           "PIVOT, PASS OR SHOOT — HE'S AIRBORNE":
           "DRIBBLE STILL LIVE — DRIVE PAST HIM!");
@@ -17161,28 +17884,60 @@ function updatePlayer(p,dt){
   for(const k in p.anim)if(typeof p.anim[k]==="number")p.anim[k]=Math.max(0,p.anim[k]-dt);
   if(!p.anim.charge&&!(p.anim.shoot>0)&&!(p.cpuShootIn>0)){
     p._shotClip=null;p._shotPhase=null;}
-  if(p.transTo&&G.transDur>0){p.dive=null; /* inbound jog: eased, gait-matched */
-    const k=clamp(G.transT/G.transDur,0,1),e=k*k*(3-2*k);
-    const dx=p.transTo.x-p.transFrom.x,dz=p.transTo.z-p.transFrom.z;
-    p.pos.x=p.transFrom.x+dx*e;p.pos.z=p.transFrom.z+dz*e;
-    p.y*=(1-k);
-    let fd=p.transFaceTo-p.transFaceFrom;
-    while(fd>Math.PI)fd-=Math.PI*2;while(fd<-Math.PI)fd+=Math.PI*2;
-    p.face=p.transFaceFrom+fd*e;
-    const dist=Math.hypot(dx,dz),sp=dist/G.transDur*6*e*(1-e)+dist/G.transDur*.25;
-    p.speedNow=k>=1?0:sp;
-    p.vel.set(dist?dx/dist*p.speedNow:0,0,dist?dz/dist*p.speedNow:0);
-    if(k>=1){p.transTo=null;p.speedNow=0;p.vel.set(0,0,0);}
+  if(p.transTo&&G.transDur>0){p.dive=null;
+    /* inbound continuity jog: individual delay + duration, curved
+       path leaving along current velocity, grounded run gait at
+       real ground speed — never a synchronized hover slide */
+    const elapsed=G.transT-(p.transDelay||0);
+    if(elapsed<0){
+      /* read/celebrate beat: momentum bleeds off, feet settle */
+      p.vel.x*=Math.max(0,1-6*dt);p.vel.z*=Math.max(0,1-6*dt);
+      p.speedNow=Math.hypot(p.vel.x,p.vel.z);
+      if(p.y>0){p.y=Math.max(0,p.y+p.vy*dt);p.vy-=9.8*dt;
+        if(p.y<=0){p.y=0;p.vy=0;p.land=Math.max(p.land,.25);}}
+      animatePlayer(p,dt);return;}
+    const durP=p.transDurP||G.transDur;
+    const k=clamp(elapsed/durP,0,1);
+    /* speed profile: accelerate, cruise, decelerate into spot.
+       Smootherstep derivative peaks mid-run like a real jog. */
+    const e=k; /* bezier itself eases ends */
+    const pt=inboundPathModel({from:p.transFrom,to:p.transTo,
+      vel:p.transVel,curve:p.transCurve},e);
+    const prevX=p.pos.x,prevZ=p.pos.z;
+    p.pos.x=pt.x;p.pos.z=pt.z;
+    const de=1/Math.max(durP,.01);
+    p.speedNow=k>=1?0:Math.hypot(pt.dx,pt.dz)*de;
+    p.vel.set(k>=1?0:(p.pos.x-prevX)/Math.max(dt,.001),0,
+      k>=1?0:(p.pos.z-prevZ)/Math.max(dt,.001));
+    if(p.y>0){p.y=Math.max(0,p.y*(1-k*1.6));if(p.y<=.01){p.y=0;p.vy=0;}}
+    /* face travel while running, settle to spot facing at arrival */
+    if(p.speedNow>.5&&k<.8){
+      const want=Math.atan2(p.vel.x,p.vel.z);
+      let fd=want-p.face;
+      while(fd>Math.PI)fd-=Math.PI*2;while(fd<-Math.PI)fd+=Math.PI*2;
+      p.face+=fd*Math.min(1,dt*7);
+    }else{
+      let fd=p.transFaceTo-p.face;
+      while(fd>Math.PI)fd-=Math.PI*2;while(fd<-Math.PI)fd+=Math.PI*2;
+      p.face+=fd*Math.min(1,dt*6);}
+    if(k>=1){p.transTo=null;p.speedNow=0;p.vel.set(0,0,0);
+      p.face=p.transFaceTo;p.plant=Math.max(p.plant,.14);
+      if(p.inboundHold){p.y=0;p.vy=0;
+        if(p.inboundFace!=null)p.face=p.inboundFace;}}
     animatePlayer(p,dt);return;}
 
   if(p.dive){updateDive(p,dt);animatePlayer(p,dt);return;}
   let mx=0,mz=0,sprint=false;
-  if(G.state==="play"&&G.deadTimer<=0){
+  p.inboundStepIn=Math.max(0,(p.inboundStepIn||0)-dt);
+  const inboundReady=!!(ball.owner&&ball.owner.inboundHold&&
+    G.deadTimer>0);
+  if((G.state==="play"&&G.deadTimer<=0)||inboundReady){
     if(p===me()){
       mx=input.x;mz=input.z;
       const turboSprint=(input.sprintTurbo||input.turbo)&&G.turbo>1;
       sprint=(turboSprint||input.freeSprint)&&Math.hypot(mx,mz)>.1;
-      if(sprint&&turboSprint){G.turbo=Math.max(0,G.turbo-24*DEV.turboDrain*dt);G.turboDelay=.5;}
+      const resetPhase=G.transDur>0||(ball.owner&&ball.owner.inboundHold);
+      if(sprint&&turboSprint&&!resetPhase){G.turbo=Math.max(0,G.turbo-24*DEV.turboDrain*dt);G.turboDelay=.5;}
       if(G.chargeBy===p){mx*=.12;mz*=.12;}
     }else{
       aiThink(p,dt);
@@ -17190,16 +17945,28 @@ function updatePlayer(p,dt){
       if(dd>.14){const arrive=clamp((dd-.14)/1.5,0,1); /* plant into spot, no orbit */
         mx=dx/dd*arrive;mz=dz/dd*arrive;}
       sprint=(!!p.aiSprint||dd>7)&&dd>1.6;
-      if(sprint&&p.team===1){G.cpuTurbo=Math.max(0,(G.cpuTurbo==null?100:G.cpuTurbo)-17*DEV.turboDrain*dt);
+      if(sprint&&p.team===1&&!(G.transDur>0||(ball.owner&&ball.owner.inboundHold))){G.cpuTurbo=Math.max(0,(G.cpuTurbo==null?100:G.cpuTurbo)-17*DEV.turboDrain*dt);
         G.cpuTurboDelay=.5;}
       if(p.cpuShootIn>0){mx=mz=0;}
     }
   }
   if(p.stun>0||p.fall>0){mx=mz=0;}
+  if(p.inboundHold){mx=0;mz=0;sprint=false;
+    p.vel.set(0,0,0);p.speedNow=0;p.y=0;p.vy=0;
+    if(p.inboundFace!=null&&!p.transTo)p.face=p.inboundFace;}
   /* deliberate movement puts the dribble down: user stick, CPU
      drive target, or turbo engage — for CPU handlers too, so
      their state never inherits a stale "unused" */
-  if(p.hasBall&&p.dribbleState==="unused"&&
+  if(p.hasBall&&p.dribbleState==="unused"&&!p.pickedUp&&
+     Math.hypot(mx,mz)>.42){
+    /* opposite move after jab, sweep-and-go, or stick drive-by
+       while pump-fake defender is airborne = first dribble.
+       Same-direction / stays-down movement is ordinary dribble,
+       no bonus and no free blow-by. */
+    if(!startTripleDrive(p,mx,mz,{})){
+      if(p.triple&&Math.hypot(mx,mz)>.55){p.triple=null;p.tripleT=0;}
+      if(!(p.anim.fake>0))markDribbleLive(p);}}
+  else if(p.hasBall&&p.dribbleState==="unused"&&
      Math.hypot(mx,mz)>.3&&!(p.anim.fake>0))markDribbleLive(p);
   if(p.hasBall&&sprint&&Math.hypot(mx,mz)>.1)markDribbleLive(p);
   /* fake-and-go: stick in the go-window cancels the fake tail
@@ -17330,8 +18097,10 @@ function updatePlayer(p,dt){
     const leanK=1-Math.exp(-10*dt);
     p.leanX=lerp(p.leanX||0,clamp((p.vel.x-pvx)/Math.max(dt,.001)*.012,-.4,.4),leanK);
     p.leanZ=lerp(p.leanZ||0,clamp((p.vel.z-pvz)/Math.max(dt,.001)*.012,-.4,.4),leanK);
-    p.pos.x=clamp(p.pos.x+p.vel.x*dt,-12.9,12.9);
-    p.pos.z=clamp(p.pos.z+p.vel.z*dt,-6.9,6.9);
+    const boundX=(p.inboundHold||p.inboundStepIn>0)?COURT.L+.75:12.9;
+    const boundZ=(p.inboundHold||p.inboundStepIn>0)?COURT.W+.75:6.9;
+    p.pos.x=clamp(p.pos.x+p.vel.x*dt,-boundX,boundX);
+    p.pos.z=clamp(p.pos.z+p.vel.z*dt,-boundZ,boundZ);
     /* planted-foot anchor is applied after facing below */
     /* soft body separation: slide around, never skate through */
     players.forEach(q=>{if(q===p)return;
@@ -17339,11 +18108,12 @@ function updatePlayer(p,dt){
       /* a set/sealing screener is a wall: wider, harder, and he
          doesn't get shoved off his spot; running into him plants you */
       const wall=q.team!==p.team&&(q.screenPhase==="set"||
+        q.inboundScreen||
         (q.screenPhase==="go"&&q.screenPlan==="stay"));
       const radius=wall?.98:.7;
       if(d>0&&d<radius){
         let push=(radius-d)*(wall?.92:.55)*(0.7+p.def.r.power/160);
-        if(p.screenPhase==="set")push*=.15; /* screener holds his ground */
+        if(p.screenPhase==="set"||p.inboundScreen)push*=.15; /* screener holds his ground */
         p.pos.x+=dx/d*push;p.pos.z+=dz/d*push;
         const into=-(p.vel.x*dx/d+p.vel.z*dz/d);
         if(into>0){const kill=wall?.92:.78;
@@ -17471,7 +18241,7 @@ function animatePlayer(p,dt){
   const dunking=ball.mode==="dunk"&&ball.dunkBy===p;
   const dt2=dunking&&p.finish?p.dunkT/p.dunkDur:0;
   const damp=(cur,tgt,rate)=>cur+(tgt-cur)*(1-Math.exp(-rate*dt));
-  if(p.pickedUp||p.anim.fake>0){p.y=0;p.vy=0;} /* pivot feet on floor */
+  if(p.pickedUp||p.anim.fake>0||isInboundHold(p)){p.y=0;p.vy=0;} /* pivot/inbound feet on floor */
   m.root.position.set(p.pos.x,p.y,p.pos.z);
   if(m.blob){m.blob.position.y=.015-p.y;
     const bs=clamp(1-p.y*.22,.45,1);m.blob.scale.set(bs,bs,1);
@@ -17539,7 +18309,7 @@ function animatePlayer(p,dt){
   if(looseClose&&speed<2.6)crouch=Math.max(crouch,.55);
   if(p.hasBall&&speed<2.6)crouch=Math.max(crouch,.48);  /* low walk-dribble */
   const groundedHoldPose=p.hasBall&&(p.anim.fake>0||
-    p.pickedUp||isTripleThreat(p));
+    p.pickedUp||isTripleThreat(p)||isInboundHold(p));
   if(p.anim.fake>0)crouch=Math.max(crouch,
     pumpFakeModel(1-p.anim.fake/.5).crouch);
   else if(groundedHoldPose)crouch=Math.max(crouch,.58);
@@ -18045,13 +18815,34 @@ function animatePlayer(p,dt){
     aR={x:pm.armR.x,z:pm.armR.z,e:pm.armR.e};
     aL={x:pm.armL.x,z:pm.armL.z,e:pm.armL.e};
     hipsX=pm.hipsX;hipsZ=pm.hipsZ;twist=pm.twist;}
-  if(isTripleThreat(p)){
-    /* triple threat: ball held at the hip, elbows out, stance
-       planted — held ball reads "dribble still available",
-       never a pound dribble he hasn't started */
-    aR={x:-.52,z:-.55,e:-.92};aL={x:-.68,z:.28,e:-.98}; /* ver1.0.42 hands hip/chest front, elbows out, never face/head */
-    lHip=.32;rHip=.26;lKnee=.68;rKnee=.60;lHipZ=.26;rHipZ=-.26;
-    hipsX=.08;hipsZ=0;twist=0;}
+  if(isTripleThreat(p)||isInboundHold(p)){
+    /* triple threat / inbound ready: ball held at the hip,
+       elbows out, stance planted — held ball reads "dribble
+       still available", never a pound dribble he hasn't started.
+       Inbound passer stands grounded idle/triple threat; if he is
+       still jogging to the spot, gait legs stay under the held
+       ball instead of a static hover glide. */
+    aR={x:-.52,z:-.55,e:-.92};aL={x:-.68,z:.28,e:-.98};
+    if(!(isInboundHold(p)&&speed>.45)){
+      lHip=.32;rHip=.26;lKnee=.68;rKnee=.60;lHipZ=.26;rHipZ=-.26;}
+    hipsX=.08;hipsZ=0;twist=0;
+    if(p.triple&&p.tripleT>0){
+      const prog=clamp(1-p.tripleT/(p.triple.model.dur||.38),0,1);
+      const env=Math.sin(prog*Math.PI),side=p.triple.side||0;
+      if(p.triple.kind==="jab"){
+        /* free foot jabs, pivot foot planted; shoulders/ball sell
+           the feint without lifting the pivot or starting dribble */
+        rHip=.26+env*.62;rKnee=.60+env*.28;
+        rHipZ=-.26-side*env*.34;lHip=.32;lKnee=.68;lHipZ=.26;
+        twist=side*env*.34;hipsZ=side*env*.12;hipsX=.10+env*.08;
+        aR={x:-.52-env*.12,z:-.55-side*env*.22,e:-.92};
+        aL={x:-.68-env*.10,z:.28-side*env*.22,e:-.98};}
+      else{
+        /* neutral sweep/pivot: ball sweeps across, feet planted */
+        const swp=Math.sin(prog*Math.PI*2);
+        twist=swp*.28;hipsZ=swp*.08;
+        aR={x:-.58,z:-.55-swp*.30,e:-.9};
+        aL={x:-.62,z:.28-swp*.30,e:-.96};}}}
   if(p.emote&&p.fall<=0&&!p.dive){ /* clap / floor slap silhouette */
     const e=p.emote,t=clamp(e.t/e.dur,0,1),env=Math.sin(t*Math.PI);
     if(e.kind==="clap"){
@@ -19825,6 +20616,30 @@ function handleUserActions(){
     for(const k in inputBuffer)delete inputBuffer[k];
     input.pressed={};input.released={};return;}
   if(buffered("emote")){consume("emote");tryEmote(me());}
+  const inboundHandler=ball.owner&&ball.owner.inboundHold?ball.owner:null;
+  if(inboundHandler){
+    /* inbounder cannot move / dribble / shoot / trick: must pass.
+       Defender can switch and position to deny, never steal the
+       out-of-bounds inbounder. */
+    const mag0=Math.hypot(input.rawX,input.rawZ);
+    if(me()===inboundHandler){
+      if(buffered("flickpass")){consume("flickpass");
+        if(!me().transTo)startPass(me(),input.flickX,input.flickZ,false,1,false);}
+      else if(buffered("pass")){consume("pass");
+        if(me().transTo)showPrompt("Get to the spot first — then pass it in",1.2);
+        else startPass(me(),mag0>.05?input.rawX:0,
+          mag0>.05?input.rawZ:0,false,mag0,false);}
+      else if(buffered("shoot")||buffered("trick")||
+          buffered("context")||buffered("special")||buffered("gb")){
+        ["shoot","trick","context","special","gb"].forEach(consume);
+        showPrompt("Inbound: you can't move — PASS it in",1.4);}
+    }else if(buffered("pass")){consume("pass");switchDefender();}
+    else if(buffered("shoot")||buffered("trick")){
+      ["shoot","trick"].forEach(consume);
+      showPrompt("Deny the pass — no stealing the inbounder",1.2);}
+    if(G.deadTimer>0)return;
+    if(me()===inboundHandler)return;
+  }
   if(G.state!=="play"||G.deadTimer>0)return;
   if(me()&&me().dive){ /* committed, but buffered inputs survive
        the dive and fire the moment he's back on his feet */
@@ -19951,6 +20766,8 @@ const MOVES=[
  ["Turbo meter","Shift · ZL/L + ZR · TURBO button","Every turbo move depletes the meter — Lv1 trick 18, Lv2 30, Lv3 45 (dunks 16/28/42, Turbo Block 22, sprinting drains). It replenishes only after a beat of not using turbo. Empty meter downgrades the move to what you can afford","LIVE"],
  ["Emote / celebration","E · L3 (left stick click) · EMOTE touch button","Random celebration/taunt from the pool — point, flex, dance, shrug, night-night, shimmy, ear cup, finger wag, bow, shush, muscle, beckon, wave. Works on defense, off-ball, and right after a make; moving or pressing an action cancels instantly. After every made shot the shooter and teammates also celebrate with random picks from the same pool","LIVE"],
  ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button) outside 3.4m — inside 3.4m tap = layup / finger roll, hold = dunk, at any speed","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake before you dribble and your dribble stays live — drive, trick, pass or shoot; fake after dribbling and you picked it up — pivot, pass or shoot, no double dribble","LIVE"],
+ ["Triple-threat jab / feint drive","Before dribbling: stick left/right + Trick = jab/feint that way · neutral Trick = ball sweep/pivot · then move opposite to drive · tap Shoot pump fake, if he bites move stick to drive by","Legal pivot foot stays planted and dribble stays unused during jab/sweep. Opposite movement is your first dribble with a first-step burst only if he shifted or bit; if he stays down there is no free blow-by. After you pick the dribble up: pivot, pass or shoot — no re-dribble. AI reads the same jab, bite and stays-down outcomes","LIVE"],
+ ["Inbound ready","Automatic — pass it in (Pass button / directional pass)","After a score or dead ball everyone jogs/sprints from where they are into inbound spots — no chess reset, grounded run gait, no turbo cost. Inbounder stands OUT of bounds, cannot move/dribble/shoot, must pass within 5 seconds. One safety stays near him, one worker screens / V-cuts / backdoors if smothered; defenders deny the lanes. Nobody runs away and leaves him trapped","LIVE"],
  ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green = 90%+ make, yellow = 30–89% (contest/fade/contact set where in the band), red = under 30%. Perfect-release window is 120–150ms regardless of release speed. Shot animation variants are FK-tested for hoop-lock chest facing and ball-in-hands sync: CMU pull-up on moving pull-ups and bounce-and-shoot in the set pool passed and play; set/free-throw/cross variants are pruned from the clip bundle and never load","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
  ["Stepback jumper / fake","Pull stick away from basket + hold Shoot (tap = stepback fake) · back + Trick = stepback move","Plant, step back at an angle, gather to the pocket and shoot over the space you made — points lock at the gather, so stepping behind the arc still counts inside. Tap Shoot during the step = stepback fake into pivot/pass/shoot. Balanced cooldown, defender recovery window is real but not free","LIVE"],
@@ -19995,6 +20812,7 @@ const MOVES=[
  ["Shot-likelihood disk (Vol. 2)","Spinning under whoever has the ball","GREEN = 90%+ make. YELLOW = 30\u201389%. RED = under 30%. Reads distance, Shots rating, defender contest/closeout, body contact, moving vs set feet and fadeaway \u2014 and Power reduces the contest/contact/fade penalties, so strong shooters shoot through a hand. No low-turbo or sprint tax on the user. Open elite beyond the arc and open good midrange/fade can be green; average shooters open are high yellow; contested/fading/contact pulls everyone down through yellow to red. Deep range has a hard ceiling \u2014 half/full-court heaves stay near-zero. Perfect-release window is 120\u2013150ms at every release speed; CPU release quality averages neutral. A pocketed Gamebreaker does not tint the disk. Super open at the rim (nearest defender 2.6m+, no contact) reads green for a normal finisher, and that green dunk/layup is 100%. Every shot shows the move name + make % at the top next to the callout (POWER FADE \u00b7 72% MAKE) \u2014 the actual probability rolled, for jumpers, dunks, layups, finger rolls, floaters, Gamebreakers and putbacks. Top callouts are context-accurate: CLOSEOUT COMING only on a real closeout (closeoutSpeed toward the shooter), HAND UP / HAND IN HIS FACE only with a hand actually in the shot line (contestDetail.handInLine), WIDE OPEN/FEET SET only when true, fade = signature move name, and green looks rotate GREEN LIGHT / GREEN BEAN / GREEN GIANT / GREEN ALL DAY / MONEY / GREEN CASH / SPLASH / WET / BUTTER (AUTOMATIC only 95%+), yellow rotates LIVE WITH IT / DECENT / WORKABLE (HAND UP only into a contest), red gets PRAYER / FORCED / NO ANGLE / HEAT CHECK only when deep, forced, angled out, or right after he scored. Toggle: pause settings \u2192 Shot Indicator On/Off (default On)","LIVE"],
  ["Get open / fronted","Automatic — off-ball teammates","Teammates score spots by separation, pass-lane risk, role (line/big/point/slash), weak side and who reserved the area, re-reading as the defense moves. Fronted by their defender they answer: big seals or backdoors, shooter relocates along the arc, slasher/point V-cuts or backdoors \u2014 no more clustering sealed behind a defender","LIVE"],
  ["Music / SFX mix","Pause settings volume sliders","Music sits under the game by default (about 29% effective vs SFX at full) and ducks on makes/blocks, so bounces, swishes, steals and rim sounds read over the track. Rebalance with the SFX/MUSIC sliders","LIVE"],
+ ["Transition defense","Automatic — sprint back goal-side","Priority is protect the rim and whoever is about to score, not strict matchup: one defender stops the ball goal-side, one protects the rim, one denies/matches the most dangerous runner. Matchups recover once the handler slows and defenders are goal-side. Tier scales reaction, sprint commitment and assignment quality. Long full-sprint chuck passes gather under control with a catch speed cap — catch in stride stays, free full-speed layup teleport does not","LIVE"],
  ["Bot transition lane commit","Automatic — CPU + teammate handlers","On a fastbreak the handler reads the lane: no defender between him and the rim plus speed toward it means he commits to the drive — ordinary pull-up jumpers are suppressed, he sprints straight at the rim, and the finish read starts at the same 3.4m finish range you get (dunk/layup/finger roll, floater only if a defender protects the rim). A clear lane runner ahead gets the pass-ahead instead of the handler's midrange pull-up. A failed pull-up read cools down instead of rerolling every AI tick, so higher tiers make better reads rather than rolling more often. Exceptions: elite shooter wide open past the arc, the lane closes, or the shot clock runs low","LIVE"],
  ["Bot shot variety by role","Automatic — CPU + teammate handlers","Dunkers force the dunk in the open (lane commit, low contest, big/slasher role) instead of defaulting to layups, with the dunk pool widening by Dunks rating. Line shooters catch-and-shoot open corner/wing/top long balls instead of driving a good look into traffic; point guards take the open long one sometimes, slashers less, bigs almost never chuck it. Kick-outs find the open corner/wing shooter (Shots 80+, separation 2.2m+) before a contested drive. Difficulty still sets read speed and shot quality — variety comes from role and openness, not from lower tiers rolling more often","LIVE"],
  ["Pick coverage + screener reads","Automatic — every screen, both teams","When a screen sets, the two defenders call over, under, switch, hedge or drop (weighted by their tier, handler shooting and screener pop/roll threat; they never switch you off your man for you). The screener then answers the coverage instead of a pre-locked plan: roll/lob vs over, pop/re-screen vs under, slip/seal vs switch, slip/short-roll vs hedge, pop/short-roll vs drop, baseline to the empty corner. Lower difficulties ball-watch (screener's man drifts slow, watching the ball) or miscommunicate (both chase the handler) much more often, and CPU handlers feed the gift by pass IQ","LIVE"],
@@ -22067,6 +22885,14 @@ function moSelect(p){
     return S("hit_head",{key:"brace",mode:"scrub",pri:74,
       phase:clamp((G.time-p.brace.at)/p.brace.dur,0,1),
       mask:"brace",weight:.5,xz:.02});
+  if(p.transTo&&speed>.45&&p.y<=.05){
+    /* sprint/jog into place: grounded locomotion at native stride
+       rate, feet match ground speed. Celebration/defense clips
+       never ride over the run (that was the hover slide). */
+    const loco=locoLayer();
+    return S(loco.name,{key:"inbound-run-"+loco.name,pri:72,
+      mask:p.hasBall?"lower":"full",rate:loco.rate,weight:.94,
+      xz:.04,yClamp:true});}
   if(p.celebrate>0){const cel=celebKind(p);
     const esc=1+((G.gbLevel||0)*.14)+
       clamp(Math.abs((G.score?G.score[p.team]-G.score[1-p.team]:0))/12,0,.18);
@@ -22084,6 +22910,8 @@ function moSelect(p){
   if(p.pickedUp&&p.hasBall)return null; /* pivot (1.0.46):
      one manual pivot animation, no mocap clip over it */
   if(p.hasBall){
+    if(isInboundHold(p))return null; /* grounded manual triple-threat, no pass_inbound hover loop */
+    if(p.triple&&p.tripleT>0)return null; /* manual jab/sweep, pivot foot planted */
     if(isTripleThreat(p)){
       /* held ball, no dribble clip: stance under the procedural
          triple-threat arms/legs, ball stays in both hands */
@@ -22160,8 +22988,7 @@ function moSelect(p){
     if(G.state==="menu")return S(
       pick(["idle_talk","idle_fold","dance","interact","yes"],p.idx),
       {key:"menu-idle",pri:20,rate:.9,weight:.85,xz:.06});
-    if(G.state!=="play"&&handler===p)return S("pass_inbound",
-      {key:"check-ball",pri:24,rate:.7,weight:.85,xz:.08,ball:"both"});
+    if(G.state!=="play"&&handler===p)return null; /* inbound/check: grounded held-ball idle, never pass_inbound hover */
     return S("idle",{key:"idle",pri:20,rate:.9,weight:.55,xz:.05});}
   /* locomotion: playback rate matched to native stride speed */
   const cur=p._mocap&&p._mocap.key;
@@ -22202,12 +23029,14 @@ function applyMocap(p,dt){
   if(layerTarget)st.layerSel=sel.layer;
   /* picked up (pump fake/pivot): residual dribble-drive pose and
      its leg layer die fast so he plants instead of hovering */
-  const groundedHold=(p.pickedUp||p.anim.fake>0||isTripleThreat(p))&&p.hasBall;
+  const groundedHold=(p.pickedUp||p.anim.fake>0||isTripleThreat(p)||
+    isInboundHold(p)||(p.triple&&p.tripleT>0))&&p.hasBall;
   if(groundedHold){ /* manual pose owns the body NOW: kill the
        previous clip crossfade + dribble leg layer instantly —
        decaying full-mask shot/dribble pose was the airborne read */
     st.prevPose=null;st.fade=1;st.layerW=0;
-    if(p.anim.fake>0)st.weight=0;}
+    if(p.anim.fake>0||isInboundHold(p)||(p.triple&&p.tripleT>0))
+      st.weight=0;}
   st.layerW+=(layerTarget-st.layerW)*
     (1-Math.exp(-(layerTarget>st.layerW?10:groundedHold?20:8)*dt));
   if(st.layerSel&&st.layerW>.003)
@@ -22493,7 +23322,7 @@ function syncQuaternius(p,dt,allowMocap){
      clamped and damped, and eases out when defense ends. */
   const handler=ball.owner;
   const groundedHandler=p.y<=.02&&p.hasBall&&
-    (p.anim.fake>0||p.pickedUp||isTripleThreat(p));
+    (p.anim.fake>0||p.pickedUp||isTripleThreat(p)||isInboundHold(p));
   const groundedDefense=p.y<=.02&&!p.dive&&p.fall<=0&&
     (p._stealFallEnv||0)<=.25&&
     (groundedHandler||(p.anim&&p.anim.steal>0)||p.reachRecover>0||
@@ -23498,6 +24327,27 @@ function step(dt){
           else{resetFormation(G.pendingPossession==null?0:G.pendingPossession);
             showPrompt(G.possession===0?"Your ball — push it up!":"Get back on defense!",1.8);}}
       }
+      /* 5-second inbound clock from ready (arrived at spot):
+         inbounder must pass; CPU forces its safest pass well
+         before this, user gets prompts then a turnover reset */
+      if(G.inboundPlan&&ball.owner&&ball.owner.inboundHold&&
+         !ball.owner.transTo&&G.inboundPlan.readyAt!=null){
+        const inboundT=G.time-G.inboundPlan.readyAt;
+        if(ball.owner.team===0&&inboundT>3.2&&
+           G.time-(G.inboundPlan.warnedAt||0)>1){
+          G.inboundPlan.warnedAt=G.time;
+          showPrompt("Inbound clock: "+Math.max(1,Math.ceil(5-inboundT))+
+            " — pass it in!",1);}
+        if(inboundT>5){
+          const off=G.inboundPlan.offTeam;
+          banner("5-SECOND VIOLATION!","#ff4747");
+          feed("INBOUND VIOLATION",(off===0?"HOME":"AWAY")+" BALL LOST");
+          AudioSys.whistle();
+          ball.owner.inboundHold=false;G.inboundPlan=null;
+          G.state="dead";G.deadTimer=1.6;G.pendingTakeout=null;
+          G.pendingPossession=1-off;ball.mode="dead";ball.owner=null;
+          players.forEach(q=>q.hasBall=false);
+          queueInboundJog(1-off,"reset");}}
       /* shot clock */
       if(G.mode!=="practice"&&modeRules().clock>0&&G.state==="play"&&G.deadTimer<=0&&!G.clockFrozen&&
          (ball.mode==="held"||ball.mode==="pass")){
@@ -23999,7 +24849,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.53"&&
+      ok:GAME_VERSION==="1.0.57"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -24190,7 +25040,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.53",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.57",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -24368,7 +25218,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&
+     ok:GAME_VERSION==="1.0.57"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -24591,7 +25441,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&
+     ok:GAME_VERSION==="1.0.57"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -24693,7 +25543,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.0.57"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -24750,7 +25600,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.0.57"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.05&&bcCpu.threshold===.90&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -24766,7 +25616,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&trickPoolOk,
+     ok:GAME_VERSION==="1.0.57"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -24782,7 +25632,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.53"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.0.57"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -24809,14 +25659,136 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.0.53"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.0.57"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
        .map(v=>v.toFixed(3)).join("/")+" arc "+
        [ordArc.w,ordArc.b,ordArc.h,ordArc.ch,ordArc.sm]
        .map(v=>v.toFixed(3)).join("/")});
-   const saveT=G.time;
+   /* ver 1.0.54 random teams (Kevin): all six change incl.
+      HOME captain, distinct, Current/Newbies/Legends/Street
+      only, Mine excluded. */
+   const randPool=[];
+   ROSTER_TABS.forEach(t=>{if(t[0]==="mine")return;
+     visiblePresetPicks(t[0]).forEach(p=>randPool.push(p));});
+   let randOk=randPool.length>=6;const captainsSeen=new Set();
+   for(let n=0;n<300&&randOk;n++){
+     const six=randomSixPicks(randPool.concat([{tab:"mine"}]));
+     const keys=six.map(p=>p.tab+":"+p.idx);
+     captainsSeen.add(keys[0]);
+     randOk=six.length===6&&new Set(keys).size===6&&
+       six.every(p=>p.tab!=="mine"&&
+         ["current","rookies","legends","street"].includes(p.tab));}
+   checks.push({name:"1.0.54 random all six distinct no Mine",
+     prob:captainsSeen.size,color:"green",
+     ok:GAME_VERSION==="1.0.57"&&randOk&&captainsSeen.size>10,
+     detail:"pool "+randPool.length+" captainsSeen "+
+       captainsSeen.size+"/300 draws"});
+   /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
+      movelist z45 must sit above pause z40, never behind it. */
+   const moveZ=parseInt(getComputedStyle($("movelist")).zIndex,10);
+   const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
+   checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
+     prob:moveZ,color:"green",
+     ok:GAME_VERSION==="1.0.57"&&moveZ>pauseZ&&!!$("pausemoves"),
+     detail:"movelist z"+moveZ+" > pause z"+pauseZ});
+   const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
+     lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
+     shifted:true});
+   const ttStay=tripleThreatModel({state:"unused",dirX:1,dirZ:0,
+     lat:1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.82,
+     shifted:false});
+   const ttSweep=tripleThreatModel({state:"unused",dirX:0,dirZ:0});
+   const ttDead=tripleThreatModel({state:"dead",dirX:-1,dirZ:0,
+     lat:-1,shifted:true,defenderBit:true});
+   const ttBite=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
+     lat:-1,defenderBit:true});
+   const inb=inboundPasserModel({hasBall:true,inboundHold:true,
+     dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
+   checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
+     prob:ttJab.shiftProb,color:"green",
+     ok:GAME_VERSION==="1.0.57"&&ttJab.kind==="jab"&&
+       ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
+       ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
+       ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
+       ttStay.kind==="jab"&&!ttStay.freeBlowBy&&
+       ttStay.firstStepBonus===0&&ttStay.defenderStun===0&&
+       ttSweep.kind==="sweep"&&ttSweep.side===0&&
+       ttDead.dribbleAfter==="dead"&&!ttDead.canDrive&&
+       !ttDead.canRedribble&&!ttDead.freeBlowBy&&
+       ttBite.freeBlowBy&&ttBite.firstStepBonus>ttJab.firstStepBonus&&
+       inb.ready&&inb.grounded&&inb.rootY===0&&
+       inb.pose==="triple-threat"&&inb.clip===null&&
+       inb.mocapWeight===0&&inb.ballSync==="both"&&
+       inb.soleGroundContact&&inb.hover===false&&
+       inb.outOfBounds&&inb.x>COURT.L&&inb.teammatesInBounds,
+     detail:"jab shift "+ttJab.shiftProb+" stay bonus "+
+       ttStay.firstStepBonus+" bite bonus "+ttBite.firstStepBonus+
+       " inbound "+inb.pose+"/"+inb.rootY+" x"+inb.x+
+       " baseline"+inb.baseline});
+   /* ver 1.0.57 inbound continuity + help/denial reads */
+  const assign=inboundAssignmentModel(
+    [{x:10,z:5},{x:10,z:-5},{x:0,z:0}],
+    [{x:10.4,z:-4.6},{x:10.4,z:4.6},{x:.4,z:.3}]);
+  const jogFar=inboundJogModel({dist:14,tier:2,role:"mate",idx:1});
+  const jogNear=inboundJogModel({dist:1.2,tier:2,role:"safety",idx:2});
+  const jogScorer=inboundJogModel({dist:8,tier:2,role:"scorer",idx:3});
+  const pathMid=inboundPathModel({from:{x:10,z:5},to:{x:-8,z:-4},
+    vel:{x:2,z:-1},curve:.6},.5);
+  const pathEnd=inboundPathModel({from:{x:10,z:5},to:{x:-8,z:-4},
+    vel:{x:2,z:-1},curve:.6},1);
+  const helpOpen=inboundHelpModel({handler:{x:13.55,z:.95},
+    inward:{x:-1,z:0},side:1,tier:3,t:1.2});
+  const helpSmother=inboundHelpModel({handler:{x:13.55,z:.95},
+    inward:{x:-1,z:0},side:1,tier:3,t:.5,smothered:true,
+    safetyDenied:true,safetyDef:{x:10.6,z:2.2},
+    workerPos:{x:10.9,z:1.8}});
+  const helpBackdoor=inboundHelpModel({handler:{x:13.55,z:.95},
+    inward:{x:-1,z:0},side:1,tier:3,t:1.2,
+    safetyTopLocked:true,helpAway:true});
+  const deny=inboundDenialModel({handler:{x:13.55,z:.95},
+    receiver:helpOpen.safety,side:1,tier:3});
+  checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
+    prob:helpOpen.safetyDist/10,color:"green",
+    ok:GAME_VERSION==="1.0.57"&&assign.max<1&&
+      jogFar.gait==="sprint"&&jogFar.turboCost===0&&
+      jogFar.grounded&&jogFar.dur>jogNear.dur&&
+      jogScorer.delay>jogNear.delay&&
+      Math.abs(pathEnd.x+8)<.01&&Math.abs(pathEnd.z+4)<.01&&
+      Math.hypot(pathMid.x-1,pathMid.z-.5)>.1&&
+      helpOpen.safetyInHelp&&helpOpen.workerInHelp&&
+      helpSmother.mode==="screen"&&helpSmother.smothered&&
+      helpSmother.safetyDist<helpOpen.safetyDist&&
+      helpBackdoor.mode==="backdoor"&&
+      deny.inBounds&&deny.handInLane&&deny.deny>.6,
+    detail:"assignMax "+assign.max+" jogFar "+jogFar.dur+"s/"+
+      jogFar.gait+" safety "+helpOpen.safetyDist+
+      " smotherSafety "+helpSmother.safetyDist+
+      " mode "+helpSmother.mode+"/"+helpBackdoor.mode+
+      " deny "+deny.deny});
+   const td=transitionDefenseModel({tier:3,rim:{x:-11.35,z:0},
+     handler:{x:2,z:1},handlerSpeed:4.5,
+     runner:{x:-6,z:-3},runnerAhead:true});
+   const tdSet=transitionDefenseModel({tier:3,rim:{x:-11.35,z:0},
+     handler:{x:-7,z:1},handlerSpeed:.5,runnerAhead:false});
+   const pfChuck=passForwardModel({dist:14,passerSpeed:6,
+     receiverSpeed:6,defendersBack:0,nearestDef:6,handles:80});
+   const pfShort=passForwardModel({dist:4,passerSpeed:2,
+     receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
+   checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
+     prob:pfChuck.load,color:"green",
+     ok:GAME_VERSION==="1.0.57"&&td.active&&!tdSet.active&&
+       td.priority==="rim-scorer-over-matchup"&&
+       Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
+       td.jobs.stopBall.x<2&&td.sprint&&
+       pfChuck.controlled&&pfChuck.catchSpeedCap<5&&
+       pfChuck.gather>.2&&pfChuck.riskAdd>0&&
+       !pfShort.controlled&&pfShort.catchSpeedCap>5.8,
+     detail:"td stop "+td.jobs.stopBall.x+" rim "+td.jobs.rim.x+
+       " chuckCap "+pfChuck.catchSpeedCap+" gather "+
+       pfChuck.gather+" shortCap "+pfShort.catchSpeedCap});
+  const saveT=G.time;
    const fakeH={idx:91,team:1,def:{arch:"creator"}};
    const fakeD={idx:92,team:0,tier:3,def:{arch:"creator"}};
    G.time=5000;stampGatherStimulus(fakeH,"finish");
@@ -24947,6 +25919,11 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   startScreen,updateScreen,finishHangModel,FINISH_HANG_MUL,
   replaySpeedModel,REPLAY_SPEED,REPLAY_TIER_SPEED,
   pumpFakeModel,pumpFakeDribbleModel,pivotModel,aiVarietyModel,
+  tripleThreatModel,inboundPasserModel,startTripleThreat,
+  inboundAssignmentModel,inboundJogModel,inboundPathModel,
+  inboundHelpModel,inboundDenialModel,buildInboundPlan,
+  transitionDefenseModel,passForwardModel,
+  startTripleDrive,isInboundHold,
   possessionPlanModel,planBiasModel,AI_PLANS,handlerSpaceModel,handlerPressure,laneDefenseModel,startStepback,startRetreat,groundedHoldModel,markDribbleLive,isTripleThreat,diveRecoveryModel,diveForBall,updateDive,moSelect,
   shotVariantModel,SHOT_VARIANTS,SHOT_PRUNED,
   get lane(){return LANE;},get gameVersion(){return GAME_VERSION;},
