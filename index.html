@@ -1965,10 +1965,15 @@
   <button id="p-collapse" aria-expanded="true" aria-label="Collapse practice panel">▾ HIDE</button></div>
   <div id="p-body">
   <div class="p-switch" aria-label="Switch practice player">
-    <div class="p-switch-head"><span>SWITCH PLAYER</span><b id="p-current">RAIN #30</b></div>
+    <div class="p-switch-head"><span>SWITCH PLAYER</span><b id="p-current">CURRY #30</b></div>
     <div class="prow"><button id="p-prev" aria-label="Previous practice player">◀ PREV</button>
     <select id="p-player" aria-label="Choose practice player"></select>
     <button id="p-next" aria-label="Next practice player">NEXT ▶</button></div>
+    <div class="p-stats" id="p-stats">
+      <div class="p-stats-head"><span>PLAYER STATS</span>
+      <button id="p-stats-toggle" aria-expanded="true" aria-controls="p-stats-body" aria-label="Collapse player stats">▾</button></div>
+      <div id="p-stats-body" aria-live="polite"></div>
+    </div>
     <div class="p-switch-hint">Keyboard <b>T</b> / <b>[ ]</b> · Controller <b>D-pad ◀ ▶</b> switch · <b>click LEFT STICK</b> for panel menu (stick hover + select) · Touch tap PREV / NEXT or pick a name.</div>
     <div class="p-disk"><b>SHOT DISK:</b> <b class="g">GREEN = 90%+</b> make. <b class="y">YELLOW = 30–89%</b> — contest, fade and contact decide where in the band. <b class="r">RED = under 30%</b>. Wide open + set feet gets elite shooters green even beyond the arc; Power shoots through contest/contact, so strong players keep more of their percentage with a hand up. Release timing only nudges it (perfect window is 120–150ms for every release speed). A pocketed Gamebreaker doesn't tint it. Super open (nearest defender 2.6m+) + green dunk/layup with no defender contact is 100%. Shot points lock where the shot starts: inside the arc = 1, beyond = 2 — fading back past the arc never upgrades a 1 to a 2. Shot clock is NBA: 24s every new possession, 14s only when the offense rebounds a shot that hit the rim.</div>
   </div>
@@ -2307,8 +2312,8 @@
       <h2>3 · LOOK</h2>
       <div class="optrow"><span class="lab">NAME</span>
         <input class="txtin" id="b-name" maxlength="14" style="flex:1;min-width:130px" aria-label="Baller name">
-        <span class="lab" style="flex:0 0 auto">NICKNAME</span>
-        <input class="txtin" id="b-nick" maxlength="12" style="flex:1;min-width:110px" aria-label="Nickname">
+        <span class="lab" style="flex:0 0 auto">PLATE NAME</span>
+        <input class="txtin" id="b-nick" maxlength="16" style="flex:1;min-width:110px" aria-label="Plate name">
         <span class="lab" style="flex:0 0 auto">#</span>
         <input class="txtin" id="b-num" type="number" min="0" max="99" style="width:76px" aria-label="Jersey number"></div>
       <div class="optrow"><span class="lab">HEIGHT <b id="b-hval"></b></span>
@@ -4814,6 +4819,44 @@
   #practice.collapsed{width:min(252px,calc(72 * var(--vw)));
     max-height:none;overflow:hidden}
   #practice.collapsed #p-body{display:none}
+  /* Practice player stats tab (ver 1.1.4): range + core ratings
+     visible while practicing, independently collapsible, docked
+     in the non-scorable-side panel so it never blocks the hoop. */
+  #practice .p-stats{margin:8px 0 2px;border:2px solid rgba(34,211,238,.65);
+    background:rgba(8,18,38,.72);padding:7px 8px 8px}
+  #practice .p-stats-head{display:flex;align-items:center;gap:8px}
+  #practice .p-stats-head span{flex:1;font-weight:900;letter-spacing:.16em;
+    color:#22d3ee;font-size:12px}
+  #practice #p-stats-toggle{flex:none;min-height:38px;min-width:44px;
+    padding:4px 10px;background:#22d3ee;color:#17102b;border:2px solid #fff;
+    font-weight:900}
+  #practice .p-stats-name{display:flex;align-items:baseline;gap:7px;
+    flex-wrap:wrap;margin:5px 0 7px}
+  #practice .p-stats-name b{font-size:16px;line-height:1.1;color:#fff;
+    overflow-wrap:anywhere}
+  #practice .p-stats-name span{color:#ffd23f;font-weight:900;white-space:nowrap}
+  #practice .p-stats-name small{color:#cfc7ff;font-weight:700}
+  #practice .p-range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:5px;margin:0 0 8px}
+  #practice .p-range div{background:rgba(36,21,71,.85);
+    border:1px solid rgba(255,210,63,.55);padding:5px 2px 6px;text-align:center}
+  #practice .p-range small{display:block;font-size:9.5px;font-weight:900;
+    letter-spacing:.08em;color:#cfc7ff}
+  #practice .p-range b{display:block;font-size:19px;line-height:1.05;color:#fff}
+  #practice .p-range i{display:block;height:5px;margin:4px 4px 0;
+    background:#1c2a44;position:relative;overflow:hidden}
+  #practice .p-range i em{position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,#e8762e,#ffd23f)}
+  #practice .p-core{display:grid;gap:3px}
+  #practice .p-core-row{display:grid;grid-template-columns:58px minmax(0,1fr) 26px;
+    gap:6px;align-items:center;font-size:11px;font-weight:800;color:#e8e2ff}
+  #practice .p-core-row .bar{height:7px;background:#1c2a44;
+    border:1px solid #2e4a7a;position:relative;overflow:hidden}
+  #practice .p-core-row .bar i{position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,#22d3ee,#2ee66b)}
+  #practice .p-core-row b{text-align:right;color:#fff}
+  #practice .p-stats-note{margin-top:6px;color:#9d92d8;font-size:10.5px;
+    font-weight:700;line-height:1.3}
   body.phone #practice,body.phone.practice #practice{
     left:auto;right:calc(8px + var(--safe-right,0px));
     top:calc(122px + var(--safe-top));
@@ -9734,6 +9777,7 @@ three/build/three.module.js:
    *)
 */
 </script>
+
 <script>
 "use strict";
 window.addEventListener("error",function(e){var d=document.getElementById("err");
@@ -9899,13 +9943,14 @@ let targetScore=21;
    no real names). Vol. 2 look: baggy shorts, sleeves, chunky shoes. Headbands only
    on players who actually wear one (none of the current stars do). */
 const ROSTER=[
- {name:"RAIN",fullName:"Stephen Curran",team:0,role:"Sniper guard",h:1.88,w:.9,skin:0xc98a5a,hair:0x3a2410,hairStyle:"crop",
-  jersey:0x1d428a,trim:0xffc72c,shorts:0x1d428a,shoes:0xf0e6d2,arch:"creator",number:30,kit:"Bay blue & gold",
+ {name:"CURRY",nick:"RAIN",fullName:"Stephen Curry",team:0,role:"Sniper guard",h:1.88,w:.9,skin:0xc98a5a,hair:0x3a2410,hairStyle:"crop",
+  jersey:0x1d428a,trim:0xffc72c,shorts:0x1d428a,shoes:0xf0e6d2,arch:"creator",number:30,kit:"GSW",
+  teamCode:"GSW",teamPrimary:0x1d428a,teamSecondary:0xffc72c,
   outfit:"throwback",topFit:"jersey-tee",bottoms:"baggy",shortsTone:"team",sock:"crew",accessory:"wristband",face:"grin",facialHair:"stubble",mouthguard:0xf0e6d2,
   celebration:"shrug",proportions:"guard",faceShape:"round",shoeModel:"lowtop",
   note:"Deep range, quick release, off-ball sprint. Weak: finishing over length and rim protection.",sig:"DEEP PULL-UP · OFF-BALL SPRINT · QUICK RELEASE",
   r:{shots:97,dunks:62,power:62,blocks:55,steals:80,handles:95,reb:68}},
- {name:"KING",fullName:"LeBron Jameson",team:0,role:"Teammate · Posterizer",h:2.06,w:1.23,skin:0x6f4428,hair:0x14100c,hairStyle:"buzz",
+ {name:"JAMES",nick:"KING",fullName:"LeBron James",team:0,role:"Teammate · Posterizer",h:2.06,w:1.23,skin:0x6f4428,hair:0x14100c,hairStyle:"buzz",
   jersey:0x552583,trim:0xfdb927,shorts:0x552583,shoes:0xf0e6d2,arch:"poster",number:23,kit:"LAL",
   teamCode:"LAL",teamPrimary:0x552583,teamSecondary:0xfdb927,bodyScale:{shoulderWidth:1.15,muscle:1.11,waist:1.04,legLength:1.05},
   fit:"modern",accessories:["headband","arm-sleeve"],signature:"broad shoulders, headband",
@@ -9913,7 +9958,7 @@ const ROSTER=[
   celebration:"flex",proportions:"balanced",faceShape:"round",shoeModel:"hightop",tights:0x1d2126,
   note:"Fan favorite · king forward, freight-train drives.",sig:"POWER CROSS · POSTER DUNK",
   r:{shots:80,dunks:89,power:98,blocks:62,steals:71,handles:89,reb:80}},
- {name:"SLIM",fullName:"Kevin Durantley",team:0,role:"Teammate · Stretch Big",h:2.11,w:.94,skin:0x6f4428,hair:0x14100c,hairStyle:"buzz",
+ {name:"DURANT",nick:"SLIM",fullName:"Kevin Durant",team:0,role:"Teammate · Stretch Big",h:2.11,w:.94,skin:0x6f4428,hair:0x14100c,hairStyle:"buzz",
   jersey:0x1d428a,trim:0xffc72c,shorts:0x1d428a,shoes:0xf0e6d2,arch:"stretch",number:35,kit:"GSW",
   teamCode:"GSW",teamPrimary:0x1d428a,teamSecondary:0xffc72c,bodyScale:{shoulderWidth:.98,muscle:1.07,waist:1.0,legLength:1.07},
   fit:"modern",accessories:[],signature:"very long arms, narrow torso",
@@ -9921,20 +9966,23 @@ const ROSTER=[
   celebration:"point",proportions:"balanced",faceShape:"round",shoeModel:"wing",tights:0x1d2126,
   note:"Fan favorite · seven-foot sniper, unguardable pull-up.",sig:"JAB-STEP SERIES · TRAIL WINDMILL",
   r:{shots:98,dunks:71,power:71,blocks:71,steals:53,handles:80,reb:62}},
- {name:"SLOW BURN",fullName:"Lukas Donchev",team:1,role:"Opponent · Big creator",h:1.98,w:1.18,skin:0xf6d7b8,hair:0x3a2410,hairStyle:"waves",
-  jersey:0x552583,trim:0xfdb927,shorts:0x552583,shoes:0x2e4055,arch:"creator",number:77,kit:"Purple & gold",
+ {name:"DONCIC",nick:"SLOW BURN",fullName:"Luka Doncic",team:1,role:"Opponent · Big creator",h:1.98,w:1.18,skin:0xf6d7b8,hair:0x3a2410,hairStyle:"waves",
+  jersey:0x00538c,trim:0xb8c4ca,shorts:0x00538c,shoes:0x2e4055,arch:"creator",number:77,kit:"DAL",
+  teamCode:"DAL",teamPrimary:0x00538c,teamSecondary:0xb8c4ca,
   outfit:"throwback",topFit:"throwback",bottoms:"baggy",shortsTone:"team",sock:"low",accessory:"wristband",face:"grin",facialHair:"stubble",
   celebration:"point",proportions:"broad",faceShape:"round",shoeModel:"lowtop",
   note:"Pace, stepback, lob feeds at size. Weak: defense and rim protection.",sig:"STEPBACK THREE · PACE CONTROL · LOB FEED",
   r:{shots:92,dunks:68,power:84,blocks:62,steals:74,handles:96,reb:84}},
- {name:"STAMPEDE",fullName:"Yannis Adepoju",team:1,role:"Opponent · Power slasher",h:2.11,w:1.08,skin:0x3d2617,hair:0x14100c,hairStyle:"buzz",
-  jersey:0x00471b,trim:0xeee1c6,shorts:0x00471b,shoes:0x1d2126,arch:"poster",number:34,kit:"Green & cream",
+ {name:"ANTETOKOUNMPO",nick:"STAMPEDE",fullName:"Giannis Antetokounmpo",team:1,role:"Opponent · Power slasher",h:2.11,w:1.08,skin:0x3d2617,hair:0x14100c,hairStyle:"buzz",
+  jersey:0x00471b,trim:0xeee1c6,shorts:0x00471b,shoes:0x1d2126,arch:"poster",number:34,kit:"MIL",
+  teamCode:"MIL",teamPrimary:0x00471b,teamSecondary:0xeee1c6,
   outfit:"tank",topFit:"tank",topColor:0x23272e,bottoms:"baggy",bottomColor:0x2e4a6b,sock:"mid",accessory:"sleeve",sleeveSide:"R",kneeSleeve:"R",face:"focused",facialHair:"beard",
   celebration:"flex",proportions:"longarms",faceShape:"long",shoeModel:"hightop",tights:0x1d2126,
   note:"Rim pressure, power, boards, chase-down swats. Weak: shaky jumper — sag and wall the paint.",sig:"EURO-STEP POSTER · COAST-TO-COAST · CHASEDOWN SWAT",
   r:{shots:68,dunks:97,power:95,blocks:88,steals:76,handles:84,reb:92}},
- {name:"ECLIPSE",fullName:"Victor Wembo",team:1,role:"Opponent · Alien rim protector",h:2.16,w:.84,skin:0xa66a3f,hair:0x14100c,hairStyle:"buzz",
-  jersey:0x111111,trim:0xc4ced4,shorts:0x111111,shoes:0xf0e6d2,arch:"stretch",number:1,kit:"Black & silver",
+ {name:"WEMBANYAMA",nick:"ECLIPSE",fullName:"Victor Wembanyama",team:1,role:"Opponent · Alien rim protector",h:2.16,w:.84,skin:0xa66a3f,hair:0x14100c,hairStyle:"buzz",
+  jersey:0x000000,trim:0xc4ced4,shorts:0x000000,shoes:0xf0e6d2,arch:"stretch",number:1,kit:"SAS",
+  teamCode:"SAS",teamPrimary:0x000000,teamSecondary:0xc4ced4,
   outfit:"tank",topFit:"tank",topColor:0xf2ede2,bottoms:"pants",bottomColor:0x1d2126,sock:"low",accessory:"sleeve",sleeveSide:"L",face:"focused",facialHair:"none",
   celebration:"point",proportions:"longarms",faceShape:"long",shoeModel:"hightop",tights:0x1d2126,
   note:"Length erases shots from any angle, stretch jumper. Weak: thin frame — body him early.",sig:"360° SWAT · STEPBACK AT 7-FOOT · PUTBACK DUNK",
@@ -10292,19 +10340,45 @@ function pivotModel(o){
    pivot footwork does not pick the dribble up; stick drive cancels it.
    Exact hover culprits removed below: stance/stance2 triple-threat
    mocap, fake_shot/fake_left fake mocap, pass_inbound inbound mocap. */
+const PIVOT_CLIP={name:"pivot",sourceId:"cmu_pivot",
+  segment:[2.2,4.2],sourceDuration:2.0,playDuration:1.5};
 function pivotTriggerModel(o){o=o||{};
   const settled=(o.speed||0)<2.65&&!(o.airborne);
   const fire=!!(o.hasBall&&settled&&(o.reason==="pumpFake"||
     o.reason==="catch"||o.reason==="pickedUp"));
   return {fire,autoSteps:fire?2:0,grounded:fire,rootY:fire?0:null,
-    plantedFootLift:0,mocapWeight:fire?0:null,clip:fire?null:undefined};}
+    plantedFootLift:0,mocapWeight:fire?.96:null,
+    clip:fire?PIVOT_CLIP.name:undefined,
+    sourceId:fire?PIVOT_CLIP.sourceId:undefined,
+    segment:fire?PIVOT_CLIP.segment.slice():undefined,
+    clipDuration:fire?PIVOT_CLIP.playDuration:0};}
+/* CMU pivot clip state (ver 1.1.3, Kevin Lab screenshot): the
+   KEEP clip is bundle name "pivot", source cmu_pivot, trimmed
+   2.20-4.20s. It must actually play through the pump fake and
+   after a settled catch — manual pivot pose alone read as a
+   leaning one-leg trail. Scrubbed over 1.5s, pelvis XZ stripped,
+   ground-contact Y correction on, root anchored to pivot foot,
+   ball in both hands. Charge/shoot/pass/trick interrupt it. */
+function cmuPivotClipModel(o){o=o||{};
+  const dur=o.duration||PIVOT_CLIP.playDuration;
+  const elapsed=Math.max(0,o.elapsed||0);
+  const active=!!(o.hasBall&&elapsed<dur&&!o.charge&&
+    !(o.shoot>0)&&!(o.pass>0)&&!(o.trick>0)&&!o.airborne);
+  return {active,clip:active?PIVOT_CLIP.name:null,
+    sourceId:PIVOT_CLIP.sourceId,segment:PIVOT_CLIP.segment.slice(),
+    phase:+clamp(elapsed/dur,0,1).toFixed(4),duration:dur,
+    weight:active?.96:0,mask:"pivot",ball:"both",xz:0,
+    grounded:active,rootY:active?0:null,plantedFootLift:0,
+    anchored:active};}
 function startPivotAnimation(p,reason){
   const m=pivotTriggerModel({hasBall:p.hasBall,speed:p.speedNow||0,
     airborne:p.y>.05,reason});
   if(!m.fire)return false;
   const pf=pivotModel({face:p.face,bodyX:p.pos.x,bodyZ:p.pos.z});
   p.pivotFoot={x:pf.footX,z:pf.footZ};p.pivotCycle=0;
-  p.pivotAuto=PIVOT_STEP_DUR*m.autoSteps;p.pivotAnimT=p.pivotAuto;
+  p.pivotAuto=0;p.pivotAnimT=m.clipDuration;
+  p.pivotClipT=0;p.pivotClipDur=m.clipDuration;
+  p.pivotClipReason=reason;p.pivotClipSeq=(p.pivotClipSeq||0)+1;
   p._pivot=null;p.y=0;p.vy=0;
   if(p._mocap){p._mocap.prevPose=null;p._mocap.layerW=0;p._mocap.weight=0;}
   return true;}
@@ -10359,7 +10433,7 @@ const OUTFIT_COLORS=[
  {name:"Wine & Gold",jersey:0x6f263d,trim:0xffb81c,shorts:0x6f263d}];
 const SHOE_COLORS=[0xf2762e,0xf0e6d2,0x1d2126,0xa83226,0x14666e,0xf2a03d,0x5c6650,0x2e4055];
 const POOL=20;
-const BALLER={arch:"creator",name:"Stephen Curran",nick:"RAIN",number:30,h:1.88,body:"lean",
+const BALLER={arch:"creator",name:"Stephen Curry",nick:"RAIN",displayName:"CURRY",number:30,h:1.88,body:"lean",
   skin:0xc98a5a,hairStyle:"crop",hair:0x3a2410,face:"grin",outfit:"throwback",topFit:"jersey-tee",
   bottoms:"baggy",shortsTone:"team",sock:"crew",outfitColor:8,shoes:0xf0e6d2,accessory:"wristband",celebration:"shrug",
   anthem:"toughtape",shoeModel:"lowtop",proportions:"guard",faceShape:"round",
@@ -10421,6 +10495,11 @@ function darkKitBase(c){
   for(let i=0;i<8&&lum(out)>.4;i++)out=mixColor(out,0x10131c,.42);
   return out;}
 function readableTrim(jersey,candidates){
+  /* own team color first when it already reads on the base —
+     identity beats maximum contrast (home trim must stay GSW
+     blue / LAL purple, not collapse to ink for everyone) */
+  for(const c of candidates)
+    if(Math.abs(lum(c)-lum(jersey))>=.34)return c;
   let best=candidates[0],bestScore=-1;
   candidates.forEach((c,i)=>{
     const score=Math.abs(lum(c)-lum(jersey))+(colorDist(c,jersey)*.35)-i*.035;
@@ -10450,7 +10529,8 @@ function kitColors(src,style,side){
 }
 function applyBaller(){
   const a=ARCH_BY_ID[BALLER.arch],oc=OUTFIT_COLORS[BALLER.outfitColor],d=ROSTER[0];
-  d.name=(BALLER.nick||BALLER.name||"JETT").toUpperCase().slice(0,12);
+  d.name=(BALLER.displayName||BALLER.nick||BALLER.name||"JETT").toUpperCase().slice(0,16);
+  d.nick=BALLER.nick||d.name;
   d.fullName=BALLER.name;d.role=a.name;d.arch=a.id;d.number=BALLER.number;
   d.h=BALLER.h;d.w=BODY_TYPES[BALLER.body];d.skin=BALLER.skin;d.hair=BALLER.hair;
   d.hairStyle=BALLER.hairStyle;d.face=BALLER.face;d.outfit=BALLER.outfit;
@@ -10460,6 +10540,7 @@ function applyBaller(){
   d.shorts=tc?tc.primary:oc.shorts;d.shoes=BALLER.shoes;
   d.teamCode=BALLER.teamCode||null;
   d.teamPrimary=tc?tc.primary:null;d.teamSecondary=tc?tc.secondary:null;
+  d.ownPrimary=d.jersey;d.ownSecondary=d.trim;
   d.accessories=BALLER.accessories||[];d.bodyScale=BALLER.bodyScale||null;
   d.fit=BALLER.fit||null;d.signature=BALLER.signature||null;
   d.shoeModel=BALLER.shoeModel;d.proportions=BALLER.proportions;d.faceShape=BALLER.faceShape;
@@ -10479,12 +10560,14 @@ function applyBaller(){
     " · "+RKEYS.map(k=>RLAB[k].slice(0,3)+" "+Math.max(1,Math.min(10,Math.round((d.r[k]-8)/9)))).join(" ");
 }
 const ORIG_SLOTS=JSON.parse(JSON.stringify(ROSTER.slice(1)));
-const SLOT_NAMES=[ /* [close, parody, safe] display names for the default six:
-   HOME Curry/LeBron/KD, AWAY Luka/Giannis/Wemby (ver 1.0.39).
-   KING/SLIM nick is the same in every name style. */
- ["RAIN","STEFF FLURRY","KAIRO VALE"],["KING","KING","KING"],
- ["SLIM","SLIM","SLIM"],["SLOW BURN","PUKA","MATTEO KRANJC"],
- ["STAMPEDE","YAWN-IS","KOFI MENSAH"],["ECLIPSE","WEMBLY","SOREN VALE"]];
+const SLOT_NAMES=[ /* real surnames for the default six in every
+   name style (Kevin 2027-01-01, ver 1.1.2: real names, no nicknames):
+   HOME Curry/LeBron/KD, AWAY Luka/Giannis/Wemby. Internal nick keys
+   (RAIN/KING/...) stay on def.nick for ratings/range/shot profiles. */
+ ["CURRY","CURRY","CURRY"],["JAMES","JAMES","JAMES"],
+  ["DURANT","DURANT","DURANT"],["DONCIC","DONCIC","DONCIC"],
+  ["ANTETOKOUNMPO","ANTETOKOUNMPO","ANTETOKOUNMPO"],
+  ["WEMBANYAMA","WEMBANYAMA","WEMBANYAMA"]];
 function applySlotNames(){
   const idx=nameStyle==="close"?0:nameStyle==="parody"?1:2;
   /* only unpicked default slots get the styled default name; a picked
@@ -10500,55 +10583,48 @@ function applySlotNames(){
 const slotArch=[null,null,null,null,null];
 function applySlotArch(i){
   const d=ROSTER[i+1],orig=ORIG_SLOTS[i];
-  if(!slotArch[i]){Object.assign(d,JSON.parse(JSON.stringify(orig)));return;}
+  if(!slotArch[i]){Object.assign(d,JSON.parse(JSON.stringify(orig)));
+    if(typeof applyTeamKits==="function")applyTeamKits();return;}
   const a=ARCH_BY_ID[slotArch[i]];
   d.arch=a.id;d.r=Object.assign({},a.r);d.h=a.h;d.w=a.w;
   d.role=(i<2?"Teammate · ":"Opponent · ")+a.name;
+  if(typeof applyTeamKits==="function")applyTeamKits();
 }
 
+/* Vol. 2 kits (Kevin 2027-01-01, ver 1.1.6): NO captain system.
+   Every player wears HIS OWN team jersey — HOME side renders the
+   light/home version of his own team colors, AWAY side the
+   dark/color road version. Teammates do NOT match each other;
+   side readability comes from value (HOME light, AWAY dark) plus
+   auto-readable trim/wordmark/number, so even the same team on
+   both sides (Curry HOME vs Durant AWAY, both GSW) never clashes. */
+function playerKitSource(d){
+  /* own identity, captured before any kit overwrite so re-applying
+     (style cycle, swap sides, arch restore) never drifts */
+  if(d.ownPrimary==null){
+    d.ownPrimary=d.teamPrimary!=null?d.teamPrimary:d.jersey;
+    d.ownSecondary=d.teamSecondary!=null?d.teamSecondary:d.trim;}
+  return{jersey:d.ownPrimary,trim:d.ownSecondary,shorts:d.ownPrimary};}
+function playerKitModel(d,side){
+  const style=side===0?TEAM_KITS.home:TEAM_KITS.away;
+  const c=kitColors(playerKitSource(d),style,side===0?"home":"away");
+  return{jersey:c.jersey,trim:c.trim,shorts:c.shorts,style,
+    word:d.teamCode||c.word,
+    kitSide:side===0?"home-light":"away-dark"};}
 function applyTeamKits(){
-  /* One team HOME (light), one team AWAY (dark/color), never a
-     conflict: every teammate wears the same base kit, and if the
-     two bases ever land too close the away kit auto-swaps to a
-     contrasting dark alternate. Names/numbers use readable trim. */
-  /* kit identity = each captain's team colors (primary/secondary);
-     HOME renders light base + team trim, AWAY dark/color base */
-  const capSrc=(slot,fallback)=>{try{
-      const pick=typeof teamPicks!=="undefined"?teamPicks[slot]:null;
-      const pr=pick&&pick.tab!=="mine"?pickPreset(pick):null;
-      const ap=pr?appearanceFor(pr):null;
-      if(ap)return{jersey:ap.primary,trim:ap.secondary,shorts:ap.primary};
-      const d=ROSTER[slot];
-      if(d&&d.teamPrimary!=null)return{jersey:d.teamPrimary,
-        trim:d.teamSecondary,shorts:d.teamPrimary};
-    }catch(e){}
-    return fallback;};
-  const homeSrc=capSrc(0,BALLER.teamColors?
-    {jersey:BALLER.teamColors.primary,trim:BALLER.teamColors.secondary,
-     shorts:BALLER.teamColors.primary}:OUTFIT_COLORS[BALLER.outfitColor]);
-  const awaySrc=capSrc(3,ORIG_SLOTS[2]||ROSTER[3]);
-  let home=kitColors(homeSrc,TEAM_KITS.home,"home");
-  let away=kitColors(awaySrc,TEAM_KITS.away,"away");
-  if(lum(home.jersey)<.72)home=kitColors(homeSrc,"association","home");
-  if(lum(away.jersey)>.44||Math.abs(lum(home.jersey)-lum(away.jersey))<.34||
-     colorDist(home.jersey,away.jersey)<.3){
-    const alternates=[0x101a33,0x17130e,0x5e1f16,0x0f3a3e,0x2c1a4e]
-      .map(jersey=>({jersey,trim:awaySrc.trim,shorts:jersey}));
-    let best=null,bestScore=-1;
-    alternates.forEach(src=>{
-      const c=kitColors(src,"icon","away");
-      const score=Math.abs(lum(home.jersey)-lum(c.jersey))+
-        colorDist(home.jersey,c.jersey);
-      if(score>bestScore){bestScore=score;best=c;}});
-    away=best;
-  }
-  const kits=[home,away],styles=[TEAM_KITS.home,TEAM_KITS.away];
   ROSTER.forEach(d=>{
-    const c=kits[d.team],style=styles[d.team];
+    const c=playerKitModel(d,d.team);
     d.jersey=c.jersey;d.trim=c.trim;d.shorts=c.shorts;
-    d.kitStyle=style;d.wordmark=c.word;
-    d.kitSide=d.team===0?"home-light":"away-dark";
+    d.kitStyle=c.style;d.wordmark=c.word;d.kitSide=c.kitSide;
+    /* a team jersey, not a street top: numbered throwback /
+       jersey-over-tee in his own colors, team shorts */
+    if(d.topFit!=="jersey-tee"&&d.topFit!=="throwback")
+      d.topFit="throwback";
+    d.topColor=null;d.bottomColor=null;d.shortsTone="team";
   });
+  /* side badges/mural are side identity only — no captain colors */
+  const home={jersey:0xf7efdc,trim:0x1d428a},
+    away={jersey:0x17130e,trim:0xf2c14e};
   TEAM_KITS.resolved={home:{jersey:home.jersey,trim:home.trim},
     away:{jersey:away.jersey,trim:away.trim}};
   /* score-box team logos (Vol.2 sides): HOME = crown, AWAY =
@@ -11839,12 +11915,11 @@ const STREET_SHORTS=[0x2e4a6b,0x23272e,0xb09a72,0x5e2230,0x3a4a3a,0x6b7280,0x274
 const STREET_PANTS=[0x2c3e57,0x23272e,0x8a7a5c,0x3f4652,0x5c4a36];
 const STREET_SWEATS=[0x6b7280,0x2e3a52,0x5e2230,0x23272e,0x4a5a4a];
 function streetFit(def){
-  /* Real street fits, NOT team uniforms: every player dresses in his
-     own colors (washed black tank, cream tee, maroon hoodie, denim
-     baggy shorts, khaki pants...). Only a throwback / jersey-over-tee
-     wears the team base + number. The team color survives as the
-     ACCENT (side panel, sock stripe, headband, shoe trim) so sides
-     stay readable without six matching uniforms. */
+  /* Vol. 2 jerseys (ver 1.1.6): roster players wear their OWN team
+     jersey (applyTeamKits forces a numbered throwback/jersey-tee in
+     own home-light or away-dark colors + team shorts). Street-fit
+     variety survives in bottoms/socks/under-tee/hem details and in
+     non-roster previews; accent = own trim. */
   const h=fitHash(def),pick=(arr,shift)=>arr[(h>>>shift)%arr.length];
   const outfit=def.outfit||"throwback";
   let top=def.topFit||null;
@@ -12058,8 +12133,7 @@ function buildPlayerMesh(def){
     const frontNum=new THREE.Mesh(curvedDecal(.3,.3,.55),decalMat(numTex));
     frontNum.position.set(0,.3*s,chestR*.74+.038);
     frontNum.renderOrder=4;hips.add(frontNum);
-    const backName=(def.fullName&&typeof nameStyle!=="undefined"&&nameStyle==="close"?
-      def.fullName.trim().split(/\s+/).pop():def.name||"").toUpperCase();
+    const backName=(def.name||"").toUpperCase(); /* real surname / custom name */
     const backTex=canvasTex(512,512,(g,W,H)=>{g.clearRect(0,0,W,H);
       g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
       let nameSize=72;
@@ -12566,8 +12640,28 @@ function makePlayers(){
   else ensureQuaternius();
 }
 const me=()=>players[G.controlled];
-const teammates=p=>players.filter(q=>q.team===p.team&&q!==p);
-const opponents=p=>players.filter(q=>q.team!==p.team);
+/* Practice bots (ver 1.1.5, Kevin: invisible enemy + same-team
+   bots in practice). Root cause was render-only hiding:
+   practiceSetup set mesh.root.visible=false for off dummy/mates,
+   but all six stayed in players[], so updatePlayer/AI moved them
+   to the sideline, body separation/bump collided with them,
+   opponents() contested shots, teammates() took passes, and
+   loose-ball/first-touch loops could grab/deflect. One gate now:
+   in practice a bot is active only when its training toggle is on
+   (dummy for AWAY, mates for HOME) or it is the controlled man.
+   Free practice defaults dummy/mates off = only the user exists
+   in simulation; scenario bots are always visible when active. */
+const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false,switchT:0};
+function practiceBotModel(o){o=o||{};
+  const active=o.mode!=="practice"||o.idx===o.controlled||
+    (o.team===1&&o.dummy!=="off")||(o.team===0&&o.mates!=="off");
+  return {active,visible:active,parked:!active,
+    parkX:34+(o.idx||0)*2,parkZ:o.team===1?24:-24};}
+function practiceActive(q){
+  return !!q&&practiceBotModel({mode:G.mode,idx:q.idx,team:q.team,
+    controlled:G.controlled,dummy:PR.dummy,mates:PR.mates}).active;}
+const teammates=p=>players.filter(q=>q.team===p.team&&q!==p&&practiceActive(q));
+const opponents=p=>players.filter(q=>q.team!==p.team&&practiceActive(q));
 function nearestOpp(p){let b=null,bd=1e9;opponents(p).forEach(q=>{const d=dist2d(p.pos,q.pos);if(d<bd){bd=d;b=q;}});return{who:b,d:bd};}
 
 /* Inbound continuity (ver 1.0.57, Kevin): after a score / dead ball
@@ -12929,7 +13023,7 @@ function clearShotState(p){
 function clearStaleMotion(p){
   p.openTimer=0;p.fakeReward=0;p.bitFake=0;clearShotState(p);
   p.stealContact=null;p.blockContact=null;
-  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;
+  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.pivotAnimT=0;p.pivotClipT=99;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;
   p.spaceMove=null;p.closeout=null;p.stunt=null;p.laneMode=null;p.laneBlend=0;p.closeHandUntil=0;
   p.triple=null;p.tripleT=0;p.cpuTriple=null;p.inboundHold=false;
   p.biteDriveUntil=0;p.biteDefender=null;
@@ -13243,7 +13337,7 @@ function buildSettings(){
   cyc("hudbtn",["small","medium","large"],()=>SET.hudScale,
     v=>{SET.hudScale=v;applyHudScale();},
     v=>v.toUpperCase()+(v==="small"?" — default":""));
-  cyc("namestylebtn",["close","parody","safe"],()=>nameStyle,
+  cyc("namestylebtn",["real"],()=>nameStyle,
     v=>{nameStyle=v;applySlotNames();applyBaller();buildSetup();},
     v=>NAME_STYLE_LAB[v]);
   rows.forEach(r=>{const inp=document.querySelector('[data-set="'+r[0]+'"]');
@@ -13262,8 +13356,8 @@ function buildSettings(){
 /* ================================================================
    CREATE-A-BALLER UI · COURT/MUSIC PICKER · PRESETS
    ================================================================ */
-let creatorOpen=false,courtReturn=null,nameStyle='close'; /* Fictional Close default (private run) */
-const publishSafe=()=>nameStyle==='safe';
+let creatorOpen=false,courtReturn=null,nameStyle='real'; /* Kevin 2027-01-01: real names, nicknames off */
+const publishSafe=()=>false; /* real-names mode */
 const INSPIRATION_PRESETS=[
  {label:'Stephen "Rain" Curran',safeLabel:'Kairo "Rain" Vale',parodyLabel:'Steff "Rain" Flurry',parodyName:"Steff Flurry",parodyNick:"RAIN",inspired:"deep-range sniper guards",arch:"creator",name:"Stephen Curran",safeName:"Kairo Vale",nick:"RAIN",safeNick:"RAIN",number:30,
   h:1.88,body:"lean",skin:0xc98a5a,hairStyle:"crop",hair:0x3a2410,face:"grin",facialHair:"stubble",
@@ -13440,7 +13534,7 @@ LEGEND_PRESETS.push(mkPreset({
   outfit:"throwback",bottoms:"baggy",outfitColor:13,shoeModel:"bigman",shoes:0xf0e6d2,
   celebration:"flex",proportions:"big",faceShape:"square",
   alloc:{power:6,dunks:6,reb:4,blocks:4,shots:-6,handles:-4,steals:-2},
-  sig:"DIESEL DUNK · BACKBOARD BREAKER · DROP STEP",
+  sig:"POWER DUNK · BACKBOARD BREAKER · DROP STEP",
   desc:"Legend · most dominant force ever — dunks through people, boards, fear. Weak: free throws, range."}));
 /* Categories: 6-10 each. Current = fan favorites + elite (Curry,
    LeBron, KD in despite age). Newbies = top 6, 1-3 years in league.
@@ -13655,15 +13749,30 @@ function modelShotHTML(def){
     hexCss(def.jersey||0x173f6e)+';--shot-ink:'+hexCss(def.trim||0xffd23f)+'">'+
     (def.number!=null?def.number:"")+'</div>';
 }
-function presetLabel(pr){
-  if(nameStyle==='safe')return pr.safeLabel;
-  if(nameStyle==='parody')return pr.parodyLabel;
-  return pr.label;}
-function presetName(pr){return nameStyle==='safe'?pr.safeName:
-  nameStyle==='parody'?pr.parodyName:pr.name;}
-function presetNick(pr){return nameStyle==='safe'?pr.safeNick:
-  nameStyle==='parody'?pr.parodyNick:pr.nick;}
-const NAME_STYLE_LAB={safe:"PUBLISH SAFE",parody:"PARODY",close:"FICTIONAL CLOSE"};
+/* Real-names display (Kevin 2027-01-01, ver 1.1.2): every preset with
+   a PRESET_REAL mapping shows the player's real full name in Choose /
+   creator / practice and his real surname on nameplates, commentary,
+   feed, speech and jersey back. The nickname survives ONLY as the
+   internal key (def.nick / presetNick) for ratings, range overrides,
+   shot profiles and appearance. Fictional/custom players with no real
+   mapping keep their own name. Street legends map to the person's real
+   name (the part before the slash), not the street nickname. */
+function realNameForNick(nick){
+  const r=(typeof PRESET_REAL!=="undefined")?
+    PRESET_REAL[String(nick||"").toUpperCase()]:null;
+  return r?r.split("/")[0].trim():null;}
+function surnameOf(full){
+  const parts=String(full||"").trim().split(/\s+/)
+    .filter(w=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w));
+  return (parts[parts.length-1]||"").toUpperCase();}
+function presetRealName(pr){return pr?realNameForNick(pr.nick):null;}
+function presetLabel(pr){return presetRealName(pr)||pr.label;}
+function presetName(pr){return presetRealName(pr)||pr.name;}
+function presetNick(pr){return pr.nick;} /* internal key only, never display */
+function presetDisplay(pr){ /* surname plate / commentary form */
+  const real=presetRealName(pr);
+  return real?surnameOf(real):String(pr.nick||pr.name||"").toUpperCase();}
+const NAME_STYLE_LAB={real:"REAL NAMES"};
 function refreshPreview(){
   applyBaller();
   if(players.length){const keep=players[0].pos.clone(),face=players[0].face;
@@ -13731,7 +13840,7 @@ function renderCreator(){
     " · "+BALLER.h.toFixed(2)+"m "+BALLER.body;
   /* identity inputs */
   if(document.activeElement!==$("b-name"))$("b-name").value=BALLER.name;
-  if(document.activeElement!==$("b-nick"))$("b-nick").value=BALLER.nick;
+  if(document.activeElement!==$("b-nick"))$("b-nick").value=BALLER.displayName||BALLER.nick;
   if(document.activeElement!==$("b-num"))$("b-num").value=BALLER.number;
   $("b-height").value=BALLER.h;
   $("b-hval").textContent=BALLER.h.toFixed(2)+"m";
@@ -13794,7 +13903,7 @@ function renderCreator(){
   visiblePresetPicks(rosterTab).forEach(pick=>{
     if(pick.tab==="mine"){ /* saved custom only; tap reloads him into the draft */
       const b=document.createElement("button");b.className="opt";
-      b.textContent="★ "+(savedCustomBaller.nick||savedCustomBaller.name);
+      b.textContent="★ "+(savedCustomBaller.name||"MY BALLER");
       b.onclick=()=>{loadBaller(savedCustomBaller);renderCreator();refreshPreview();};
       pr.appendChild(b);return;}
     const preset=pickPreset(pick);
@@ -13815,7 +13924,7 @@ function renderCreator(){
 const RATINGS_DATA={"asOf":"2026-12-28","bars":["Shots","Dunks","Power","Blocks","Steals","Handles","Rebounds"],"cats":{"currentStars":[["Stephen Curry","GSW",74,185,[10,3,4,2,6,9,3],"A","2023-26 weighted"],["LeBron James","LAL",81,250,[8,9,10,6,7,9,8],"B","2023-26 weighted"],["Kevin Durant","GSW",83,240,[10,7,7,7,5,8,6],"B","2023-26 weighted"],["Nikola Jokic","DEN",83,284,[9,4,10,5,7,10,10],"A","2023-26 weighted"],["Giannis Antetokounmpo","MIL",83,243,[7,10,10,6,6,8,9],"A","2023-26 weighted"],["Luka Doncic","DAL",80,230,[8,4,8,3,6,10,8],"B","2023-26 weighted"],["Shai Gilgeous-Alexander","OKC",78,195,[9,6,6,6,8,9,5],"A","2023-26 weighted"],["Victor Wembanyama","SAS",88,235,[8,10,7,10,7,6,9],"A","2023-26 weighted"],["Anthony Edwards","MIN",76,225,[8,9,8,5,7,8,6],"B","2023-26 weighted"],["Jayson Tatum","BOS",80,210,[8,8,7,5,6,8,8],"B","2023-26 weighted"]],"legends":[["Michael Jordan","CHI",78,216,[9,10,8,6,10,8,6],"B","peak 1987-91"],["Kobe Bryant","LAL",78,212,[9,9,7,5,7,8,5],"B","peak 2005-08"],["Magic Johnson","LAL",81,220,[8,6,8,4,8,10,8],"B","peak 1986-89"],["Larry Bird","BOS",81,220,[10,5,7,5,7,9,9],"B","peak 1984-87"],["Kevin Garnett","MIN",83,240,[7,9,9,8,7,7,10],"B","peak 2002-05"],["Yao Ming","HOU",90,310,[8,8,10,8,2,4,9],"B","peak 2005-08"],["Dirk Nowitzki","DAL",84,245,[10,6,7,5,4,6,8],"B","peak 2005-08"],["Paul Pierce","BOS",79,235,[8,7,8,4,6,7,6],"B","peak 2000-03"],["Ray Allen","BOS",77,205,[10,7,6,3,5,7,5],"B","peak 2000-03"],["Shaquille O'Neal","LAL",85,325,[6,10,10,8,4,4,10],"B","peak 1999-02"],["Allen Iverson","PHI",72,165,[7,6,4,2,10,10,4],"B","peak 1999-02"],["Vince Carter","TOR",78,220,[8,10,7,5,6,7,6],"B","peak 1999-02"],["Jason Kidd","NJN",76,210,[6,6,7,4,9,10,7],"B","peak 2001-04"],["Chris Webber","SAC",82,245,[7,8,9,7,6,7,9],"B","peak 1999-02"],["Julius Erving","PHI",79,210,[8,10,7,7,8,7,8],"C","peak 1979-82"],["Kareem Abdul-Jabbar","LAL",86,225,[9,7,8,9,4,5,10],"C","peak 1970-73; blocks unavailable early"],["Wilt Chamberlain","PHI",85,275,[7,10,10,9,4,6,10],"C","peak 1965-68; steals/blocks unavailable"],["Bill Russell","BOS",82,215,[5,8,8,10,5,5,10],"C","peak 1961-64; steals/blocks unavailable"],["Hakeem Olajuwon","HOU",84,255,[7,9,9,10,8,5,10],"B","peak 1992-95"],["Tim Duncan","SAS",83,255,[7,8,9,9,4,5,10],"B","peak 2001-04"],["Charles Barkley","PHX",78,252,[8,9,10,6,7,6,10],"B","peak 1987-90"],["Karl Malone","UTA",81,250,[8,8,10,4,6,5,9],"B","peak 1989-92"],["John Stockton","UTA",73,170,[9,2,5,2,10,10,4],"B","peak 1988-91"],["Isiah Thomas","DET",73,180,[7,5,6,3,8,10,5],"B","peak 1983-86"],["Clyde Drexler","POR",79,222,[7,10,8,6,8,8,7],"B","peak 1987-90"],["Dominique Wilkins","ATL",80,224,[7,10,8,4,6,6,7],"B","peak 1985-88"],["Scottie Pippen","CHI",80,228,[7,9,8,7,9,8,8],"B","peak 1991-94"],["Patrick Ewing","NYK",84,240,[7,8,9,9,4,4,9],"B","peak 1989-92"],["David Robinson","SAS",85,235,[7,9,9,9,7,5,10],"B","peak 1993-96"],["Steve Nash","PHX",75,195,[10,2,4,2,4,10,4],"B","peak 2004-07"],["Dwyane Wade","MIA",76,220,[8,9,8,7,8,9,6],"B","peak 2007-10"],["Carmelo Anthony","NYK",79,238,[8,7,8,3,5,7,7],"B","peak 2011-14"],["Tracy McGrady","ORL",80,225,[8,9,7,6,7,8,7],"B","peak 2000-03"],["Dennis Rodman","CHI",79,210,[4,7,8,4,5,4,10],"B","peak 1990-93"],["Reggie Miller","IND",79,185,[10,5,5,2,5,6,4],"B","peak 1993-96"],["Gary Payton","SEA",76,180,[7,6,7,3,10,9,5],"B","peak 1995-98"],["Shawn Kemp","SEA",82,230,[6,10,9,7,6,5,9],"B","peak 1993-96"],["Tim Hardaway","GSW",72,195,[8,5,6,2,8,10,4],"B","peak 1990-93"],["Mitch Richmond","SAC",77,215,[9,6,7,3,5,7,5],"B","peak 1993-96"],["Chris Mullin","GSW",79,200,[10,5,6,3,7,7,5],"B","peak 1988-91"],["Grant Hill","DET",80,225,[7,9,7,5,7,9,8],"B","peak 1995-98"],["Penny Hardaway","ORL",79,195,[7,8,7,5,8,9,6],"B","peak 1994-97"],["Alonzo Mourning","MIA",82,240,[6,8,10,10,4,4,9],"B","peak 1998-01"],["Dikembe Mutombo","ATL",86,260,[5,7,9,10,3,3,10],"B","peak 1996-99"],["Ben Wallace","DET",81,240,[3,8,10,9,7,3,10],"B","peak 2001-04"],["Rasheed Wallace","DET",83,230,[7,8,8,8,5,5,8],"B","peak 1999-02"],["Chauncey Billups","DET",75,202,[9,4,7,2,5,9,4],"B","peak 2004-07"],["Tony Parker","SAS",74,185,[7,5,5,2,5,9,4],"B","peak 2007-10"],["Manu Ginobili","SAS",78,205,[8,7,6,4,8,9,5],"B","peak 2004-07"],["Pau Gasol","LAL",84,250,[8,7,8,7,3,7,9],"B","peak 2008-11"],["Dwight Howard","ORL",82,265,[5,10,10,9,5,3,10],"B","peak 2007-10"],["Chris Bosh","MIA",83,235,[8,7,7,6,4,6,8],"B","peak 2008-11"],["Amar'e Stoudemire","PHX",82,245,[7,10,9,7,4,4,8],"B","peak 2004-07"],["Gilbert Arenas","WAS",76,215,[8,6,7,2,7,8,5],"B","peak 2004-07"],["Steve Francis","HOU",75,210,[7,8,7,4,7,9,6],"B","peak 1999-02"],["Stephon Marbury","NJN",74,205,[8,6,7,2,6,9,4],"B","peak 1999-02"],["Baron Davis","GSW",75,215,[7,8,8,4,8,9,5],"B","peak 2003-06"],["Jamal Crawford","NYK",77,185,[8,5,4,2,5,9,3],"B","peak 2006-09"],["Jason Williams","SAC",73,180,[7,5,4,2,6,10,3],"B","peak 1998-01"]],"newbiesTop6":[["Cooper Flagg","DAL",81,205,[7,8,7,7,7,7,7],"B","2025-26 + partial 2026-27"],["Dylan Harper","SAS",77,215,[7,7,7,4,6,8,5],"B","2025-26 + partial 2026-27"],["Stephon Castle","SAS",78,215,[6,8,7,5,7,8,6],"B","2024-26 + partial 2026-27"],["Darius Acuff Jr.","SAC",75,190,[7,6,6,3,6,9,3],"C","partial 2026-27 only"],["Kon Knueppel","CHA",78,215,[9,5,6,3,5,7,5],"B","2025-26; limited 2026-27"],["VJ Edgecombe","PHI",76,180,[7,8,6,5,8,7,6],"B","2025-26 + partial 2026-27"]],"streetLegends":[["Rafer Alston / Skip to My Lou","AND1",74,175,[7,6,5,3,7,10,4],"B","NBA peak stats plus street estimate"],["Philip Champion / Hot Sauce","AND1",73,170,[6,6,4,3,8,10,4],"E","no comparable public stat line"],["Grayson Boucher / The Professor","AND1",70,155,[7,4,3,2,7,10,3],"E","no comparable public stat line"],["Aaron Owens / AO","AND1",73,180,[7,6,5,3,7,10,4],"E","no comparable public stat line"],["Waliyy Dixon / Main Event","AND1",76,205,[7,9,7,6,6,8,6],"E","no comparable public stat line"],["Troy Jackson / Escalade","AND1",82,360,[6,7,10,7,4,7,9],"E","no comparable public stat line"],["Shane Woney / Dribbling Machine","AND1",68,150,[6,4,3,2,7,10,3],"E","no comparable public stat line"],["Anthony Heyward / Half Man Half Amazing","AND1",68,160,[6,9,5,4,6,8,4],"E","no comparable public stat line"],["Dennis Chism / Spyda","AND1",70,170,[6,10,5,5,6,7,4],"E","no comparable public stat line"],["Taurian Fontenette / Air Up There","AND1",74,185,[6,10,6,5,6,7,5],"E","no comparable public stat line"]]},"confidence":{"A":"public advanced/per-100 plus dunk data","B":"public advanced/per-100; dunk/power/handles partly proxy","C":"public peak stats; pre-tracking or partial-season gaps","E":"estimate; no comparable public stat line"},"method":"Percentile within season; Current/Newbies weighted recent seasons, Legends best 3-season peak; bar=clamp(round(1+9*percentile^1.15),1,10). Shots TS/3P/FT/PTS100; Dunks dunk rate/share/rim/reach/vertical proxy; Power size/FT rate/ORB/rim; Blocks BLK%; Steals STL%; Handles AST%/AST-TO/TOV/USG proxy; Rebounds TRB%.","row":["name","bestKnownTeam","heightIn","weightLb","ratings","confidence","basis"]};
 const RATINGS_BY_NAME={};
 Object.values(RATINGS_DATA.cats).forEach(cat=>cat.forEach(r=>RATINGS_BY_NAME[r[0]]=r));
-const PRESET_REAL={"RAIN":"Stephen Curry","FEAST":"Nikola Jokic","STAMPEDE":"Giannis Antetokounmpo","SLOW BURN":"Luka Doncic","VELVET":"Shai Gilgeous-Alexander","ECLIPSE":"Victor Wembanyama","POSTER CHILD":"Anthony Edwards","COLD":"Jayson Tatum","KING":"LeBron James","SLIM":"Kevin Durant","FLAG":"Cooper Flagg","HARBOR":"Dylan Harper","EDGE":"VJ Edgecombe","KNIPER":"Kon Knueppel","CASTLE":"Stephon Castle","ACUFF":"Darius Acuff Jr.","ANSWER":"Allen Iverson","CLUTCH":"Michael Jordan","MAMBA":"Kobe Bryant","DIESEL":"Shaquille O'Neal","SHOWTIME":"Magic Johnson","LEGEND":"Larry Bird","TICKET":"Kevin Garnett","FADE":"Dirk Nowitzki","TRUTH":"Paul Pierce","JESUS":"Ray Allen","WALL":"Yao Ming","HALF-MAN":"Vince Carter","KIDD":"Jason Kidd","C-WEBB":"Chris Webber","DOCTOR":"Julius Erving","SKYHOOK":"Kareem Abdul-Jabbar","BIG DIPPER":"Wilt Chamberlain","RUSSELL":"Bill Russell","DREAM":"Hakeem Olajuwon","BIG FUNDAMENTAL":"Tim Duncan","ROUND MOUND":"Charles Barkley","MAILMAN":"Karl Malone","STOCKTON":"John Stockton","ZEKE":"Isiah Thomas","GLIDE":"Clyde Drexler","NIQUE":"Dominique Wilkins","PIPPEN":"Scottie Pippen","EWING":"Patrick Ewing","ADMIRAL":"David Robinson","NASH":"Steve Nash","FLASH":"Dwyane Wade","MELO":"Carmelo Anthony","T-MAC":"Tracy McGrady","WORM":"Dennis Rodman","REGGIE":"Reggie Miller","GLOVE":"Gary Payton","REIGN MAN":"Shawn Kemp","HARDAWAY":"Tim Hardaway","ROCK":"Mitch Richmond","MULLIN":"Chris Mullin","GRANT":"Grant Hill","PENNY":"Penny Hardaway","ZO":"Alonzo Mourning","MOUNT":"Dikembe Mutombo","BIG BEN":"Ben Wallace","SHEED":"Rasheed Wallace","BILLUPS":"Chauncey Billups","PARKER":"Tony Parker","MANU":"Manu Ginobili","PAU":"Pau Gasol","SUPERMAN":"Dwight Howard","BOSH":"Chris Bosh","STAT":"Amar'e Stoudemire","AGENT ZERO":"Gilbert Arenas","FRANCHISE":"Steve Francis","STARBURY":"Stephon Marbury","BARON":"Baron Davis","CRAWFORD":"Jamal Crawford","WHITE CHOCOLATE":"Jason Williams","SKIP":"Rafer Alston / Skip to My Lou","HOT SAUCE":"Philip Champion / Hot Sauce","PROFESSOR":"Grayson Boucher / The Professor","AO":"Aaron Owens / AO","MAIN EVENT":"Waliyy Dixon / Main Event","ESCALADE":"Troy Jackson / Escalade","DRIBBLING MACHINE":"Shane Woney / Dribbling Machine","HALF MAN":"Anthony Heyward / Half Man Half Amazing","SPYDA":"Dennis Chism / Spyda","AIR UP THERE":"Taurian Fontenette / Air Up There"};
+const PRESET_REAL={"RAIN":"Stephen Curry","FEAST":"Nikola Jokic","STAMPEDE":"Giannis Antetokounmpo","SLOW BURN":"Luka Doncic","VELVET":"Shai Gilgeous-Alexander","ECLIPSE":"Victor Wembanyama","POSTER CHILD":"Anthony Edwards","COLD":"Jayson Tatum","KING":"LeBron James","SLIM":"Kevin Durant","PIVOT":"Jalen Brunson","BOOK":"Devin Booker","QUAKE":"Zion Williamson","FLAG":"Cooper Flagg","HARBOR":"Dylan Harper","EDGE":"VJ Edgecombe","KNIPER":"Kon Knueppel","CASTLE":"Stephon Castle","ACUFF":"Darius Acuff Jr.","ANSWER":"Allen Iverson","CLUTCH":"Michael Jordan","MAMBA":"Kobe Bryant","DIESEL":"Shaquille O'Neal","SHOWTIME":"Magic Johnson","LEGEND":"Larry Bird","TICKET":"Kevin Garnett","FADE":"Dirk Nowitzki","TRUTH":"Paul Pierce","JESUS":"Ray Allen","WALL":"Yao Ming","HALF-MAN":"Vince Carter","KIDD":"Jason Kidd","C-WEBB":"Chris Webber","DOCTOR":"Julius Erving","SKYHOOK":"Kareem Abdul-Jabbar","BIG DIPPER":"Wilt Chamberlain","RUSSELL":"Bill Russell","DREAM":"Hakeem Olajuwon","BIG FUNDAMENTAL":"Tim Duncan","ROUND MOUND":"Charles Barkley","MAILMAN":"Karl Malone","STOCKTON":"John Stockton","ZEKE":"Isiah Thomas","GLIDE":"Clyde Drexler","NIQUE":"Dominique Wilkins","PIPPEN":"Scottie Pippen","EWING":"Patrick Ewing","ADMIRAL":"David Robinson","NASH":"Steve Nash","FLASH":"Dwyane Wade","MELO":"Carmelo Anthony","T-MAC":"Tracy McGrady","WORM":"Dennis Rodman","REGGIE":"Reggie Miller","GLOVE":"Gary Payton","REIGN MAN":"Shawn Kemp","HARDAWAY":"Tim Hardaway","ROCK":"Mitch Richmond","MULLIN":"Chris Mullin","GRANT":"Grant Hill","PENNY":"Penny Hardaway","ZO":"Alonzo Mourning","MOUNT":"Dikembe Mutombo","BIG BEN":"Ben Wallace","SHEED":"Rasheed Wallace","BILLUPS":"Chauncey Billups","PARKER":"Tony Parker","MANU":"Manu Ginobili","PAU":"Pau Gasol","SUPERMAN":"Dwight Howard","BOSH":"Chris Bosh","STAT":"Amar'e Stoudemire","AGENT ZERO":"Gilbert Arenas","FRANCHISE":"Steve Francis","STARBURY":"Stephon Marbury","BARON":"Baron Davis","CRAWFORD":"Jamal Crawford","WHITE CHOCOLATE":"Jason Williams","SKIP":"Rafer Alston / Skip to My Lou","HOT SAUCE":"Philip Champion / Hot Sauce","PROFESSOR":"Grayson Boucher / The Professor","AO":"Aaron Owens / AO","MAIN EVENT":"Waliyy Dixon / Main Event","ESCALADE":"Troy Jackson / Escalade","DRIBBLING MACHINE":"Shane Woney / Dribbling Machine","HALF MAN":"Anthony Heyward / Half Man Half Amazing","SPYDA":"Dennis Chism / Spyda","AIR UP THERE":"Taurian Fontenette / Air Up There"};
 /* HANDEDNESS AUDIT (Basketball-Reference "Shoots"): everyone shoots
    right except the lefties below. King/LeBron shoots RIGHT (he only
    writes left). PIVOT/Brunson and HARBOR/Harper are the lefties in
@@ -13885,7 +13994,7 @@ function presetRatings(preset){ /* real-data bars when available */
   return r;}
 function applyPresetData(preset){ /* preset -> your baller (no UI side effects) */
   const a=ARCH_BY_ID[preset.arch];
-  Object.assign(BALLER,{arch:preset.arch,name:presetName(preset),nick:presetNick(preset),number:preset.number,
+  Object.assign(BALLER,{arch:preset.arch,name:presetName(preset),nick:presetNick(preset),displayName:presetDisplay(preset),number:preset.number,
     h:presetH(preset),body:preset.body,skin:preset.skin,hairStyle:preset.hairStyle,hair:preset.hair,
     face:preset.face,facialHair:preset.facialHair||"none",glasses:preset.glasses||"none",
     mouthguard:preset.mouthguard||0,accessory:preset.accessory||"none",
@@ -13959,10 +14068,9 @@ function buildCreator(){
   $("creatorbtn").onclick=openCreator;
   $("creatordone").onclick=()=>closeCreator(false);
   $("creatorpractice").onclick=()=>closeCreator(true);
-  $("publishsafe").onclick=()=>{const order=["safe","parody","close"];
-    nameStyle=order[(order.indexOf(nameStyle)+1)%order.length];renderCreator();buildSetup();applySlotNames();};
-  $("b-name").oninput=e=>{BALLER.name=e.target.value;applyBaller();};
-  $("b-nick").oninput=e=>{BALLER.nick=e.target.value.toUpperCase();refreshPreview();};
+  $("publishsafe").onclick=()=>{nameStyle="real";renderCreator();buildSetup();applySlotNames();};
+  $("b-name").oninput=e=>{BALLER.name=e.target.value;BALLER.displayName=null;applyBaller();};
+  $("b-nick").oninput=e=>{BALLER.nick=e.target.value.toUpperCase();BALLER.displayName=null;refreshPreview();};
   $("b-num").oninput=e=>{BALLER.number=clamp(parseInt(e.target.value)||0,0,99);refreshPreview();};
   $("b-height").oninput=e=>{BALLER.h=+e.target.value;
     const a=ARCH_BY_ID[BALLER.arch];
@@ -13984,7 +14092,7 @@ function buildCreator(){
       const a=ARCH_BY_ID[BALLER.arch];
       RKEYS.forEach(k=>BALLER.ratings[k]=clamp(BALLER.ratings[k]||a.r[k],40,archCap(a,k,BALLER.h,BALLER.body)));
       while(poolLeft()<0){const k=RKEYS.find(k=>BALLER.ratings[k]>a.r[k]);if(!k)break;BALLER.ratings[k]--;}
-      $("codemsg").textContent="Build imported: "+BALLER.nick+" · "+a.name;
+      $("codemsg").textContent="Build imported: "+(BALLER.name||BALLER.displayName||"MY BALLER")+" · "+a.name;
       renderCreator();refreshPreview();
     }catch(e){$("codemsg").textContent="That code didn't parse — check and retry.";}};
 }
@@ -14387,8 +14495,8 @@ function frontDef(){
   if(d&&(d.bodyScale||d.accessories))return d;
   const pools=[INSPIRATION_PRESETS,LEGEND_PRESETS,ROOKIE_PRESETS,STREET_LEGEND_PRESETS];
   for(const pool of pools){
-    const pr=pool.find(x=>x.nick===d.name||presetNick(x)===d.name);
-    if(pr)return Object.assign(presetDef(pr,frontIdx),{name:d.name,r:d.r});}
+    const pr=pool.find(x=>x.nick===(d.nick||d.name));
+    if(pr)return Object.assign(presetDef(pr,frontIdx),{name:d.name,nick:d.nick||pr.nick,r:d.r});}
   return d;
 }
 function setFrontModels(){
@@ -14454,7 +14562,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.1.1";
+const GAME_VERSION="1.1.7";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -14557,8 +14665,8 @@ function showLoadScreen(era){
     chips.appendChild(b);});
   $("ls-names").innerHTML=E.nicks.map(n=>{
     const pr=lsPreset(n);
-    return "<span>"+presetName(pr).split(" ").slice(-1)[0].toUpperCase()+
-      "<small>“"+n+"” #"+pr.number+"</small></span>";}).join("");
+    return "<span>"+presetDisplay(pr)+
+      "<small>#"+pr.number+"</small></span>";}).join("");
   if(!lsInit())return; /* no WebGL: title card, tap through */
   lsModels.forEach(m=>{lsScene.remove(m.root);disposeQuaternius(m.root);});
   lsModels=[];
@@ -14571,7 +14679,7 @@ function showLoadScreen(era){
       const kit=LS_KITS[nick];
       if(kit){def.jersey=kit[0];def.shorts=kit[0];def.trim=kit[1];
         def.teamPrimary=kit[0];def.teamSecondary=kit[1];}
-      def.name=nick;def.wordmark=nick;
+      def.name=presetDisplay(pr);def.nick=nick;def.wordmark=def.teamCode||def.name;
       const model=buildQuaterniusPlayer(def,{scene:lsScene});
       if(!model)return null;
       model._role=roles[k];model._x=xs[k];
@@ -14658,7 +14766,7 @@ function renderFrontPlayer(){
   set("fp-name",d.name);
   set("fp-bignum",d.number!=null?d.number:"");
   set("fp-ovr",overall(d.r));
-  const _rr=realRowByNick(d.name);const lbs=_rr?_rr[3]:Math.round(24.5*d.h*d.h*(d.w||1)*2.20462);
+  const _rr=realRowByNick(d.nick||d.name);const lbs=_rr?_rr[3]:Math.round(24.5*d.h*d.h*(d.w||1)*2.20462);
   set("fp-meta",fmtHeight(d.h)+" · "+lbs+" LB · "+(frontIdx<3?"HOME":"AWAY")+
     (d.kit?" · "+String(d.kit).toUpperCase():""));
   set("fp-role",(frontIdx<3?"HOME ":"AWAY ")+((frontIdx%3)+1)+
@@ -14759,19 +14867,21 @@ function pickInfo(pick){
     if(!savedCustomBaller)return null; /* Mine empty until Create-a-Baller saved */
     const src=savedCustomBaller,a=ARCH_BY_ID[src.arch],
       oc=OUTFIT_COLORS[src.outfitColor];
-    return{nick:(src.nick||src.name||"JETT").toUpperCase(),label:src.name,
+    return{nick:(src.nick||src.name||"JETT").toUpperCase(),
+      display:(src.displayName||src.nick||src.name||"JETT").toUpperCase(),label:src.name,
       arch:a,ovr:overall(src.ratings),h:src.h,number:src.number,
       jersey:src.teamColors?src.teamColors.primary:oc.jersey,
       r:Object.assign({},src.ratings),def:ballerDef(0,src)};}
   const pr=pickPreset(pick),a=ARCH_BY_ID[pr.arch],r=presetRatings(pr);
-  return{nick:presetNick(pr).toUpperCase(),label:presetLabel(pr),arch:a,
+  return{nick:presetNick(pr).toUpperCase(),display:presetDisplay(pr),
+    label:presetLabel(pr),arch:a,
     ovr:overall(r),h:presetH(pr),number:pr.number,
     jersey:(appearanceFor(pr)||{}).primary||OUTFIT_COLORS[pr.outfitColor].jersey,r,def:presetDef(pr,0)};}
 function presetDef(pr,i){
   const a=ARCH_BY_ID[pr.arch],oc=OUTFIT_COLORS[pr.outfitColor];
   const ap=appearanceFor(pr); /* team colors + appearance, merged by name */
   const acc=ap?ap.accessories:[];
-  return{name:presetNick(pr).toUpperCase(),fullName:presetName(pr),team:i<3?0:1,
+  return{name:presetDisplay(pr),nick:presetNick(pr).toUpperCase(),fullName:presetName(pr),team:i<3?0:1,
     role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:presetH(pr),w:presetW(pr),
     skin:ap?ap.skin:pr.skin,hair:ap?ap.hair:pr.hair,
     hairStyle:ap?ap.hairStyle:pr.hairStyle,
@@ -14781,8 +14891,9 @@ function presetDef(pr,i){
     teamCode:ap?ap.teamCode:null,teamPrimary:ap?ap.primary:null,
     teamSecondary:ap?ap.secondary:null,bodyScale:ap?ap.bodyScale:null,
     fit:ap?ap.fit:null,accessories:acc,signature:ap?ap.signature:null,
-    outfit:pr.outfit,bottoms:pr.bottoms,topFit:pr.topFit||null,
-    shortsTone:pr.shortsTone||null,sock:pr.sock||null,sockColor:pr.sockColor,
+    outfit:pr.outfit,bottoms:pr.bottoms,
+    topFit:pr.topFit==="jersey-tee"?"jersey-tee":"throwback",
+    shortsTone:"team",sock:pr.sock||null,sockColor:pr.sockColor,
     accessory:acc.includes("headband")?"headband":(pr.accessory||"none"),
     face:pr.face,
     facialHair:ap?ap.facialHair:(pr.facialHair||"none"),
@@ -14797,13 +14908,21 @@ function presetDef(pr,i){
 function ballerDef(i,src){ /* your baller as a CPU teammate/opponent */
   src=src||BALLER;
   const a=ARCH_BY_ID[src.arch],oc=OUTFIT_COLORS[src.outfitColor];
-  return{name:(src.nick||src.name||"JETT").toUpperCase(),fullName:src.name,
+  return{name:(src.displayName||src.nick||src.name||"JETT").toUpperCase(),
+    nick:(src.nick||src.name||"JETT").toUpperCase(),fullName:src.name,
     team:i<3?0:1,role:(i<3?"Teammate · ":"Opponent · ")+a.name,h:src.h,
     w:BODY_TYPES[src.body],skin:src.skin,hair:src.hair,
-    hairStyle:src.hairStyle,jersey:oc.jersey,trim:oc.trim,shorts:oc.shorts,
+    hairStyle:src.hairStyle,
+    jersey:src.teamColors?src.teamColors.primary:oc.jersey,
+    trim:src.teamColors?src.teamColors.secondary:oc.trim,
+    shorts:src.teamColors?src.teamColors.primary:oc.shorts,
+    teamCode:src.teamCode||null,
+    teamPrimary:src.teamColors?src.teamColors.primary:null,
+    teamSecondary:src.teamColors?src.teamColors.secondary:null,
     shoes:src.shoes,arch:src.arch,number:src.number,kit:oc.name,
-    outfit:src.outfit,bottoms:src.bottoms,topFit:src.topFit||null,
-    shortsTone:src.shortsTone||null,sock:src.sock||null,sockColor:src.sockColor,
+    outfit:src.outfit,bottoms:src.bottoms,
+    topFit:src.topFit==="jersey-tee"?"jersey-tee":"throwback",
+    shortsTone:"team",sock:src.sock||null,sockColor:src.sockColor,
     accessory:src.accessory||"none",
     face:src.face,facialHair:src.facialHair,glasses:src.glasses,
     mouthguard:src.mouthguard,celebration:src.celebration,
@@ -15052,7 +15171,7 @@ function openUserSetup(){
   AudioSys.init();AudioSys.ui();
   $("menu").hidden=true;$("modemenu").hidden=true;
   const names=base=>teamPicks.slice(base,base+3)
-    .map(pick=>pick?pickInfo(pick).nick:"—").join(" · ");
+    .map(pick=>pick?pickInfo(pick).display:"—").join(" · ");
   $("user-home-names").textContent=names(0);
   $("user-away-names").textContent=names(3);
   $("usersetup").hidden=false;
@@ -16975,8 +17094,13 @@ function passLeadPoint(target,T){
 }
 function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
   opts=opts||{};
-  if(!p.hasBall||p.cool.pass>0)return false;
-  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;p.spaceMove=null;
+  if(!p.hasBall||p.cool.pass>0||!practiceActive(p))return false;
+  const earlyTarget=opts.target||choosePassTarget(p,dirX,dirZ,mag);
+  if(!earlyTarget||!practiceActive(earlyTarget)){
+    if(p===me()&&G.mode==="practice")
+      showPrompt("Solo practice — no teammates. Turn MATES on in TRAINING to pass.",2.2);
+    return false;}
+  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.pivotAnimT=0;p.pivotClipT=99;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;p.spaceMove=null;
   p.triple=null;p.tripleT=0;p.cpuTriple=null;
   if(p.inboundHold){p.inboundStepIn=1.4;
     if(G.inboundPlan&&G.inboundPlan.handler===p){
@@ -16984,8 +17108,7 @@ function startPass(p,dirX,dirZ,flashy,mag,giveAndGo,opts){
     players.forEach(q=>{q.inboundScreen=false;q.inboundHelp=null;});}
   p.inboundHold=false;
   p.dribbleState="unused";p.fakeGoUntil=0;
-  const target=opts.target||choosePassTarget(p,dirX,dirZ,mag);
-  if(!target)return false;
+  const target=earlyTarget;
   const info=opts.info||passLaneInfo(p,target,flashy);
   /* HARD ALLEY GATE at the pass: an intended alley-oop with the
      passer or finisher past the arc is stripped to a normal pass —
@@ -17343,7 +17466,7 @@ function rangeProfileModel(o){
     deep:cl(shots+off[3]-tax*1.2),source:"formula"};}
 const rangeOf=p=>rangeProfileModel({shots:p.def.r.shots,
   power:p.def.r.power,archId:archOf(p).id,h:p.def.h,
-  nick:p.def.name});
+  nick:p.def.nick||p.def.name});
 /* Smooth zone blend: close <=3.2m, mid to the arc, three just
    beyond, deep past 7.4m. A corner two at 5.8m radial still
    reads the three rating (two=true floors zone distance). */
@@ -17560,7 +17683,7 @@ function shotCommentary(look,sigFade){
 function releaseShot(p,quality,earlyLate){
   preserveOrStampStimulus(p,"jumper");
   faceRimNow(p); /* release never leaves with his back to the rim */
-  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;
+  p.pickedUp=false;p.pivotPos=null;p.pivotFoot=null;p.pivotAnimT=0;p.pivotClipT=99;p.cpuPivot=null;p.cpuFakeGo=null;p.aiAngle=null;
   p.dribbleState="unused";p.fakeGoUntil=0;
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
   const init=shotInitiation(p),two=init.two; /* locked at initiation */
@@ -19711,6 +19834,7 @@ function finishLaneSteal(p,ctx,palm){
     "LANE MISS ("+dBall.toFixed(1)+"m, palm "+palm.dist.toFixed(2)+
     "m, "+Math.round(prob*100)+"%) — recovery hangs");}
 function trySteal(p){
+  if(!practiceActive(p))return;
   if(G.mode==="practice"&&PR.nosteal&&p!==me())return;
   if(p!==me()){ /* AI does not spam swipe: 2.4s per man, and the
        team spaces attempts on the user 1.2s apart */
@@ -19914,7 +20038,7 @@ function finishSteal(p,ctx,palm){
   }
 }
 function resolveStealContacts(){
-  players.forEach(p=>{
+  players.forEach(p=>{if(!practiceActive(p)){p.stealContact=null;return;}
     const ctx=p.stealContact;if(!ctx||G.time<ctx.at)return;
     if(ctx.kind==="lane"){
       if(ball.mode!=="pass"||!ball.from||ball.from.team===p.team){
@@ -20057,7 +20181,7 @@ function applyBlockWhiff(p,shooter,bc,cq,reason,palmDist){
     (bc.info&&bc.info.prob!=null?" · "+Math.round(bc.info.prob*100)+
     "% connect":""),1.25);}
 function resolveBlockContacts(){
-  players.forEach(p=>{
+  players.forEach(p=>{if(!practiceActive(p)){p.blockContact=null;p.pendingBlock=null;return;}
     const bc=p.blockContact;if(!bc||G.time<bc.at)return;
     const shooter=bc.shooter;
     const live=(ball.mode==="shot"||ball.mode==="dunk")&&ball.shot&&
@@ -20240,6 +20364,7 @@ function alleyBlockProb(p,near,reachR,turbo){
   if(near>=reachR)return 0;
   return clamp(blockProb(p,near,reachR,turbo)*.62,0,.88);}
 function tryBlock(p,turboBlock){
+  if(!practiceActive(p))return;
   if(G.mode==="practice"&&PR.nosteal&&p!==me())return;
   if(p.jumpCd>0||p.stun>0||p.reachRecover>0||p.y>.05||p.land>.12){
     defenseCooldownFeedback(p,"block");return;}
@@ -20542,10 +20667,7 @@ function updatePickArrow(){
   pickArrowEl.style.left=clamp((v.x*.5+.5)*VIEW.w,14,VIEW.w-14)+"px";
   pickArrowEl.style.top=((-v.y*.5+.5)*VIEW.h)+"px";
 }
-function lastNameOf(d){
-  if(d.fullName&&nameStyle==="close"){
-    const parts=d.fullName.trim().split(/\s+/);return parts[parts.length-1].toUpperCase();}
-  return d.name;}
+function lastNameOf(d){return d.name;} /* real surname / custom name */
 function updatePlates(){
   updatePickArrow();
   if(!players.length||SET.plates==="off"||["menu","over","pause"].includes(G.state)||creatorOpen){
@@ -21947,16 +22069,15 @@ function transitionJobFor(p,handler,runner){
   const job=["stopBall","rim","match"][mine?mine.spot:2];
   return {model,job,target:spots[mine?mine.spot:2]};}
 function aiThink(p,dt){
+  if(!practiceActive(p)){p.aiTarget.copy(p.pos);return;}
   if(p.dive){p.aiTarget.copy(p.pos);return;}
   const d=aiDiff(p),tier=aiTier(p);
   if(G.mode==="practice"){
     if(p.team===1&&PR.dummy!=="live"){
-      if(PR.dummy==="off"){p.aiTarget.set(p.pos.x,0,p.idx%2?6.3:-6.3);return;}
       if(PR.dummy==="stationary"){p.aiTarget.copy(p.pos);return;}
       if(PR.dummy==="shadow"&&ball.owner){const h=ball.owner;
         p.aiTarget.set(h.pos.x+1.15,0,h.pos.z);return;}}
     if(p.team===0&&PR.mates!=="live"){
-      if(PR.mates==="off"){p.aiTarget.set(p.pos.x,0,p.idx%2?6.3:-6.3);return;}
       if(PR.mates==="spotup"&&!p.hasBall){
         const t=ball.owner&&ball.owner.team===p.team?
           getOpenTarget(p,ball.owner):spacingSpot(p);
@@ -22925,6 +23046,9 @@ function aiThink(p,dt){
 
 /* ---------------- movement + animation ---------------- */
 function updatePlayer(p,dt){
+  if(!practiceActive(p)){ /* parked practice bot: no AI, movement,
+       timers, animation state, or collision presence */
+    p.vel.set(0,0,0);p.speedNow=0;p.y=0;p.vy=0;return;}
   for(const k in p.cool)p.cool[k]=Math.max(0,p.cool[k]-dt);
   if(p.trickBuffer&&p.cool.trick<=0){const b=p.trickBuffer;
     p.trickBuffer=null;
@@ -23123,11 +23247,13 @@ function updatePlayer(p,dt){
     const burst=(p.fakeReward>0?2.6:1.7);
     p.vel.x+=mx/fm2*burst;p.vel.z+=mz/fm2*burst;
     p.anim.fake=0;p.fakeGoUntil=0;p.plant=Math.max(p.plant,.1);
-    markDribbleLive(p);}
+    p.pivotAnimT=0;p.pivotClipT=99;markDribbleLive(p);}
   if(p.hasBall&&!p.pickedUp&&(p.pivotAnimT||0)>0&&
      Math.hypot(mx,mz)>.42&&!(p.anim.fake>0)){
-    p.pivotAnimT=0;p.pivotAuto=0;p._pivot=null;}
+    p.pivotAnimT=0;p.pivotAuto=0;p.pivotClipT=99;p._pivot=null;}
   if((p.pivotAnimT||0)>0)p.pivotAnimT=Math.max(0,p.pivotAnimT-dt);
+  if(p.hasBall&&(p.pivotClipT||0)<(p.pivotClipDur||PIVOT_CLIP.playDuration))
+    p.pivotClipT=(p.pivotClipT||0)+dt;
   const pivoting=p.hasBall&&(p.pickedUp||(p.pivotAnimT||0)>0);
   if(pivoting){sprint=false;
     /* ONE pivot: direction in (user stick, or AI drive-target
@@ -23135,6 +23261,16 @@ function updatePlayer(p,dt){
        around the planted foot toward it, free foot steps. No
        translation drive, no separate user/AI paths. */
     const inMag=Math.hypot(mx,mz);
+    /* holding a pivot direction after the clip ends replays
+       cmu_pivot instead of falling back to the manual trail leg */
+    if(p.pickedUp&&inMag>.42&&!(p.anim.fake>0)&&
+       (p.pivotClipT||0)>=(p.pivotClipDur||PIVOT_CLIP.playDuration)){
+      if(!p.pivotFoot){const pf0=pivotModel({face:p.face,
+        bodyX:p.pos.x,bodyZ:p.pos.z});
+        p.pivotFoot={x:pf0.footX,z:pf0.footZ};}
+      p.pivotClipT=0;p.pivotClipDur=PIVOT_CLIP.playDuration;
+      p.pivotAnimT=p.pivotClipDur;p.pivotClipReason="direction";
+      p.pivotClipSeq=(p.pivotClipSeq||0)+1;}
     const pv=pivotModel({dt,face:p.face,mag:inMag,
       wantAng:inMag>.25?Math.atan2(mx,mz):null,
       cycle:p.pivotCycle||0,auto:p.pivotAuto||0,
@@ -23252,7 +23388,7 @@ function updatePlayer(p,dt){
     p.pos.z=clamp(p.pos.z+p.vel.z*dt,-boundZ,boundZ);
     /* planted-foot anchor is applied after facing below */
     /* soft body separation: slide around, never skate through */
-    players.forEach(q=>{if(q===p)return;
+    players.forEach(q=>{if(q===p||!practiceActive(q))return;
       const dx=p.pos.x-q.pos.x,dz=p.pos.z-q.pos.z,d=Math.hypot(dx,dz);
       /* a set/sealing screener is a wall: wider, harder, and he
          doesn't get shoved off his spot; running into him plants you */
@@ -23462,6 +23598,10 @@ function animatePlayer(p,dt){
   if(p.anim.fake>0)crouch=Math.max(crouch,
     pumpFakeModel(1-p.anim.fake/.5).crouch);
   else if(groundedHoldPose)crouch=Math.max(crouch,.58);
+  if(cmuPivotClipModel({hasBall:p.hasBall,elapsed:p.pivotClipT||99,
+      duration:p.pivotClipDur,charge:p.anim.charge,
+      shoot:p.anim.shoot,pass:p.anim.pass,trick:p.anim.trick,
+      airborne:p.y>.05}).active)crouch=.22; /* clip pelvis owns height */
   if(p.stun>0&&p.fall<=0)crouch=Math.max(crouch,.45);
   if(p.reachRecover>0)crouch=Math.max(crouch,.6);
   if((p.anim.steal>0||p.reachRecover>0)&&p.y<.05)
@@ -23959,13 +24099,14 @@ function animatePlayer(p,dt){
        foot planted, right foot stepping around it, ball tucked
        in both hands at the hip, shoulders lead the turn. */
     const pm=p._pivot||pivotModel({face:p.face});
-    lHip=pm.plantedHip;lKnee=pm.plantedKnee;lHipZ=pm.plantedHipZ;
-    spinPivotAnkle=-1;
-    rHip=pm.freeHip;rKnee=pm.freeKnee;rHipZ=pm.freeHipZ;
-    p._pivotFreeLift=pm.freeFootLift;p._pivotPlantedLift=0;
-    aR={x:pm.armR.x,z:pm.armR.z,e:pm.armR.e};
-    aL={x:pm.armL.x,z:pm.armL.z,e:pm.armL.e};
-    hipsX=pm.hipsX;hipsZ=pm.hipsZ;twist=pm.twist;}
+    /* grounded base under cmu_pivot: BOTH feet planted, no
+       manual free-leg lift/trail (Kevin screenshot lean). The
+       clip owns the step; this pose only shows if clips fail. */
+    lHip=.32;lKnee=.68;lHipZ=.26;
+    rHip=.26;rKnee=.60;rHipZ=-.26;
+    p._pivotFreeLift=0;p._pivotPlantedLift=0;
+    aR={x:-.52,z:-.55,e:-.92};aL={x:-.68,z:.28,e:-.98};
+    hipsX=.08;hipsZ=0;twist=pm.twist*.35;}
   if(isTripleThreat(p)||isInboundHold(p)){
     /* triple threat / inbound ready: ball held at the hip,
        elbows out, stance planted — held ball reads "dribble
@@ -24133,8 +24274,7 @@ function animatePlayer(p,dt){
     if((p._stealLeadSide||1)>0){anR=leadAn;anL=trailAn;}
     else{anL=leadAn;anR=trailAn;}}
   if(p.anim.fake>0||isTripleThreat(p)){anL=-.04;anR=-.04;} /* flat feet */
-  else if(p.pickedUp&&p.hasBall){anL=.38;
-    anR=.1+(p._pivotFreeLift||0)*.75;} /* planted toe, free toe-off */
+  else if(p.pickedUp&&p.hasBall){anL=-.04;anR=-.04;} /* both flat */
   else if(spinPivotAnkle<0)anL=.88;
   else if(spinPivotAnkle>0)anR=.88; /* pivot toe */
   if(m.legL.ank)m.legL.ank.rotation.x=damp(m.legL.ank.rotation.x,clamp(anL,-.5,1),14);
@@ -24267,7 +24407,7 @@ function firstTouchGrab(){
   const svx=ball.pos.x-a.x,svz=ball.pos.z-a.z,sL2=svx*svx+svz*svz;
   let best=null;
   players.forEach(p=>{
-    if(p.fall>0||p.stun>.25)return;
+    if(!practiceActive(p)||p.fall>0||p.stun>.25)return;
     if(sentAway&&ball.looseTimer<.22&&
        (p===ball.looseBy||p===ball.looseOther))return;
     const d=dist2d(p.pos,ball.pos);
@@ -24543,7 +24683,7 @@ function updateBall(dt){
       /* lane punishment: intercept / deflect / lobbed over */
       if(ball.passAge>.1&&ball.from&&ball.target!==ball.from&&ball.specialPass!=="OFF THE HEEZAY!"){
         for(const q of players){
-          if(q.team===ball.from.team||ball.tried[q.idx])continue;
+          if(!practiceActive(q)||q.team===ball.from.team||ball.tried[q.idx])continue;
           const qd=Math.hypot(q.pos.x-ball.pos.x,q.pos.z-ball.pos.z);
           const reachH=q.def.h*1.3+(q.def.r.blocks-75)*.012+(archOf(q).reach-1)*1.4;
           if(ball.passType==="lob"&&q===ball.laneDef&&qd<.85&&ball.pos.y>reachH+.12){
@@ -24733,7 +24873,7 @@ function updateBall(dt){
       if(ball.looseTimer>.05&&ball.pos.y>1.75&&ball.pos.y<3.85&&
          ball.vel.y<3.0){
         players.forEach(p=>{
-          if(p.stun>0||p.fall>0||p.y>.05||p.jumpCd>0||p.dive)return;
+          if(!practiceActive(p)||p.stun>0||p.fall>0||p.y>.05||p.jumpCd>0||p.dive)return;
           const d=dist2d(p.pos,ball.pos);
           if(d<1.75){
             p.vy=(4.6+clamp(ball.pos.y-2.2,0,1.2)*.7)*vertOf(p).jumpMul;
@@ -24754,7 +24894,7 @@ function updateBall(dt){
         return Math.hypot(px-(a.x+vx*u),pz-(a.z+vz*u));};
       if(ball.looseTimer>(ball.pos.y<.55?.06:.1)){
         let best=null,bd=1e9;
-        players.forEach(p=>{if(p.stun>0||p.fall>0)return;
+        players.forEach(p=>{if(!practiceActive(p)||p.stun>0||p.fall>0)return;
           if(ball.pos.y>p.y+p.def.h+1.02)return; /* hand can't reach it yet */
           const d=Math.min(dist2d(p.pos,ball.pos),segDist(p.pos.x,p.pos.z));
           const onTop=d<.46&&ball.pos.y<1.18;
@@ -24782,7 +24922,7 @@ function updateBall(dt){
          way; run into it head-on and it pops back out. */
       if(ball.looseTimer>.12&&(ball.contactCd||0)<=0){
         let hit=null,hd=1e9;
-        players.forEach(p=>{
+        players.forEach(p=>{if(!practiceActive(p))return;
           const d=dist2d(p.pos,ball.pos);
           const bodyR=.5+(p.def.w-1)*.12;
           if(d<bodyR&&ball.pos.y<p.def.h+p.y+.32&&d<hd){hd=d;hit=p;}});
@@ -24818,7 +24958,8 @@ function updateBall(dt){
         feed("BALL RESET","FENCE SAVE — STILL LIVE");return;}
       if(ball.looseTimer>2.6){
         let best=null,bd=1e9;
-        players.forEach(p=>{const d=dist2d(p.pos,ball.pos);if(d<bd){bd=d;best=p;}});
+        players.forEach(p=>{if(!practiceActive(p))return;
+          const d=dist2d(p.pos,ball.pos);if(d<bd){bd=d;best=p;}});
         if(best){const dir=best.pos.clone().sub(ball.pos);dir.y=0;dir.normalize();
           ball.vel.x=dir.x*3.2;ball.vel.z=dir.z*3.2;}}
     }
@@ -25352,7 +25493,7 @@ function updateDive(p,dt){
       p.vel.x*=.55;p.vel.z*=.55;return;}}
   p.pos.x=clamp(p.pos.x+p.vel.x*dt,-12.9,12.9);
   p.pos.z=clamp(p.pos.z+p.vel.z*dt,-6.9,6.9);
-  players.forEach(q=>{if(q===p)return; /* slide into legs, never ghost through */
+  players.forEach(q=>{if(q===p||!practiceActive(q))return; /* slide into legs, never ghost through */
     const dx=p.pos.x-q.pos.x,dz=p.pos.z-q.pos.z,dd=Math.hypot(dx,dz);
     if(dd>0&&dd<.66){p.pos.x+=dx/dd*(.66-dd)*.6;p.pos.z+=dz/dd*(.66-dd)*.6;
       const into=-(p.vel.x*dx/dd+p.vel.z*dz/dd);
@@ -25971,15 +26112,14 @@ const MOVES=[
  ["Instant replay / game winner","Automatic — after big makes; any button skips","Regular highlights: one smooth sideline angle at 0.9x. Game winner: a longer three-angle sequence before YOU WON — broadcast of the whole play, a low player close-up tracking the shooter (or dunker), then ball + rim (behind the rim for a jumper, under it for a dunk), ending on a celebration hold. GB winners run deeper slow-mo. Reduced motion gets one calm angle; replay Off goes straight to the win screen","LIVE"],
  ["Score presentation lanes","Automatic — top + bottom","No big center HOME/AWAY +points: the scoring team's scorecard pops +1/+2 beside its number, then the number lands on the new score (GB minus pops on the other card). Feed (move + style points) and the one-row yellow callout (no em dashes, e.g. WIDE OPEN · LET IT FLY · 54% MAKE) sit tight under the scorecards, clear of the hoop/rim view. GAME WINNER still gets the big banner. Bottom lane is the combo total over the chain","LIVE"],
  ["Loser's ball take-out","After every make / Gamebreaker","Conceding team takes it out from under the hoop and pushes full-court the other way. No make-it-take-it, no half-court check after a score; shot clock resets to 24","LIVE"],
- ["Player identity / Mine","Practice + Choose Players tabs","Curran is always in Current. Mine holds only your saved Create-a-Baller and stays empty until you LOCK IT IN — presets like King never land in Mine, and picking Curran always gives you Curran's name, model and stats. The free-practice panel docks opposite your scorable hoop and collapses with HIDE","LIVE"],
+ ["Player identity / Mine","Practice + Choose Players tabs","Curry is always in Current. Mine holds only your saved Create-a-Baller and stays empty until you LOCK IT IN — presets like LeBron never land in Mine, and picking Curry always gives you Curry's name, model and stats. The free-practice panel docks opposite your scorable hoop and collapses with HIDE","LIVE"],
  ["Shot value (initiation)","Automatic — where you gather","Points are decided where the shot STARTS: inside the arc = 1, beyond the arc = 2. Release, landing and fade drift never change it — a fadeaway gathered inside that drifts past the arc is still 1, and a shot started beyond the arc stays 2 even if momentum carries you in","LIVE"],
- ["Handedness","Automatic — per player","Shooting, dribbling and finishing use each player's real shooting hand (Basketball-Reference Shoots): Pivot/Brunson and Harbor/Harper shoot left, King shoots right, and the legend lefties (Admiral, Mullin, Manu, Bosh) finish left too. Your baller's hand is a Create-a-Baller toggle and his sleeve mirrors it","LIVE"],
+ ["Handedness","Automatic — per player","Shooting, dribbling and finishing use each player's real shooting hand (Basketball-Reference Shoots): Brunson and Harper shoot left, LeBron shoots right, and the legend lefties (Robinson, Mullin, Ginobili, Bosh) finish left too. Your baller's hand is a Create-a-Baller toggle and his sleeve mirrors it","LIVE"],
  ["Pump fake / pivot","Tap Shoot","A tap is a grounded pump fake: both feet planted in stance, body upright, ball rises to the chest and settles tucked at the hip — no hovering stride, no floating lean. Catch and fake before dribbling: dribble stays live, stick or trick drives past him. Fake after dribbling: dribble picked up, then pass, shoot, or pivot direction with the stick around the planted foot (CMU pivot clip, foot anchored, jab-step only) while teammates cut and relocate to get open","LIVE"],
  ["Court lines (NBA ratios)","Painted on every court","Regulation proportions at compact scale: corner threes run straight into the arc, 16ft key with lane blocks/hashes, FT circle solid half-dome with the dashed half in the paint, restricted arc, center circle, baselines/sidelines with hash marks. Behind the corner line counts 2","LIVE"],
  ["Steal animation","L / LEFT (Y) on defense","Windup first: reach arm pulls back low and out to the side, hand beside the hip, feet set wide, torso coiled — then the open hand swipes low across the ball and finishes bent across the body, other arm thrown back. No overhead throw, no punch animations","LIVE"],
  ["Shot clock (NBA)","Automatic — watch the clock in the scorebug","24s on every new possession: inbound, make, turnover, steal, interception, defensive rebound. 14s ONLY when the offense rebounds its own shot after it hits the rim. Airball, glass-only, blocked or deflected recovery by the offense keeps the old clock — no free reset. Custom 14s/OFF clock settings scale the full reset","LIVE"],
  ["Player signature trick/dunk assignments","—","Signature pass","NEXT"]];
-const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false};
 function buildMoveList(){
   const q=($("movefilter").value||"").toLowerCase();
   $("moverows").innerHTML=MOVES.filter(m=>m.join(" ").toLowerCase().includes(q))
@@ -26005,15 +26145,50 @@ function practicePickFromKey(key){
   if(key==="mine")return{tab:"mine"};
   const parts=String(key).split(":");return{tab:parts[0],idx:+parts[1]};
 }
+/* Practice stats tab (ver 1.1.4, Kevin: player stats nicely in
+   the tab during practice, visible while practicing). Real full
+   name, close/mid/three/deep range profile (same rangeProfileModel
+   the shot model reads) plus the seven core ratings. Pure model
+   for tests; render is nonblocking and independently collapsible. */
+function practiceStatsModel(info){
+  if(!info)return null;
+  const range=rangeProfileModel({shots:info.r.shots,power:info.r.power,
+    archId:info.arch&&info.arch.id,h:info.h,nick:info.nick});
+  return {name:(info.def&&info.def.fullName)||info.label||info.display,
+    number:info.number,ovr:info.ovr,
+    arch:info.arch?info.arch.name:"",
+    range:{close:range.close,mid:range.mid,three:range.three,deep:range.deep},
+    core:RKEYS.map(k=>({key:k,label:RLAB[k],value:info.r[k]}))};}
+function renderPracticeStats(info){
+  const body=$("p-stats-body");if(!body)return null;
+  const m=practiceStatsModel(info||pickInfo(practicePick));
+  if(!m){body.innerHTML="";return null;}
+  const rangeRows=[["CLOSE",m.range.close],["MID",m.range.mid],
+    ["THREE",m.range.three],["DEEP",m.range.deep]];
+  body.innerHTML='<div class="p-stats-name"><b>'+escHtml(m.name)+
+    (m.number!=null?" #"+m.number:"")+'</b><span>OVR '+m.ovr+"</span>"+
+    (m.arch?"<small>"+escHtml(m.arch)+"</small>":"")+"</div>"+
+    '<div class="p-range" aria-label="Shooting range ratings">'+
+    rangeRows.map(r=>"<div><small>"+r[0]+"</small><b>"+r[1]+
+      '</b><i><em style="width:'+clamp(r[1],0,99)+'%"></em></i></div>').join("")+
+    "</div>"+
+    '<div class="p-core" aria-label="Core ratings">'+
+    m.core.map(c=>'<div class="p-core-row"><span>'+c.label+
+      '</span><span class="bar"><i style="width:'+clamp(c.value,0,99)+
+      '%"></i></span><b>'+c.value+"</b></div>").join("")+"</div>"+
+    '<div class="p-stats-note">Range = shot profile by distance. '+
+    "Core = Shots/Dunks/Power/Blocks/Steals/Handles/Rebounds.</div>";
+  return m;}
 function syncPracticePlayerUI(){
   let info=pickInfo(practicePick);
   if(!info){practicePick={tab:"current",idx:0};info=pickInfo(practicePick);}
-  const label=info.nick+" #"+info.number;
+  const label=info.label+" #"+info.number; /* real full name (ver 1.1.7) */
   const cur=$("p-current");if(cur)cur.textContent=label;
+  renderPracticeStats(info);
   const small=$("practice-player-name");if(small)small.textContent=label+" ▸";
   const options=(savedCustomBaller?
     '<option value="mine">MY BALLER — '+
-    escHtml((savedCustomBaller.nick||savedCustomBaller.name||"MY BALLER").toUpperCase())+
+    escHtml((savedCustomBaller.name||"MY BALLER").toUpperCase())+
     "</option>":"")+
     ROSTER_TABS.filter(t=>t[0]!=="mine").map(t=>
       '<optgroup label="'+escHtml(t[1])+'">'+
@@ -26023,7 +26198,7 @@ function syncPracticePlayerUI(){
           [Object.assign({},practicePick)]:[])
         .map(pick=>{const pi=pickInfo(pick);
         return '<option value="'+practicePickKey(pick)+'">'+
-          escHtml(pi.nick+" — "+pi.label)+"</option>";}).join("")+
+          escHtml(pi.label+" #"+pi.number)+"</option>";}).join("")+
       "</optgroup>").join("");
   [$("menupracticeplayer"),$("p-player")].forEach(sel=>{
     if(!sel)return;sel.innerHTML=options;sel.value=practicePickKey(practicePick);});
@@ -26067,11 +26242,22 @@ function practiceSetup(kind){
     if(PR.dummy==="off"){PR.dummy="live";$("p-dummy").textContent="DEFENDER: LIVE";}
     if(PR.mates==="off"&&(kind==="pass"||kind==="catch")){
       PR.mates="live";$("p-mates").textContent="MATES: LIVE";}}
-  players.forEach((q,i)=>{q.mesh.root.visible=
-    i===0||(q.team===1&&PR.dummy!=="off")||(q.team===0&&PR.mates!=="off");});
+  G.controlled=0;
   const P=players;
-  const set=(i,x,z)=>{P[i].pos.set(x,0,z);P[i].vel.set(0,0,0);P[i].y=0;P[i].stun=0;P[i].fall=0;P[i].dive=null;};
+  const set=(i,x,z)=>{P[i].pos.set(x,0,z);P[i].vel.set(0,0,0);P[i].y=0;P[i].vy=0;
+    P[i].speedNow=0;P[i].stun=0;P[i].fall=0;P[i].dazed=0;P[i].dive=null;
+    P[i].hasBall=false;P[i].anim={};P[i].screenPhase=null;P[i].screenPlan=null;
+    P[i].screenFor=null;P[i].inboundScreen=false;P[i].stealContact=null;
+    P[i].blockContact=null;P[i].pendingBlock=null;P[i].transTo=null;};
   set(0,-5.2,0);set(1,-8.6,-4.4);set(2,-9.4,4.2);set(3,-6.6,.5);set(4,-9,-3.4);set(5,-10,3.2); /* HOME left */
+  /* visibility == simulation presence: active bots visible,
+     inactive bots parked far off-court and excluded by
+     practiceActive() from AI/collision/contest/pass/loose ball */
+  players.forEach(q=>{const m=practiceBotModel({mode:G.mode,idx:q.idx,
+      team:q.team,controlled:G.controlled,dummy:PR.dummy,mates:PR.mates});
+    q.mesh.root.visible=m.visible;
+    if(m.parked){q.pos.set(m.parkX,0,m.parkZ);q.aiTarget.copy(q.pos);
+      q.mesh.root.position.set(m.parkX,0,m.parkZ);}});
   G.deadTimer=0;G.state="play";G.clock=possessionClock();G.clockFrozen=false;G.pendingRebound=null;
   giveBall(P[0]);G.controlled=0;updateControlledLabel();
   const prompts={
@@ -26089,15 +26275,19 @@ function practiceSetup(kind){
     G.defenseContext=true;updateTouchLabels();
     set(0,-6.2,-.6);}
   if(kind==="switch"){PR.dummy="live";PR.mates="off";
-    players.forEach((q,i)=>q.mesh.root.visible=i===0||q.team===1);
     giveBall(P[3]);G.controlled=nearestDefenderToBall().idx;updateControlledLabel();
+    players.forEach(q=>{const m=practiceBotModel({mode:G.mode,idx:q.idx,
+        team:q.team,controlled:G.controlled,dummy:PR.dummy,mates:PR.mates});
+      q.mesh.root.visible=m.visible;
+      if(m.parked){q.pos.set(m.parkX,0,m.parkZ);q.aiTarget.copy(q.pos);
+        q.mesh.root.position.set(m.parkX,0,m.parkZ);}});
     PR.switchT=2.2;
     showPrompt("SWITCH TEST — ball swings every 2s. Tap "+actionBtnName("pass","J")+" / SWITCH to stay on the handler!",4.5);
     G.lastAction="scenario: switch";return;}
   if(kind==="finish"){set(0,-7.6,0);P[0].vel.set(-4.5,0,0);}
   if(kind==="gb"){G.gbLevel=1;G.gbWindow=30;G.gb=0;}
   if(kind==="catch"){set(0,-6.4,-2.6);}
-  showPrompt(prompts[kind]||"Free practice — no score, no clock. Panel docks opposite your hoop; HIDE collapses it.",4.5);
+  showPrompt(prompts[kind]||"Free practice — no score, no clock. PLAYER STATS tab shows range + core ratings; panel docks opposite your hoop, HIDE collapses it.",4.5);
   G.lastAction="scenario: "+kind;
 }
 function exitPractice(){$("practice").hidden=true;PR.slow=1;
@@ -26122,7 +26312,7 @@ function renderPracticePick(){
     empty.innerHTML="<b>NO BALLER IN MINE YET</b>"+
       "<span>Mine only holds your own Create-a-Baller. Build one in "+
       "MY BALLER and LOCK IT IN — he shows up here. Presets like "+
-      "King and Curran live in Current.</span>";
+      "LeBron and Curry live in Current.</span>";
     const mk=document.createElement("button");
     mk.textContent="CREATE A BALLER ▸";
     mk.onclick=()=>{$("practicepick").hidden=true;openCreator();};
@@ -26134,11 +26324,11 @@ function renderPracticePick(){
     card.setAttribute("aria-pressed",pickEq(practicePick,pick)?"true":"false");
     card.setAttribute("aria-label","Practice as "+info.label);
     card.innerHTML='<div class="face">'+modelShotHTML(info.def)+'</div>'+
-      '<div class="body"><b>'+escHtml(info.nick)+'</b></div>';
+      '<div class="body"><b>'+escHtml(info.display)+'</b></div>';
     card.onclick=()=>{setPracticePlayer(pick);renderPracticePick();};
     cards.appendChild(card);});
   const info=pickInfo(practicePick)||pickInfo({tab:"current",idx:0});
-  $("pp-start").textContent="START PRACTICE · "+info.nick+" ▸";}
+  $("pp-start").textContent="START PRACTICE · "+info.display+" ▸";}
 function openPracticePick(lesson){
   AudioSys.init();AudioSys.ui();ppLesson=lesson||null;
   $("menu").hidden=true;$("modemenu").hidden=true;
@@ -26162,6 +26352,8 @@ function startPractice(){
 function performMove(slow){
   const name=$("moveview").value,p=players[0];
   PR.slow=slow?.3:1;$("p-slow").textContent="SPEED: "+PR.slow+"x";
+  if(name.includes("pass")||name.includes("Give")){
+    PR.mates="live";$("p-mates").textContent="MATES: LIVE";}
   practiceSetup("free");G.excite=.85;
   const rim=rimPos(0);
   if(name.includes("Crossover"))tryTrick(p,0,-1,2);
@@ -26246,6 +26438,13 @@ function buildPractice(){
     e.currentTarget.setAttribute("aria-label",
       collapsed?"Expand practice panel":"Collapse practice panel");
     if(!collapsed)syncPracticePanelSide();};
+  $("p-stats-toggle").onclick=e=>{
+    const body=$("p-stats-body"),open=body.hidden;
+    body.hidden=!open;
+    e.currentTarget.textContent=open?"▾":"▸";
+    e.currentTarget.setAttribute("aria-expanded",open?"true":"false");
+    e.currentTarget.setAttribute("aria-label",
+      open?"Collapse player stats":"Expand player stats");};
   $("p-prev").onclick=()=>cyclePracticePlayer(-1);
   $("p-next").onclick=()=>cyclePracticePlayer(1);
   $("p-player").onchange=e=>setPracticePlayer(practicePickFromKey(e.target.value));
@@ -27691,8 +27890,8 @@ const MO_MASKS={
      hands-up lean-back over the grounded keyframes */
   gather:[0,.35,.25,.30,.30,0,0], /* charge/tap window: arms/spine
      gather, legs+pelvis procedural planted stance */
-  pivot:[0,0,0,0,0,0,0], /* pivot (1.0.46): manual only,
-     one pivot animation owns arms/legs/body */
+  pivot:[1,1,.62,1,1,1,1], /* cmu_pivot (1.1.3): full clip,
+     pelvis XZ stripped + ground Y in applyMocap */
   blockCat:[.5,.62,.4,.06,.06,.06,.06],
   brace:[.3,.5,.3,.12,.12,.1,.1], /* brace: procedural arms
      protect the face; mocap is body english only */
@@ -27954,6 +28153,14 @@ function moSelect(p){
          gather mask, no full-clip stride legs/pelvis */
       mask:A.shoot>0?"shotHold":gatherU<.4?"gather":"full",
       mirror:p._shotClip.mirror});}
+  {const pc=cmuPivotClipModel({hasBall:p.hasBall,
+     elapsed:p.pivotClipT==null?99:p.pivotClipT,
+     duration:p.pivotClipDur,charge:A.charge,shoot:A.shoot,
+     pass:A.pass,trick:A.trick,airborne:p.y>.05});
+   if(pc.active)return S(pc.clip,{
+     key:"cmu-pivot-"+(p.pivotClipSeq||0),mode:"scrub",pri:87,
+     phase:pc.phase,weight:pc.weight,mask:pc.mask,ball:pc.ball,
+     xz:pc.xz,yClamp:false,mirror:false});}
   if(A.fake>0)return null; /* manual grounded fake; fake_shot/fake_left hover removed */
   if(A.trick>0&&p.hasBall){const dur=(TRICK_KINDS[p.trickKind]||{}).anim||.5;
     const t=clamp(1-A.trick/dur,0,1),phase=.04+t*.92,k=p.trickKind;
@@ -28062,7 +28269,7 @@ function moSelect(p){
     {key:"emote",pri:60,rate:1.3,mask:"lower",weight:.75,xz:.1});
   if(p.screenPhase==="set")return S("shield_dash",{key:"screen",pri:58,rate:.5,
     mask:"upper",weight:.85,xz:.03});
-  if(p.hasBall&&(p.pickedUp||(p.pivotAnimT||0)>0))return null; /* one manual pivot, no mocap */
+  if(p.hasBall&&(p.pickedUp||(p.pivotAnimT||0)>0))return null; /* clip done: grounded both-feet hold, no hover clip */
   if(p.hasBall){
     if(isInboundHold(p))return null; /* grounded manual triple-threat, no pass_inbound hover loop */
     if(p.triple&&p.tripleT>0)return null; /* manual jab/sweep, pivot foot planted */
@@ -28177,8 +28384,11 @@ function applyMocap(p,dt){
   if(layerTarget)st.layerSel=sel.layer;
   /* picked up (pump fake/pivot): residual dribble-drive pose and
      its leg layer die fast so he plants instead of hovering */
+  const pivotClipSel=!!(sel&&sel.name==="pivot"&&
+    sel.key&&sel.key.indexOf("cmu-pivot-")===0);
   const groundedHold=(p.pickedUp||(p.pivotAnimT||0)>0||p.anim.fake>0||
-    isTripleThreat(p)||isInboundHold(p)||(p.triple&&p.tripleT>0))&&p.hasBall;
+    isTripleThreat(p)||isInboundHold(p)||(p.triple&&p.tripleT>0))&&
+    p.hasBall&&!pivotClipSel;
   if(groundedHold){ /* manual pose owns the body NOW: kill the
        previous clip crossfade + dribble leg layer instantly —
        decaying full-mask shot/dribble pose was the airborne read */
@@ -29977,7 +30187,7 @@ function balanceTests(){
      rainPick=cur.find(p=>pickInfo(p)&&pickInfo(p).nick==="RAIN"),
      kingPick=cur.find(p=>pickInfo(p)&&pickInfo(p).nick==="KING"),
      mine=visiblePresetPicks("mine");
-   checks.push({name:"Curran always in Current; Mine only saved custom",
+   checks.push({name:"Curry always in Current; Mine only saved custom",
      prob:cur.length/10,color:"green",
      ok:!!rainPick&&pickInfo(rainPick).number===30&&
        (!kingPick||pickInfo(kingPick).number===23)&&
@@ -29997,13 +30207,16 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.1.1"&&
+      ok:GAME_VERSION==="1.1.7"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
-          "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
-          "Lukas Donchev/Yannis Adepoju/Victor Wembo"&&
+          "Stephen Curry/LeBron James/Kevin Durant/"+
+          "Luka Doncic/Giannis Antetokounmpo/Victor Wembanyama"&&
+        ROSTER.map(d=>d.name).join("/")===
+          "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
         ROSTER.map(d=>d.team).join("")==="000111"&&
-        SLOT_NAMES.map(r=>r[0]).join("/")===defNicks.join("/")&&
+        SLOT_NAMES.map(r=>r[0]).join("/")===
+          "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
         new Set(teamPicks.map(p=>p.tab+p.idx)).size===6&&
         curNicks.length===6&&
         defNicks.every(n=>curNicks.includes(n))&&
@@ -30188,7 +30401,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.1.1",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.1.7",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -30326,8 +30539,8 @@ function balanceTests(){
        fMid.clipPhase<.5&&f1.clipPhase===f0.clipPhase&&
        fMid.mask==="fake"&&MO_MASKS.fake.every(w=>w===0)&&
        MO_MASKS.gather[0]===0&&MO_MASKS.gather[5]===0&&
-       MO_MASKS.gather[6]===0&&MO_MASKS.pivot[0]===0&&
-       MO_MASKS.pivot[5]===0&&MO_MASKS.pivot[6]===0&&
+       MO_MASKS.gather[6]===0&&MO_MASKS.pivot[0]===1&&
+       MO_MASKS.pivot[5]===1&&MO_MASKS.pivot[6]===1&&
        fMid.mocapWeight===0&&fMid.pelvisWeight===0&&
        fMid.ballSync==="both"&&fMid.hipsX>=0&&f0.hipsX>=0&&
        /* ver1.0.42 Kevin screenshot: shoulder+elbow forearm angle
@@ -30366,7 +30579,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&
+     ok:GAME_VERSION==="1.1.7"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -30428,8 +30641,8 @@ function balanceTests(){
        !duringFake.stepping&&duringFake.dFace===0&&
        Math.hypot(anchor1.bodyX-anchor0.footX,
          anchor1.bodyZ-anchor0.footZ)<.45&&
-       held.st.ballSync==="both"&&held.st.mocapWeight===0&&
-       MO_MASKS.pivot.every(w=>w===0)&&
+       held.st.ballSync==="both"&&
+       MO_MASKS.pivot.every(w=>w>0)&&
        held.st.armR.x+held.st.armR.e>-1.75&&
        groundedHoldModel({hasBall:true,pickedUp:true}).hold&&
        scr.stun>=1.1&&scr.plant>=.75&&scr.open>=2.0,
@@ -30589,7 +30802,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&
+     ok:GAME_VERSION==="1.1.7"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -30691,7 +30904,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.1.7"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -30748,7 +30961,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.1.7"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.05&&bcCpu.threshold===.90&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -30764,7 +30977,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&trickPoolOk,
+     ok:GAME_VERSION==="1.1.7"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -30780,7 +30993,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.1.7"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -30807,7 +31020,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.1.1"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.1.7"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -30830,7 +31043,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.1.7"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -30839,7 +31052,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.1.7"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -30856,7 +31069,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.1.7"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -30899,7 +31112,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.1.1"&&assign.max<1&&
+    ok:GAME_VERSION==="1.1.7"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -30934,7 +31147,7 @@ function balanceTests(){
       Math.hypot(a.x-b.x,a.z-b.z));}));
   checks.push({name:"1.0.61 inbound spread lanes goal-side defense",
     prob:Math.min(1,spreadMin/3),color:"green",
-    ok:GAME_VERSION==="1.1.1"&&spreadHelp.lanesSpread&&
+    ok:GAME_VERSION==="1.1.7"&&spreadHelp.lanesSpread&&
       spreadHelp.mateSep>=5&&spreadHelp.safetyInHelp&&
       spreadHelp.workerInHelp&&spreadMin>=1.8&&
       spreadDenyS.goalSide&&spreadDenyW.goalSide&&
@@ -30956,7 +31169,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.1.1"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.1.7"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -30975,7 +31188,7 @@ function balanceTests(){
     "seventeen eighteen nineteen twenty twentyone");
   checks.push({name:"1.0.60 speech bubble reading time by words",
     prob:sp10.secs/7,color:"green",
-    ok:GAME_VERSION==="1.1.1"&&sp5.secs>=2.4&&
+    ok:GAME_VERSION==="1.1.7"&&sp5.secs>=2.4&&
       sp10.secs>sp5.secs&&sp10.secs>=4&&
       spLong.secs===7&&sp10.wpm===175,
     detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
@@ -31003,7 +31216,7 @@ function balanceTests(){
     ratingDiff:5,protection:.2,chain:0});
   checks.push({name:"1.0.60 contact-quality graded steals/blocks",
     prob:cqElite.quality,color:"green",
-    ok:GAME_VERSION==="1.1.1"&&
+    ok:GAME_VERSION==="1.1.7"&&
       cqElite.grade==="excellent"&&cqElite.cleanProb<=.45&&
       cqElite.goodProb>0&&cqGood.cleanProb<=.88&&cqGood.goodProb>0&&
       cqMarg.grade==="marginal"&&cqMarg.marginalProb>0&&
@@ -31039,7 +31252,7 @@ function balanceTests(){
     kind:"dunk",d:2.4,z:.5,alley:true});
   checks.push({name:"1.0.60 dunk label/animation/spatial hands match",
     prob:dhTwo.hands/2,color:"green",
-    ok:GAME_VERSION==="1.1.1"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
+    ok:GAME_VERSION==="1.1.7"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
       dhTwo.ballSync==="both"&&dhTwo.ok&&
       dhOne.hands===1&&dhOne.arm==="tomahawk"&&
       dhOne.ballSync==="finish"&&dhOne.ok&&
@@ -31153,7 +31366,7 @@ function balanceTests(){
     prev=cur;}
   checks.push({name:"1.1.0 range stats close/mid/three/deep + practice top-key",
     prob:dreamArc,color:"yellow",
-    ok:GAME_VERSION==="1.1.1"&&
+    ok:GAME_VERSION==="1.1.7"&&
       rgDream.close>=90&&rgDream.mid>=78&&rgDream.three<=40&&
       rgRain.three>=95&&rgRain.deep>=88&&
       rgDiesel.close>=90&&rgDiesel.three<=25&&
@@ -31182,11 +31395,163 @@ function balanceTests(){
   const pvFake=pivotTriggerModel({hasBall:true,speed:.4,reason:"pumpFake"});
   const pvCatch=pivotTriggerModel({hasBall:true,speed:1.2,reason:"catch"});
   const pvFast=pivotTriggerModel({hasBall:true,speed:5,reason:"catch"});
-  checks.push({name:"1.1.1 pivot trigger pump/catch grounded no hover clips",
-    ok:GAME_VERSION==="1.1.1"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
-      pvFake.rootY===0&&pvFake.plantedFootLift===0&&pvFake.mocapWeight===0&&
-      pvFake.clip===null&&pvCatch.autoSteps===2,
-    detail:"fake/catch fire, fastbreak catch no pivot, rootY0 planted0 mocap0"});
+  const pcFake=cmuPivotClipModel({hasBall:true,elapsed:.65});
+  const pcDone=cmuPivotClipModel({hasBall:true,elapsed:1.6});
+  const pcShot=cmuPivotClipModel({hasBall:true,elapsed:.4,charge:true});
+  const pivotMeta=MOCLIPS&&MOCLIPS.pivot;
+  const savedOwner=ball.owner,savedMode=ball.mode;
+  const fakeP={idx:0,team:0,hasBall:true,pickedUp:true,
+    pos:{x:0,z:0},vel:{x:0,z:0},face:0,speedNow:0,y:0,
+    shootHand:"R",ballSide:1,pivotClipT:.65,
+    pivotClipDur:PIVOT_CLIP.playDuration,pivotClipSeq:7,
+    anim:{fake:.2,charge:false,shoot:0,pass:0,trick:0,block:0,
+      steal:0,shove:0,elbow:0}};
+  ball.owner=fakeP;ball.mode="held";
+  const fakeSel=moSelect(fakeP);
+  ball.owner=savedOwner;ball.mode=savedMode;
+  checks.push({name:"1.1.3 cmu_pivot plays pump/catch grounded anchored",
+    prob:pcFake.phase,color:"green",
+    ok:GAME_VERSION==="1.1.7"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
+      pvFake.rootY===0&&pvFake.plantedFootLift===0&&
+      pvFake.mocapWeight===.96&&pvFake.clip==="pivot"&&
+      pvFake.sourceId==="cmu_pivot"&&
+      pvFake.segment[0]===2.2&&pvFake.segment[1]===4.2&&
+      pcFake.active&&pcFake.phase>.4&&pcFake.phase<.5&&
+      pcFake.weight===.96&&pcFake.mask==="pivot"&&
+      pcFake.ball==="both"&&pcFake.xz===0&&pcFake.grounded&&
+      pcFake.anchored&&!pcDone.active&&!pcShot.active&&
+      fakeSel&&fakeSel.name==="pivot"&&
+      fakeSel.key==="cmu-pivot-7"&&fakeSel.mode==="scrub"&&
+      fakeSel.weight===.96&&fakeSel.mask==="pivot"&&
+      fakeSel.ball==="both"&&fakeSel.xz===0&&
+      MO_MASKS.pivot.every(w=>w>0)&&
+      (!pivotMeta||(pivotMeta.sourceId==="cmu_pivot"&&
+        pivotMeta.segment[0]===2.2&&pivotMeta.segment[1]===4.2&&
+        pivotMeta.duration===2)),
+    detail:"sel "+(fakeSel?fakeSel.name+"/"+fakeSel.key:"null")+
+      " phase "+pcFake.phase+" meta "+
+      (pivotMeta?pivotMeta.sourceId+" "+pivotMeta.segment.join("-"):"unloaded")});
+  { /* ver 1.1.2 real names everywhere (Kevin 2027-01-01): every
+       visible preset with a real mapping shows real full name in
+       Choose/creator/practice and real surname on plates/feed;
+       nickname is internal key only. Fictional/custom keep theirs. */
+    const allPicks=[];ROSTER_TABS.forEach(t=>{if(t[0]!=="mine")
+      visiblePresetPicks(t[0]).forEach(pick=>allPicks.push(pick));});
+    const infos=allPicks.map(pick=>pickInfo(pick)).filter(Boolean);
+    const realOk=infos.every(info=>{
+      const real=realNameForNick(info.nick);
+      return real?info.label===real&&info.display===surnameOf(real)&&
+        info.def.name===info.display&&info.def.fullName===real&&
+        info.def.nick===info.nick&&!info.label.includes('"')
+        :info.display===info.nick;});
+    const street=visiblePresetPicks("street").map(pick=>pickInfo(pick));
+    checks.push({name:"1.1.2 real names UI/plates/choose/commentary, nick internal only",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.1.7"&&nameStyle==="real"&&realOk&&
+        infos.length>=38&&
+        ROSTER.map(d=>d.name).join("/")===
+          "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
+        presetLabel(lsPreset("RAIN"))==="Stephen Curry"&&
+        presetDisplay(lsPreset("TICKET"))==="GARNETT"&&
+        presetDisplay(lsPreset("SKIP"))==="ALSTON"&&
+        street.every(info=>!info.label.includes("/"))&&
+        surnameOf("Darius Acuff Jr.")==="ACUFF"&&
+        lastNameOf(ROSTER[0])==="CURRY",
+      detail:"visible "+infos.length+" labels real, plates surnames, "+
+        "street "+street.map(i=>i.label).join("/")});}
+  { /* ver 1.1.7 real names, practice switch (Kevin screenshot:
+       SKYHOOK #33 / SKYHK dropdown / ABDUL-JABBARLEY plate): EVERY
+       preset in every pool (not only visible top-N) with a real
+       mapping shows real full name + real surname plate; practice
+       switch header and dropdown carry full name + number. */
+    const every=[];ROSTER_TABS.forEach(t=>{if(t[0]==="mine")return;
+      t[2]().forEach((pr,idx)=>every.push(pickInfo({tab:t[0],idx})));});
+    const everyReal=every.filter(info=>realNameForNick(info.nick));
+    const sky=every.find(info=>info.nick==="SKYHOOK");
+    checks.push({name:"1.1.7 real names all pools + practice switch full/surname",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.1.7"&&everyReal.length>=80&&
+        everyReal.every(info=>{const real=realNameForNick(info.nick);
+          return info.label===real&&info.display===surnameOf(real)&&
+            info.def.name===info.display&&info.def.fullName===real&&
+            !info.label.includes('"')&&info.display!=="ABDUL-JABBARLEY";})&&
+        !!sky&&sky.label==="Kareem Abdul-Jabbar"&&
+        sky.display==="ABDUL-JABBAR"&&sky.def.name==="ABDUL-JABBAR"&&
+        sky.number===33&&surnameOf("Kareem Abdul-Jabbar")==="ABDUL-JABBAR",
+      detail:"all-pool real "+everyReal.length+" skyhook "+
+        (sky?sky.label+"/"+sky.display+" #"+sky.number:"missing")});}
+  { /* ver 1.1.4 practice stats tab: real name, range + core,
+       collapsible, rendered in practice panel while practicing */
+    const curryStats=practiceStatsModel(pickInfo({tab:"current",idx:0}));
+    const dreamStats=practiceStatsModel({label:"Hakeem Olajuwon",
+      nick:"DREAM",number:34,h:2.13,arch:ARCH_BY_ID.glass,
+      ovr:overall({shots:71,dunks:89,power:89,blocks:98,steals:80,
+        handles:53,reb:98}),
+      r:{shots:71,dunks:89,power:89,blocks:98,steals:80,handles:53,reb:98}});
+    const statsBody=$("p-stats-body"),statsToggle=$("p-stats-toggle");
+    checks.push({name:"1.1.4 practice stats tab real name range+core collapsible",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.1.7"&&
+        curryStats.name==="Stephen Curry"&&
+        curryStats.range.close===94&&curryStats.range.mid===97&&
+        curryStats.range.three===98&&curryStats.range.deep===92&&
+        dreamStats.name==="Hakeem Olajuwon"&&
+        dreamStats.range.close===94&&dreamStats.range.three===32&&
+        curryStats.core.length===7&&
+        curryStats.core.map(c=>c.key).join("/")===RKEYS.join("/")&&
+        curryStats.core[0].value===98&&
+        !!$("p-stats")&&!!statsBody&&!!statsToggle&&
+        statsToggle.getAttribute("aria-controls")==="p-stats-body"&&
+        statsBody.innerHTML.includes("CLOSE")&&
+        statsBody.innerHTML.includes("DEEP")&&
+        statsBody.innerHTML.includes("HANDLES"),
+      detail:"Curry range "+curryStats.range.close+"/"+curryStats.range.mid+
+        "/"+curryStats.range.three+"/"+curryStats.range.deep+
+        " core "+curryStats.core.map(c=>c.value).join("/")+
+        " Dream three "+dreamStats.range.three});}
+  { /* ver 1.1.5 practice invisible bots: solo free practice is
+       user-only in simulation, scenario bots visible+active */
+    const solo=[0,1,2,3,4,5].map(i=>practiceBotModel({mode:"practice",
+      idx:i,team:i<3?0:1,controlled:0,dummy:"off",mates:"off"}));
+    const dummyOn=practiceBotModel({mode:"practice",idx:3,team:1,
+      controlled:0,dummy:"live",mates:"off"});
+    const mateOff=practiceBotModel({mode:"practice",idx:1,team:0,
+      controlled:0,dummy:"live",mates:"off"});
+    const mateOn=practiceBotModel({mode:"practice",idx:1,team:0,
+      controlled:0,dummy:"off",mates:"spotup"});
+    const matchBot=practiceBotModel({mode:"match",idx:4,team:1,
+      controlled:0,dummy:"off",mates:"off"});
+    checks.push({name:"1.1.5 practice solo user-only, no invisible bots",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.1.7"&&
+        solo.filter(m=>m.active).length===1&&solo[0].active&&
+        solo.slice(1).every(m=>!m.active&&!m.visible&&m.parked&&
+          Math.abs(m.parkX)>20&&Math.abs(m.parkZ)>20)&&
+        dummyOn.active&&dummyOn.visible&&!mateOff.active&&
+        mateOn.active&&mateOn.visible&&matchBot.active,
+      detail:"solo active "+solo.filter(m=>m.active).length+
+        "/6 parked "+solo.slice(1).map(m=>m.parkX+","+m.parkZ).join(" ")});}
+  { /* ver 1.1.6 Vol.2 kits: each player own team jersey, HOME
+       light / AWAY dark version of HIS colors, no captain overwrite */
+    applyTeamKits();
+    const curry=ROSTER[0],lebron=ROSTER[1],luka=ROSTER[3];
+    const gswAway=playerKitModel({teamCode:"GSW",teamPrimary:0x1d428a,
+      teamSecondary:0xffc72c,jersey:0x1d428a,trim:0xffc72c},1);
+    const homeLight=ROSTER.slice(0,3).every(d=>lum(d.jersey)>.72);
+    const awayDark=ROSTER.slice(3).every(d=>lum(d.jersey)<.44);
+    const numbered=ROSTER.every(d=>streetFit(d).numbered&&
+      streetFit(d).topColor===d.jersey);
+    checks.push({name:"1.1.6 own team jersey home/away, no captain kit",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.1.7"&&homeLight&&awayDark&&numbered&&
+        curry.wordmark==="GSW"&&lebron.wordmark==="LAL"&&
+        luka.wordmark==="DAL"&&curry.trim!==lebron.trim&&
+        lum(gswAway.jersey)<.44&&
+        Math.abs(lum(curry.jersey)-lum(gswAway.jersey))>.34,
+      detail:"HOME "+ROSTER.slice(0,3).map(d=>d.wordmark+"/"+
+        hexCss(d.jersey)+"/"+hexCss(d.trim)).join(" ")+" AWAY "+
+        ROSTER.slice(3).map(d=>d.wordmark+"/"+hexCss(d.jersey)+"/"+
+        hexCss(d.trim)).join(" ")});}
   return {pass:checks.every(c=>c.ok),checks,
     telemetry:telemetrySummary()};
 }
@@ -31201,7 +31566,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   get teamPicks(){return teamPicks;},get slotTiers(){return slotTiers;},
   openTeamSelect,closeTeamSelect,renderTeamSelect,pickTeamPlayer,ROSTER,openModelCheck,closeModelCheck,MC,
   get mocapClips(){return MOCLIPS;},loadMocapClips,mcApplyAnim,mcAnimTick,moSelect,applyMocap,mocapBall,
-  get practicePick(){return practicePick;},setPracticePlayer,cyclePracticePlayer,startPractice,
+  get practicePick(){return practicePick;},setPracticePlayer,cyclePracticePlayer,startPractice,practiceBotModel,practiceActive,PR,
   pickInfo,syncPracticePanelSide,lockShotInitiation,shotInitiation,shotTwoAtDist,
   shootHandForPreset,COURT_MARKS,shotTwoAt,
   get savedCustomBaller(){return savedCustomBaller;},
@@ -31226,12 +31591,14 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   tryElbowClear,elbowContext,crowdedOpponents,shotLikelihood,trySteal,tryBlock,blockProb,
   updateTouchLabels,looseBall,catchBall,aiThink,DIFF,TIERS,aiTier,resolvePendingBlocks,
   passLaneInfo,stealAngleInfo,specialContext,doSpecial,tryShove,shoveTarget,updateGbReady,TRACKS,RATINGS_DATA,rematch,toSetup,
-  REPLAY,queueReplay,startReplay,endReplay,scoreReplayLabel,syncReplayOffer,beginIntro,endIntro,skipIntro,controlContext,contextLabels,TEAM_KITS,applyTeamKits,
+  REPLAY,queueReplay,startReplay,endReplay,scoreReplayLabel,syncReplayOffer,beginIntro,endIntro,skipIntro,controlContext,contextLabels,TEAM_KITS,applyTeamKits,playerKitModel,streetFit,
   get lastMatch(){return lastMatch;},
   get shotLook(){return G.shotLook;},
   get diskLook(){return G.diskLook||null;},
   clearStaleMotion,contestAt,animatePlayer,updatePlayer,skipReplay,startPresentation,spawnSparks,willWinSim,
-  shotProbModel,rangeProfileModel,rangeAtDistance,rangeOf,practiceResetModel,powerFactor,shotColor,releaseWindow,cpuShootQuality,
+  shotProbModel,rangeProfileModel,rangeAtDistance,rangeOf,practiceResetModel,
+  practiceStatsModel,renderPracticeStats,
+  realNameForNick,surnameOf,presetLabel,presetName,presetDisplay,lastNameOf,powerFactor,shotColor,releaseWindow,cpuShootQuality,
   finishProbModel,shotClockRecovery,possessionClock,offensiveReboundClock,recoveryWindow,
   stealWindupModel,stealAnimProg,MO_MASKS,
   shotFacingModel,shotFacingActive,rimFace,faceRimNow,
@@ -31245,7 +31612,7 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   PICK_COVERAGES,PICK_LABELS,PICK_COVER_LABELS,choosePickCoverage,
   startScreen,updateScreen,finishHangModel,FINISH_HANG_MUL,
   replaySpeedModel,REPLAY_SPEED,REPLAY_TIER_SPEED,
-  pumpFakeModel,pumpFakeDribbleModel,pivotModel,aiVarietyModel,
+  pumpFakeModel,pumpFakeDribbleModel,pivotModel,pivotTriggerModel,cmuPivotClipModel,PIVOT_CLIP,aiVarietyModel,
   tripleThreatModel,inboundPasserModel,startTripleThreat,
   inboundAssignmentModel,inboundJogModel,inboundPathModel,
   inboundHelpModel,inboundDenialModel,inboundRimHelpModel,
