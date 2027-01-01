@@ -2030,6 +2030,7 @@
 <div id="loadscreen" role="button" tabindex="0" aria-label="NBA Street Vol. ? loading screen. Tap to enter.">
   <div class="ls-private">PRIVATE VERSION</div>
   <div class="ls-version" id="ls-version"></div>
+  <div class="ls-madeby">Made by Kevin Wong</div>
   <div class="ls-title"><span class="ls-nba">NBA</span><span class="ls-street" aria-label="STREET"><i>S</i><i>T</i><i>R</i><i>E</i><i>E</i><i>T</i></span><span class="ls-vol">Vol. <b>?</b></span></div>
   <div class="ls-era" id="ls-era">CURRENT TOP 3</div>
   <canvas id="ls-canvas" role="img" aria-label="Cover players 3D models"></canvas>
@@ -3418,6 +3419,13 @@
   #loadscreen .ls-private{right:calc(70px + var(--safe-right))}
   /* small build stamp under PRIVATE VERSION, on every loading cover */
   #loadscreen .ls-version{position:absolute;top:calc(38px + var(--safe-top));
+    right:calc(70px + var(--safe-right));z-index:4;pointer-events:none;
+    background:rgba(6,14,30,.72);padding:2px 7px;
+    font-family:Oswald,Arial,sans-serif;font-size:11px;font-weight:600;
+    letter-spacing:.14em;color:rgba(255,255,255,.88);
+    text-shadow:1.5px 1.5px 0 #123a7a}
+  /* maker credit under the version stamp, on every loading cover */
+  #loadscreen .ls-madeby{position:absolute;top:calc(58px + var(--safe-top));
     right:calc(70px + var(--safe-right));z-index:4;pointer-events:none;
     background:rgba(6,14,30,.72);padding:2px 7px;
     font-family:Oswald,Arial,sans-serif;font-size:11px;font-weight:600;
@@ -5404,11 +5412,16 @@ function pumpFakeModel(t){
        the decaying previous clip applied at full mask while the
        weight fell. Manual keyframes own arms/spine/legs/root. */
     mocapWeight:0,footLiftL:0,footLiftR:0,airborne:false,
-    ballH:1.02+lift*.34,ballFwd:.32,ballSide:.10,ballSync:"both",
-    /* hands stay ON the ball at chest height: elbows bent, arms
-       forward-up only to the sell, never overhead hands-up */
-    armPitch:lerp(-.95,-1.42,lift),guidePitch:lerp(-1.02,-1.30,lift),
-    armElbow:lerp(-1.35,-1.02,lift),guideElbow:lerp(-1.30,-1.08,lift),
+    ballH:.92+lift*.30,ballFwd:.36,ballSide:.08,ballSync:"both",
+    /* hands stay ON the ball at hip->chest height (ver 1.0.42,
+       Kevin screenshot after fake: ball at back of head, hands
+       up away). Old shoulder -1.42 + elbow -1.02 = forearm
+       angle -2.44rad: forearms pointed up/back beside the head,
+       and both-palm sync parked the ball between those palms.
+       Shoulder+elbow must stay >-1.75 so forearms stay forward
+       at chest/hip, palms on the ball in front of the body. */
+    armPitch:lerp(-.52,-.88,lift),guidePitch:lerp(-.62,-.82,lift),
+    armElbow:lerp(-.95,-.78,lift),guideElbow:lerp(-.98,-.82,lift),
     lHip:hip,rHip:hip,lKnee:knee,rKnee:knee,hipZ:.27,
     /* hipsX never negative: no lean-back airborne read */
     hipsX:lerp(.24,.10,lift),crouch:lerp(.62,.40,lift),
@@ -5557,7 +5570,18 @@ function groundedHoldModel(o){
     o.tripleThreat));
   return {hold,mocapWeight:hold?0:null,crossfade:hold?0:null,
     layerWeight:hold?0:null,rootScaleLerp:hold?0:null,
-    soleGroundContact:hold,ballSync:hold&&o.fake?"both":null};}
+    soleGroundContact:hold,ballSync:hold?"both":null};}
+/* Held-ball protected zone (ver 1.0.42): both-palm sync alone
+   parks the ball wherever the palms are — palms up beside the
+   head put it at the back of the head (Kevin screenshot). In
+   fake / pivot hold / triple threat / tap gather the ball is
+   clamped in front of the body: forward .24-.50m, lateral
+   +-.30m, height .80-1.42m (hip to chest, never head). */
+function heldBallGuardModel(o){
+  o=o||{};
+  return {fwd:+clamp(o.fwd==null?.36:o.fwd,.24,.50).toFixed(3),
+    lat:+clamp(o.lat||0,-.30,.30).toFixed(3),
+    h:+clamp(o.h==null?1.02:o.h,.80,1.42).toFixed(3)};}
 const SKIN_TONES=[0xf6d7b8,0xf0c8a0,0xe0aa7e,0xc98a5a,0xa66a3f,0x8a5a3b,0x5d3a22,0x3d2617];
 const HAIR_STYLES=["crop","buzz","waves","afro","braids","cornrows","twists","durag","bandana","flattop","pony","mohawk","bald"];
 const HAIR_COLORS=[0x14100c,0x3a2410,0x6b4423,0xb5522a,0xc9c2b4,0xf0e6d2,0x7a2e4a,0x2e5c8f];
@@ -5953,18 +5977,18 @@ const muralContext={label:"FIRST TO 21 · WIN BY 2",poster:"FIRST TO 21",
    menu starts on Back To Cool, gameplay on Tough Tape. No Pixabay,
    no copyrighted/Vol.2 tracks. */
 const TRACKS=[
- {id:"toughtape",name:"Tough Tape",artist:"Avigeia",src:"audio/track-01.mp3",bpm:84,phase:0.28,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
- {id:"titlethink",name:"Title Think",artist:"Avigeia",src:"audio/track-02.mp3",bpm:93,phase:0.54,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
- {id:"razorrecord",name:"Razor Record",artist:"Avigeia",src:"audio/track-03.mp3",bpm:93,phase:0.14,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
- {id:"portpro",name:"Port Pro",artist:"Avigeia",src:"audio/track-04.mp3",bpm:93,phase:0.01,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
- {id:"truetrip",name:"True Trip",artist:"Avigeia",src:"audio/track-05.mp3",bpm:84,phase:0.03,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
- {id:"funky",name:"Funky Trap",artist:"Janevo",src:"audio/track-06.mp3",bpm:105,phase:0.2,tags:"trap / funk",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"chillhop",name:"Chill Trap Hop",artist:"Janevo",src:"audio/track-07.mp3",bpm:109,phase:0.05,tags:"chill trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"trapdance",name:"Trap Dance",artist:"Janevo",src:"audio/track-08.mp3",bpm:105,phase:0.13,tags:"energetic trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"latintrap",name:"Latin Trap",artist:"Janevo",src:"audio/track-09.mp3",bpm:93,phase:0.13,tags:"latin trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"trapbeat",name:"Trap Beat",artist:"Janevo",src:"audio/track-10.mp3",bpm:140,phase:0.21,tags:"hard trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"chilltrap",name:"Chill Trap Music",artist:"Janevo",src:"audio/track-11.mp3",bpm:72,phase:0.21,tags:"chill trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
- {id:"backtocool",name:"Back To Cool",artist:"Shane Ivers",src:"audio/track-12.mp3",bpm:105,phase:0.22,tags:"west coast hip-hop",license:"CC BY 4.0 · commercial with credit",credit:"Music: Back To Cool by Shane Ivers - https://www.silvermansound.com (CC BY 4.0, clip edit)"}
+ {id:"toughtape",name:"Tough Tape",artist:"Avigeia",src:"assets/music/avigeia-tough-tape-64s-72k.mp3",bpm:84,phase:0.28,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
+ {id:"titlethink",name:"Title Think",artist:"Avigeia",src:"assets/music/avigeia-title-think-64s-72k.mp3",bpm:93,phase:0.54,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
+ {id:"razorrecord",name:"Razor Record",artist:"Avigeia",src:"assets/music/avigeia-razor-record-64s-72k.mp3",bpm:93,phase:0.14,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
+ {id:"portpro",name:"Port Pro",artist:"Avigeia",src:"assets/music/avigeia-port-pro-64s-72k.mp3",bpm:93,phase:0.01,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
+ {id:"truetrip",name:"True Trip",artist:"Avigeia",src:"assets/music/avigeia-true-trip-64s-72k.mp3",bpm:84,phase:0.03,tags:"boom bap",license:"Free for commercial games · credit appreciated",credit:"Music by Avigeia — avigeia.itch.io"},
+ {id:"funky",name:"Funky Trap",artist:"Janevo",src:"assets/music/janevo-funky-trap-64s-72k.mp3",bpm:105,phase:0.2,tags:"trap / funk",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"chillhop",name:"Chill Trap Hop",artist:"Janevo",src:"assets/music/janevo-chill-trap-hop-64s-72k.mp3",bpm:109,phase:0.05,tags:"chill trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"trapdance",name:"Trap Dance",artist:"Janevo",src:"assets/music/janevo-trap-dance-64s-72k.mp3",bpm:105,phase:0.13,tags:"energetic trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"latintrap",name:"Latin Trap",artist:"Janevo",src:"assets/music/janevo-latin-trap-64s-72k.mp3",bpm:93,phase:0.13,tags:"latin trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"trapbeat",name:"Trap Beat",artist:"Janevo",src:"assets/music/janevo-trap-beat-64s-72k.mp3",bpm:140,phase:0.21,tags:"hard trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"chilltrap",name:"Chill Trap Music",artist:"Janevo",src:"assets/music/janevo-chill-trap-64s-72k.mp3",bpm:72,phase:0.21,tags:"chill trap",license:"Free for commercial games · credit not required",credit:"Music by Janevo — janevo.itch.io"},
+ {id:"backtocool",name:"Back To Cool",artist:"Shane Ivers",src:"assets/music/silverman-back-to-cool-64s-72k.mp3",bpm:105,phase:0.22,tags:"west coast hip-hop",license:"CC BY 4.0 · commercial with credit",credit:"Music: Back To Cool by Shane Ivers - https://www.silvermansound.com (CC BY 4.0, clip edit)"}
 ];
 const TRACK_BY_ID={};TRACKS.forEach(t=>TRACK_BY_ID[t.id]=t);
 
@@ -9402,7 +9426,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.0.41";
+const GAME_VERSION="1.0.43";
 const LS_ERAS=[
  {id:"now",chip:"CURRENT TOP 3",label:"CURRENT TOP 3",
   nicks:["ECLIPSE","FEAST","VELVET"]},
@@ -17007,9 +17031,16 @@ function animatePlayer(p,dt){
       lHip=fm0.lHip;rHip=fm0.rHip;lKnee=fm0.lKnee;rKnee=fm0.rKnee;
       lHipZ=fm0.hipZ;rHipZ=-fm0.hipZ;hipsX=fm0.hipsX;hipsZ=0;twist=0;}
     const up=rawUp*rawUp*(3-2*rawUp); /* eased gather, no linear snap */
-    aR={x:-.72-up*2.0,z:-.3,e:-1.02+up*.8};                       /* elbow extends into a soft follow-through */
-    aL=p.anim.shoot>0?{x:-1.18,z:.58,e:-.42}:                     /* guide hand stays up, then drops */
-      {x:-.6-up*.72,z:.52,e:-.58};
+    if(p.anim.charge&&!(p.anim.shoot>0)&&rawUp<.45){
+      /* tap window = pump fake on release: hands hip->chest on
+         the ball, never gather hands-up beside the head */
+      const fm1=pumpFakeModel(clamp(rawUp/.45,0,1));
+      aR={x:fm1.armPitch,z:-.22,e:fm1.armElbow};
+      aL={x:fm1.guidePitch,z:.30,e:fm1.guideElbow};}
+    else{
+    aR={x:-.72-up*2.0,z:-.3,e:-1.02+up*.8};
+    aL=p.anim.shoot>0?{x:-1.18,z:.58,e:-.42}:
+      {x:-.6-up*.72,z:.52,e:-.58};}
     if(p.anim.shoot>0){
       const falling=p.y>.02&&p.vy<-.4,landed=p.y<=.02;
       if(falling||landed){ /* natural landing: follow-through lowers,
@@ -17239,13 +17270,13 @@ function animatePlayer(p,dt){
     spinPivotAnkle=-1;
     rHip=pm.freeHip;rKnee=pm.freeKnee;rHipZ=pm.freeHipZ;
     p._pivotFreeLift=pm.freeFootLift;p._pivotPlantedLift=0;
-    aR={x:-.82,z:-.78,e:-1.58};aL={x:-1.08,z:.34,e:-1.52};
+    aR={x:-.52,z:-.55,e:-.92};aL={x:-.68,z:.28,e:-.98}; /* ver1.0.42 hands hip/chest front, elbows out, never face/head */
     hipsX=.12;hipsZ=turnS*.08;twist=turnS*.3;}
   if(isTripleThreat(p)){
     /* triple threat: ball held at the hip, elbows out, stance
        planted — held ball reads "dribble still available",
        never a pound dribble he hasn't started */
-    aR={x:-.82,z:-.78,e:-1.58};aL={x:-1.08,z:.34,e:-1.52};
+    aR={x:-.52,z:-.55,e:-.92};aL={x:-.68,z:.28,e:-.98}; /* ver1.0.42 hands hip/chest front, elbows out, never face/head */
     lHip=.32;rHip=.26;lKnee=.68;rKnee=.60;lHipZ=.26;rHipZ=-.26;
     hipsX=.08;hipsZ=0;twist=0;}
   if(p.emote&&p.fall<=0&&!p.dive){ /* clap / floor slap silhouette */
@@ -17368,7 +17399,7 @@ function animatePlayer(p,dt){
     const tw=wL;wL=wR;wR=tw;}
   if(p.anim.block>0||p.y>.3){wR=-.55;wL=-.5;}
   if(p.anim.steal>0){wR=.65;wL=.3;}
-  if(p.anim.fake>0||isTripleThreat(p)){wR=-.7;wL=-.7;}
+  if(p.anim.fake>0||p.pickedUp||isTripleThreat(p)){wR=-.35;wL=-.35;}
   if(m.armL.wr)m.armL.wr.rotation.x=damp(m.armL.wr.rotation.x,wL,15);
   if(m.armR.wr)m.armR.wr.rotation.x=damp(m.armR.wr.rotation.x,wR,15);
   /* ankles: toe-off push, landing dorsiflex, airborne point */
@@ -17559,6 +17590,13 @@ function firstTouchGrab(){
     "BOARD SECURED — push!":p.def.name+" secures it — push!",1.3);
   return true;
 }
+function guardHeldBall(p){
+  const fx=Math.sin(p.face),fz=Math.cos(p.face);
+  const dx=ball.pos.x-p.pos.x,dz=ball.pos.z-p.pos.z;
+  const g=heldBallGuardModel({fwd:dx*fx+dz*fz,
+    lat:dx*fz-dz*fx,h:ball.pos.y-(p.y||0)});
+  ball.pos.set(p.pos.x+fx*g.fwd+fz*g.lat,(p.y||0)+g.h,
+    p.pos.z+fz*g.fwd-fx*g.lat);}
 function updateBall(dt){
   const grav=9.8;
   ball.prevPos={x:ball.pos.x,y:ball.pos.y,z:ball.pos.z};
@@ -17575,7 +17613,8 @@ function updateBall(dt){
       else{const fm=pumpFakeModel(1-p.anim.fake/.5);
         const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
         ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH,
-          p.pos.z+fz*fm.ballFwd-fx*side);}}
+          p.pos.z+fz*fm.ballFwd-fx*side);}
+      guardHeldBall(p);}
     else if(p.pickedUp&&!p.anim.charge){
       /* pivot hold: ball tucked at the hip, both hands on it */
       const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
@@ -17583,13 +17622,14 @@ function updateBall(dt){
       else{const fm=pumpFakeModel(1);
         const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
         ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH,
-          p.pos.z+fz*fm.ballFwd-fx*side);}}
+          p.pos.z+fz*fm.ballFwd-fx*side);}
+      guardHeldBall(p);}
     else if(isTripleThreat(p)){
       /* held at the hip, both hands on it — no bounce */
       const fm=pumpFakeModel(1);
       const side=(p.shootHand==="L"?-1:1)*fm.ballSide;
       ball.pos.set(p.pos.x+fx*fm.ballFwd+fz*side,fm.ballH+p.y,
-        p.pos.z+fz*fm.ballFwd-fx*side);}
+        p.pos.z+fz*fm.ballFwd-fx*side);guardHeldBall(p);}
     else if(mocapBall(p)){/* ball synced to mocap hand(s) */}
     else if(p.dive){ /* secured on the dive: tucked to the chest through the roll */
       ball.pos.set(p.pos.x+fx*.5,.34+p.y,p.pos.z+fz*.5);}
@@ -17598,7 +17638,8 @@ function updateBall(dt){
     else if(p.anim.charge||p.anim.fake||p.cpuShootIn>0||p.pickedUp){
       const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
       if(fl&&fr)ball.pos.copy(bothGripCenter(fl,fr));
-      else ball.pos.set(p.pos.x+fx*.34,1.72+p.y,p.pos.z+fz*.34);
+      else ball.pos.set(p.pos.x+fx*.36,1.18+p.y,p.pos.z+fz*.36);
+      if(!p.anim.shoot)guardHeldBall(p);
     }else if(p.anim.trick>0){
       const dur=(TRICK_KINDS[p.trickKind]||{}).anim||.5;
       const t=clamp(1-p.anim.trick/dur,0,1),arc=Math.sin(t*Math.PI);
@@ -20879,7 +20920,7 @@ const MO_MASKS={
   fake:[0,0,0,0,0,0,0], /* pump fake (1.0.41): manual only, zero
      mocap — clip arms/spine rode the gather crossfade into a
      hands-up lean-back over the grounded keyframes */
-  gather:[0,.45,.3,.65,.65,0,0], /* charge/tap window: arms/spine
+  gather:[0,.35,.25,.30,.30,0,0], /* charge/tap window: arms/spine
      gather, legs+pelvis procedural planted stance */
   pivot:[0,.18,.15,.18,.18,0,0], /* pivot: body english only,
      manual arms hold the ball, manual legs step */
@@ -21711,7 +21752,7 @@ function ensureQuaternius(){
   }).catch(()=>{});
   if(QBUF)return Promise.resolve(QBUF);
   if(_qLoadPromise)return _qLoadPromise;
-  _qLoadPromise=fetch("assets/quaternius.glb")
+  _qLoadPromise=fetch("assets/quaternius-superhero.glb")
     .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})
     .then(buf=>{QBUF=buf;if(typeof MC!=="undefined")MC.buf=buf;
       refreshQuaterniusSurfaces();return buf;})
@@ -23151,7 +23192,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.0.41"&&
+      ok:GAME_VERSION==="1.0.43"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curran/LeBron Jameson/Kevin Durantley/"+
@@ -23342,7 +23383,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.0.41",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.0.43",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -23476,7 +23517,7 @@ function balanceTests(){
    const exitSec=diveRecoveryModel(true),exitMiss=diveRecoveryModel(false);
    checks.push({name:"pump fake feet planted set/rise/cancel, no airborne legs; dive slide_exit",
      prob:fMid.ballH/2,color:"green",
-     ok:f0.ballH===1.02&&f1.ballH===1.02&&fMid.ballH>1.3&&fMid.ballH<1.45&&
+     ok:f0.ballH===.92&&f1.ballH===.92&&fMid.ballH>1.15&&fMid.ballH<1.30&&
        fMid.clipPhase<.5&&f1.clipPhase===f0.clipPhase&&
        fMid.mask==="fake"&&MO_MASKS.fake.every(w=>w===0)&&
        MO_MASKS.gather[0]===0&&MO_MASKS.gather[5]===0&&
@@ -23484,7 +23525,17 @@ function balanceTests(){
        MO_MASKS.pivot[5]===0&&MO_MASKS.pivot[6]===0&&
        fMid.mocapWeight===0&&fMid.pelvisWeight===0&&
        fMid.ballSync==="both"&&fMid.hipsX>=0&&f0.hipsX>=0&&
-       fMid.armPitch>-1.5&&fMid.guidePitch>-1.5&&
+       /* ver1.0.42 Kevin screenshot: shoulder+elbow forearm angle
+          must stay forward hip/chest, never up beside head; ball
+          guard clamps head/behind palms to protected zone */
+       fMid.armPitch+fMid.armElbow>-1.75&&
+       fMid.guidePitch+fMid.guideElbow>-1.75&&
+       f0.armPitch+f0.armElbow>-1.75&&
+       heldBallGuardModel({fwd:-.2,lat:.6,h:1.95}).fwd===.24&&
+       heldBallGuardModel({fwd:-.2,lat:.6,h:1.95}).lat===.30&&
+       heldBallGuardModel({fwd:-.2,lat:.6,h:1.95}).h===1.42&&
+       heldBallGuardModel({fwd:.36,lat:.08,h:1.1}).h===1.1&&
+       groundedHoldModel({hasBall:true,pickedUp:true}).ballSync==="both"&&
        f0.phase==="set"&&fMid.phase==="rise"&&
        pumpFakeModel(.72).phase==="cancel"&&
        f0.footLiftL===0&&f0.footLiftR===0&&
@@ -23504,7 +23555,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.0.41"&&
+     ok:GAME_VERSION==="1.0.43"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -23628,7 +23679,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.0.41"&&
+     ok:GAME_VERSION==="1.0.43"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -23730,7 +23781,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.0.41"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.0.43"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
