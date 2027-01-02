@@ -10526,28 +10526,21 @@ function inboundPasserModel(o){
 function diveRecoveryModel(secured){
   return {phase:"exit",clip:"slide_exit",
     dur:secured?.42:.50};}
-/* Shot variants (ver 1.0.30): FK screenshot test at gather +
-   release (front/side skeleton, chest yaw + hand separation
-   measured from the clip rotations). Only passing variants
-   join the pool, scrubbed from just before their gather so
-   the ball-in-both-hands sync never rides the dribble part:
-   - pullup (CMU, prioritized for moving pull-ups): chest yaw
-     -9deg gather / +13deg release, hand sep .33/.48 — PASS.
-   - bounce_shoot: chest yaw -4/+3, hand sep .26/.29 — PASS.
-   Set/free-throw variants (shot_set, shot_mar, shot_free,
-   free_mar) and cross_shoot are pruned from the clip bundle
-   entirely — not loaded, not selectable. Hoop-lock chest
-   correction (syncQuaternius) squares the chest to the rim
-   on top of these baked yaws. */
+/* Shot clip (ver 1.2.16, Kevin: "I only want v2"): exactly one
+   jumper clip exists in gameplay — jump_shot_v2. Every three,
+   pull-up, set shot, fadeaway base, Gamebreaker jumper and intro
+   jumper locks it; directional fade/lunge travel and manual drift
+   legs ride underneath until distinct fade clips are approved.
+   shot_mid / shot_three / pullup / jump_shot_mar / bounce_shoot /
+   shot_game and the older set/free-throw/cross variants are pruned
+   from the game bundle entirely — not loaded, not selectable.
+   They remain in the Animation Lab trimmed set as reference only. */
 const SHOT_VARIANTS={
   jump_shot_v2:{gather:0,release:.612,chestYawGather:0,
-    chestYawRelease:0,handSepGather:.26,handSepRelease:.42},
-  pullup:{gather:.566,release:.792,chestYawGather:-9,
-    chestYawRelease:13,handSepGather:.33,handSepRelease:.48},
-  bounce_shoot:{gather:.321,release:.528,chestYawGather:-4,
-    chestYawRelease:3,handSepGather:.26,handSepRelease:.29}};
-const SHOT_PRUNED=["shot_set","shot_mar","shot_free","free_mar",
-  "cross_shoot"];
+    chestYawRelease:0,handSepGather:.26,handSepRelease:.42}};
+const SHOT_PRUNED=["shot_mid","shot_three","pullup","jump_shot_mar",
+  "bounce_shoot","shot_game","jump_shot","shot_set","shot_mar",
+  "shot_free","free_mar","cross_shoot"];
 function shotVariantModel(name){
   const v=SHOT_VARIANTS[name];
   if(!v)return {name,pass:false,pruned:SHOT_PRUNED.includes(name)};
@@ -10555,10 +10548,10 @@ function shotVariantModel(name){
     Math.abs(v.chestYawRelease)<=20&&
     v.handSepGather<=.4&&v.handSepRelease<=.55&&
     v.release>=.45&&v.release<=.85&&v.gather<v.release;
-  return Object.assign({name,pass,pruned:false,
-    startPhase:name==="jump_shot_v2"?0:clamp(v.gather-.18,.04,.6)},v);}
+  return Object.assign({name,pass,pruned:false,startPhase:0},v);}
 /* Approved mocap+IK jump-shot clip (ver 1.2.11 primary; ver
-   1.2.15 Kevin dip wrist/elbow correction, local not pushed).
+   1.2.15 Kevin dip wrist/elbow correction, pushed/live;
+   1.2.16 Kevin only-v2: sole jumper clip, local not pushed).
    Anderson shot_mid body retimed + constrained two-bone arm IK
    in bundle as `jump_shot_v2` (tools/bake_jump_shot_v2.py):
    49 frames / 1.633s, gather two hands -> dip knees bent ->
@@ -10598,10 +10591,11 @@ function jumpShotClipModel(name){
     palmDownFollow:true,palmNormalFrame34:[0,-1,-.05],
     releaseElbowDeg:164,frame34ElbowDeg:164,followElbowDeg:164,
     landElbowDeg:164,handAngularMeanDeg:7.2,
-    pools:{three:["jump_shot_v2","jump_shot_v2","shot_three"],
-      pullup:["jump_shot_v2","pullup","jump_shot_v2"],
-      set:["jump_shot_v2","jump_shot_v2","shot_mid","jump_shot_mar",
-        "bounce_shoot"]}};}
+    onlyV2:true,gamebreaker:"jump_shot_v2",fadeBase:"jump_shot_v2",
+    intro:"jump_shot_v2",
+    pools:{three:["jump_shot_v2"],pullup:["jump_shot_v2"],
+      set:["jump_shot_v2"],fade:["jump_shot_v2"],
+      gamebreaker:["jump_shot_v2"]}};}
 /* ONE pivot animation (ver 1.0.46, Kevin: "Just make it a pivot
    animation" / "still no pivot animation"). The old stack split
    the pivot across pivotFootModel + pivotStepModel + turn-velocity
@@ -15050,7 +15044,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.2.15";
+const GAME_VERSION="1.2.16";
 /* VERSION_UPDATES: small cover-page summary, one concise line per
    version, oldest first, stack-list style (Kevin 2027-01-01).
    FUTURE PUSH RULE: every version bump/push MUST add or update its
@@ -15058,11 +15052,11 @@ const GAME_VERSION="1.2.15";
    drop older lines as new ones land. First any-input on the cover
    closes only this card; a second input goes past the cover. */
 const VERSION_UPDATES=[
- {version:"1.2.11",text:"mocap + IK jump shot v2 is now primary"},
  {version:"1.2.12",text:"jump shot hands hold ball + palm down"},
  {version:"1.2.13",text:"jump shot palm on top, set palm parallel arm"},
  {version:"1.2.14",text:"jump shot square base, ball straight up"},
- {version:"1.2.15",text:"jump shot dip wrist cocked, elbow 90"}];
+ {version:"1.2.15",text:"jump shot dip wrist cocked, elbow 90"},
+ {version:"1.2.16",text:"only jump shot v2 on every jumper"}];
 /* Pure model (balanceTests): which lines the cover shows and what
    an input does at each cover step. */
 function versionUpdatesModel(o){
@@ -22097,7 +22091,7 @@ function beginIntro(quick){
     AudioSys.whoosh&&AudioSys.whoosh();});
   at(5.12,()=>{hold(B);B.ballSide=1;B.plant=Math.max(B.plant,.26);
     B.anim.charge=true;G.chargeBy=B;G.shotCharge=.16;
-    B._shotClip={name:"shot_three",mirror:true};B._shotPhase=null;
+    B._shotClip={name:"jump_shot_v2",mirror:true,start:0};B._shotPhase=null;
     caption("OUT TOP.","SWISH.");});
   at(5.5,()=>{B.anim.charge=false;G.chargeBy=null;G.shotCharge=-1;
     B.anim.shoot=.85;
@@ -27407,7 +27401,7 @@ const MOVES=[
  ["Pump fake","Tap Shoot (K · RIGHT (A) · SHOOT button) outside 3.4m — inside 3.4m tap = layup / finger roll, hold = dunk, at any speed","Defender close: if he bites he leaves his feet and mistimes the block — while he's airborne and landing he cannot contest, so your shot disk opens to yellow/green (by range + Shots rating) instead of staying red. Shoot, pivot or pass in that window. Fake before you dribble and your dribble stays live — drive, trick, pass or shoot; fake after dribbling and you picked it up — pivot, pass or shoot, no double dribble","LIVE"],
  ["Triple-threat jab / feint drive","Before dribbling: stick left/right + Trick = jab/feint that way · neutral Trick = ball sweep/pivot · then move opposite to drive · tap Shoot pump fake, if he bites move stick to drive by","Legal pivot foot stays planted and dribble stays unused during jab/sweep. Opposite movement is your first dribble with a first-step burst only if he shifted or bit; if he stays down there is no free blow-by. After you pick the dribble up: pivot, pass or shoot — no re-dribble. AI reads the same jab, bite and stays-down outcomes","LIVE"],
  ["Inbound ready","Automatic — pass it in (Pass button / directional pass)","After a score or dead ball everyone jogs/sprints from where they are into inbound spots — no chess reset, grounded run gait, no turbo cost. Inbounder stands OUT of bounds, cannot move/dribble/shoot, must pass within 5 seconds. Safety takes the strong-side outlet lane, worker the weak-side release lane — spread out, not clustered — and screens / V-cuts / backdoors if smothered. Scorer sprints back rim-first; the other two hang back in light press goal-side shading the lanes (about 1.7m off the receiver, 2.2m off the inbounder, no bodying), intensity rising with the 5-second clock, a sealed lane, and late-close score — late + close win-by-two (leader within 2 of target, margin 2 or less) goes hard press (about 1.2m). Get-back man shades any cherry-pick leak goal-side so the long outlet is never free, and a well-timed lane jump high past midcourt earns a steal bonus while a mistimed gamble leaves you beaten open. Nobody runs away and leaves him trapped","LIVE"],
- ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green = 90%+ make, yellow = 30–89% (contest/fade/contact set where in the band), red = under 30%. Perfect-release window is 120–150ms regardless of release speed. Shot animation variants are FK-tested for hoop-lock chest facing and ball-in-hands sync: CMU pull-up on moving pull-ups and bounce-and-shoot in the set pool passed and play; set/free-throw/cross variants are pruned from the clip bundle and never load","LIVE"],
+ ["Jumper","Hold K, let it fly","Read the disk under the handler, not a meter. Green = 90%+ make, yellow = 30–89% (contest/fade/contact set where in the band), red = under 30%. Perfect-release window is 120–150ms regardless of release speed. Every jumper uses only the approved jump_shot_v2 clip; older shot variants are pruned from the game bundle and never load","LIVE"],
  ["Switch practice player","Menu PRACTICE PLAYER picker · in Free Practice: T / [ ] · controller D-pad ◀ ▶ · tap PREV/NEXT","Changes who you control in Free Practice — name, ratings and look. Pick before you start, or switch mid-practice","LIVE"],
  ["Stepback jumper / fake","Pull stick away from basket + hold Shoot (tap = stepback fake) · back + Trick = stepback move","Plant, step back at an angle, gather to the pocket and shoot over the space you made — points lock at the gather, so stepping behind the arc still counts inside. Tap Shoot during the step = stepback fake into pivot/pass/shoot. Balanced cooldown, defender recovery window is real but not free","LIVE"],
  ["Retreat dribble reset","Pull stick away + Trick while trapped / help closes","Low protected dribble away from the pressure at an angle, ball on the far side, guard arm out. Beats the trap, resets the possession for a new angle, pass cancels it. AI retreats vs trap/help too, then re-reads with a fresh plan","LIVE"],
@@ -29466,33 +29460,19 @@ function moSelect(p){
       weight:.9,mask:p.blockCat&&p.blockCat.hands===2?"lower":
         "blockCat",yClamp:true,xz:.08,mirror:ballLat>0});}
   if(A.charge||A.shoot>0||p.cpuShootIn>0){
-    const rim=rimPos(p.team),d=dist2d(p.pos,rim);
-    const gb=G.gbShot||ball.gbShot;
-    /* Lock ONE clip + mirror for the whole gather-release. Picking
-       by live distance/speed let the clip switch mid-charge when a
-       threshold crossed, which popped the shooting hand. Pool:
-       smooth three/mid/jump-shot plus the FK-tested variants —
-       CMU pullup prioritized on moving pull-ups, bounce_shoot in
-       the set pool. Set/free-throw/cross variants are pruned
-       from the bundle and never selected. */
+    /* Lock jump_shot_v2 for the whole gather-release (ver 1.2.16,
+       Kevin only-v2). Distance, speed, fade direction and
+       Gamebreaker state change mechanics/travel, never the clip:
+       three / pull-up / set / fade base / Gamebreaker all play v2
+       until distinct fade clips are separately approved. */
     if(!p._shotClip){
-      /* rotate by shot sequence (locked for this charge) so
-         pullup/bounce_shoot actually cycle in, not fixed per man */
-      p._shotSeq=(p._shotSeq||0)+1;
-      const pools=jumpShotClipModel().pools;
-      const name=gb?"shot_game":
-        d>6.4?pick(pools.three,p.idx+p._shotSeq):
-        speed>2.4?pick(pools.pullup,p.idx+p._shotSeq):
-        pick(pools.set,p.idx+p._shotSeq);
-      const variant=shotVariantModel(name);
-      p._shotClip={name,mirror:domMirror(name),
-        start:variant.pass?variant.startPhase:.04};
+      const name="jump_shot_v2";
+      p._shotClip={name,mirror:domMirror(name),start:0};
       p._shotPhase=null;}
     const name=p._shotClip.name,rel=releaseOf(name);
     let target;
     if(A.shoot>0)target=rel+clamp(1-A.shoot/.95,0,1)*(1-rel)*
-      (name==="jump_shot_v2"?1:.55); /* v2 clip plays through
-        follow + landing; mocap variants keep the .55 dwell */
+1; /* v2 clip plays through follow + landing */
     else{
       const u=G.chargeBy===p?clamp(G.shotCharge,0,1):
         clamp(1-(p.cpuShootIn||0)/Math.max(.01,p.cpuShootTotal||.35),0,1);
@@ -29512,9 +29492,8 @@ function moSelect(p){
       yClamp:true,xz:.12,ball:A.shoot>0?null:"both",
       /* tap window (charge<.32 = pump fake on release): grounded
          gather mask, no full-clip stride legs/pelvis */
-      /* jump_shot_v2 owns arms/body (1.2.11);
-         mocap variants stay body-english under the manual pose */
-      mask:name==="jump_shot_v2"?"jumpShotClip":"jumpShot",
+      /* jump_shot_v2 owns arms/body; manual drift legs underneath */
+      mask:"jumpShotClip",
       mirror:p._shotClip.mirror});}
   {const pc=cmuPivotClipModel({hasBall:p.hasBall,
      elapsed:p.pivotClipT==null?99:p.pivotClipT,
@@ -30004,8 +29983,8 @@ function syncQuaternius(p,dt,allowMocap){
       .multiply(_qTmp.e.setFromAxisAngle(_qTmp.x,-bend));});
   if(allowMocap)applyMocap(p,dt||.016);
   /* MOCAP CHEST CORRECTION: several shot/finish clips bake in
-     large pelvis/spine yaw (jump_shot_mar 85deg, shot_game
-     153deg, layups ~156deg, dunks ~-90deg), so gameplay facing
+     large pelvis/spine yaw (layups ~156deg, dunks ~-90deg),
+     so gameplay facing
      alone left the visible chest sideways/backward. Measure the
      actual blended chest forward and counter-rotate the whole
      body on inner.rotation.y until chest/face square to the
@@ -30263,9 +30242,8 @@ const MC_CLIP_GROUPS=[
     "dribble_side","freestyle","freestyle2","crossover","turns_crossover",
     "turns_left","turns_right","spin_left","spin_left2","spin_right",
     "feint","feint_left","go_right","go_left","drive_left","drive_right",
-    "drive_stop","fake_shot","fake_left","pivot","protected_stance","pullup"]],
-  ["Shots & finishes",["jump_shot_v2","shot_mid","shot_three",
-    "shot_game","jump_shot_mar","bounce_shoot",
+    "drive_stop","fake_shot","fake_left","pivot","protected_stance"]],
+  ["Shots & finishes",["jump_shot_v2",
     "layup","layup_mar","layup_cos","dunk1","dunk2","dunk_cos"]],
   ["Pass & pickup",["pass_chest","pass_chest2","pass_behind","pass_inbound",
     "pickup","pickup_table","interact","throw"]],
@@ -31579,7 +31557,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.2.15"&&
+      ok:GAME_VERSION==="1.2.16"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curry/LeBron James/Kevin Durant/"+
@@ -31775,7 +31753,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.2.15",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.2.16",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -31953,7 +31931,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&
+     ok:GAME_VERSION==="1.2.16"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -31962,20 +31940,24 @@ function balanceTests(){
        un.plant<lv.plant,
      detail:"unused bite "+un.biteMul+"->"+un2.biteMul+
        " live pivot "+lv.pivot+" dead bite "+dd.biteMul});}
-  { /* shot variants: only FK-passing in pool, pruned never load */
-   const pull=shotVariantModel("pullup"),
-     bounce=shotVariantModel("bounce_shoot");
-   checks.push({name:"shot variants hoop-lock/hand-sync pass, set/FT/cross pruned",
-     prob:pull.handSepGather,color:"green",
-     ok:pull.pass&&bounce.pass&&
-       pull.startPhase>.3&&pull.startPhase<pull.gather&&
-       bounce.startPhase<bounce.gather&&
+  { /* only-v2 shot clip (ver 1.2.16): every jumper pool is v2,
+       every older variant is pruned and never passes/loads */
+   const v2=shotVariantModel("jump_shot_v2"),jc=jumpShotClipModel();
+   const banned=["shot_mid","shot_three","pullup","jump_shot_mar",
+     "bounce_shoot","shot_game","jump_shot"];
+   checks.push({name:"only jump_shot_v2 on every jumper, variants pruned",
+     prob:1,color:"green",
+     ok:GAME_VERSION==="1.2.16"&&v2.pass&&v2.startPhase===0&&
+       jc.onlyV2&&jc.gamebreaker==="jump_shot_v2"&&
+       jc.fadeBase==="jump_shot_v2"&&jc.intro==="jump_shot_v2"&&
+       Object.values(jc.pools).every(pool=>pool.length===1&&
+         pool[0]==="jump_shot_v2")&&
+       banned.every(n=>shotVariantModel(n).pruned&&
+         !shotVariantModel(n).pass)&&
        SHOT_PRUNED.every(n=>shotVariantModel(n).pruned&&
          !shotVariantModel(n).pass)&&
-       SHOT_PRUNED.length===5,
-     detail:"pullup yaw "+pull.chestYawGather+"/"+pull.chestYawRelease+
-       " sep "+pull.handSepGather+"/"+pull.handSepRelease+
-       " bounce sep "+bounce.handSepGather+"/"+bounce.handSepRelease+
+       Object.keys(SHOT_VARIANTS).length===1,
+     detail:"pools "+JSON.stringify(jc.pools)+
        " pruned "+SHOT_PRUNED.join(",")});}
   { /* ONE pivot animation (1.0.46): planted foot, body rotates
        toward user/AI direction, free foot steps, auto steps
@@ -32176,7 +32158,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&
+     ok:GAME_VERSION==="1.2.16"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -32278,7 +32260,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.2.16"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -32335,7 +32317,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.2.16"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.10&&bcCpu.threshold===1.10&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -32351,7 +32333,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&trickPoolOk,
+     ok:GAME_VERSION==="1.2.16"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -32367,7 +32349,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.2.16"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -32394,7 +32376,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.2.15"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.2.16"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -32417,7 +32399,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.2.16"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -32426,7 +32408,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.2.16"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -32443,7 +32425,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.2.16"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -32486,7 +32468,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&assign.max<1&&
+    ok:GAME_VERSION==="1.2.16"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -32521,7 +32503,7 @@ function balanceTests(){
       Math.hypot(a.x-b.x,a.z-b.z));}));
   checks.push({name:"1.0.61 inbound spread lanes goal-side defense",
     prob:Math.min(1,spreadMin/3),color:"green",
-    ok:GAME_VERSION==="1.2.15"&&spreadHelp.lanesSpread&&
+    ok:GAME_VERSION==="1.2.16"&&spreadHelp.lanesSpread&&
       spreadHelp.mateSep>=5&&spreadHelp.safetyInHelp&&
       spreadHelp.workerInHelp&&spreadMin>=1.45&&
       spreadDenyS.goalSide&&spreadDenyW.goalSide&&
@@ -32543,7 +32525,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.2.15"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.2.16"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -32562,7 +32544,7 @@ function balanceTests(){
     "seventeen eighteen nineteen twenty twentyone");
   checks.push({name:"1.0.60 speech bubble reading time by words",
     prob:sp10.secs/7,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&sp5.secs>=2.4&&
+    ok:GAME_VERSION==="1.2.16"&&sp5.secs>=2.4&&
       sp10.secs>sp5.secs&&sp10.secs>=4&&
       spLong.secs===7&&sp10.wpm===175,
     detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
@@ -32590,7 +32572,7 @@ function balanceTests(){
     ratingDiff:5,protection:.2,chain:0});
   checks.push({name:"1.0.60 contact-quality graded steals/blocks",
     prob:cqElite.quality,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&
+    ok:GAME_VERSION==="1.2.16"&&
       cqElite.grade==="excellent"&&cqElite.cleanProb<=.45&&
       cqElite.goodProb>0&&cqGood.cleanProb<=.88&&cqGood.goodProb>0&&
       cqMarg.grade==="marginal"&&cqMarg.marginalProb>0&&
@@ -32630,7 +32612,7 @@ function balanceTests(){
   const abCatChop=blockCatapultModel(.46,false,1);
   checks.push({name:"1.2.0 arm-contact block physics tiers",
     prob:abSpike.score,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&abSpike.tier==="palm-spike"&&
+    ok:GAME_VERSION==="1.2.16"&&abSpike.tier==="palm-spike"&&
       abPalm.tier==="palm-block"&&abFore.tier==="wrist-forearm"&&
       abElbow.tier==="elbow-graze"&&abWhiff.tier==="whiff"&&
       abSpike.force>abPalm.force&&abPalm.force>abFore.force&&
@@ -32662,7 +32644,7 @@ function balanceTests(){
     kind:"dunk",d:2.4,z:.5,alley:true});
   checks.push({name:"1.0.60 dunk label/animation/spatial hands match",
     prob:dhTwo.hands/2,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
+    ok:GAME_VERSION==="1.2.16"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
       dhTwo.ballSync==="both"&&dhTwo.ok&&
       dhOne.hands===1&&dhOne.arm==="tomahawk"&&
       dhOne.ballSync==="finish"&&dhOne.ok&&
@@ -32776,7 +32758,7 @@ function balanceTests(){
     prev=cur;}
   checks.push({name:"1.1.0 range stats close/mid/three/deep + practice top-key",
     prob:dreamArc,color:"yellow",
-    ok:GAME_VERSION==="1.2.15"&&
+    ok:GAME_VERSION==="1.2.16"&&
       rgDream.close>=90&&rgDream.mid>=78&&rgDream.three<=40&&
       rgRain.three>=95&&rgRain.deep>=88&&
       rgDiesel.close>=90&&rgDiesel.three<=25&&
@@ -32821,7 +32803,7 @@ function balanceTests(){
   ball.owner=savedOwner;ball.mode=savedMode;
   checks.push({name:"1.1.3 cmu_pivot plays pump/catch grounded anchored",
     prob:pcFake.phase,color:"green",
-    ok:GAME_VERSION==="1.2.15"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
+    ok:GAME_VERSION==="1.2.16"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
       pvFake.rootY===0&&pvFake.plantedFootLift===0&&
       pvFake.mocapWeight===.96&&pvFake.clip==="pivot"&&
       pvFake.sourceId==="cmu_pivot"&&
@@ -32857,7 +32839,7 @@ function balanceTests(){
     const street=visiblePresetPicks("street").map(pick=>pickInfo(pick));
     checks.push({name:"1.1.2 real names UI/plates/choose/commentary, nick internal only",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&nameStyle==="real"&&realOk&&
+      ok:GAME_VERSION==="1.2.16"&&nameStyle==="real"&&realOk&&
         infos.length>=38&&
         ROSTER.map(d=>d.name).join("/")===
           "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
@@ -32880,7 +32862,7 @@ function balanceTests(){
     const sky=every.find(info=>info.nick==="SKYHOOK");
     checks.push({name:"1.1.7 real names all pools + practice switch full/surname",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&everyReal.length>=80&&
+      ok:GAME_VERSION==="1.2.16"&&everyReal.length>=80&&
         everyReal.every(info=>{const real=realNameForNick(info.nick);
           return info.label===real&&info.display===surnameOf(real)&&
             info.def.name===info.display&&info.def.fullName===real&&
@@ -32901,7 +32883,7 @@ function balanceTests(){
     const statsBody=$("p-stats-body"),statsToggle=$("p-stats-toggle");
     checks.push({name:"1.1.4 practice stats tab real name range+core collapsible",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&
+      ok:GAME_VERSION==="1.2.16"&&
         curryStats.name==="Stephen Curry"&&
         curryStats.range.close===94&&curryStats.range.mid===97&&
         curryStats.range.three===98&&curryStats.range.deep===92&&
@@ -32933,7 +32915,7 @@ function balanceTests(){
       controlled:0,dummy:"off",mates:"off"});
     checks.push({name:"1.1.5 practice solo user-only, no invisible bots",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&
+      ok:GAME_VERSION==="1.2.16"&&
         solo.filter(m=>m.active).length===1&&solo[0].active&&
         solo.slice(1).every(m=>!m.active&&!m.visible&&m.parked&&
           Math.abs(m.parkX)>20&&Math.abs(m.parkZ)>20)&&
@@ -32953,7 +32935,7 @@ function balanceTests(){
       streetFit(d).topColor===d.jersey);
     checks.push({name:"1.1.6 own team jersey home/away, no captain kit",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&homeLight&&awayDark&&numbered&&
+      ok:GAME_VERSION==="1.2.16"&&homeLight&&awayDark&&numbered&&
         curry.wordmark==="GSW"&&lebron.wordmark==="LAL"&&
         luka.wordmark==="DAL"&&curry.trim!==lebron.trim&&
         lum(gswAway.jersey)<.44&&
@@ -33004,7 +32986,7 @@ function balanceTests(){
     ball.owner=savedOwner2;ball.mode=savedMode2;
     checks.push({name:"1.1.9 protected stance raw f175 segment hold loop",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&psDead.active&&psUnused.active&&
+      ok:GAME_VERSION==="1.2.16"&&psDead.active&&psUnused.active&&
         psLive.active&&psSettle.settling&&psSettle.hold&&
         !psDrive.active&&!psDrive.hold&&
         psDead.clip==="protected_stance"&&
@@ -33057,7 +33039,7 @@ function balanceTests(){
       protectWindow:true,down:true});
     checks.push({name:"1.2.1 keyboard G shove + protected stance shove resistance",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&kbShove==="special"&&kbGb==="gb"&&
+      ok:GAME_VERSION==="1.2.16"&&kbShove==="special"&&kbGb==="gb"&&
         shOpen.strength===.55&&shProt.strength===.37&&
         shSettle.strength===.46&&shTurboProt.strength===.67&&
         shProt.downProb<shOpen.downProb&&
@@ -33132,7 +33114,7 @@ function balanceTests(){
       palmDist:.4,passAge:.3,passT:.7,chain:0});
     checks.push({name:"1.2.2 two-hand block tap/hold + inbound courtesy",
       prob:cpuSquare.twoProb,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&tap.hands===1&&hold.hands===2&&
+      ok:GAME_VERSION==="1.2.16"&&tap.hands===1&&hold.hands===2&&
         turboHold.label==="TWO-HAND STUFF"&&tap.immediate&&
         two.reachMul<one.reachMul&&two.thresholdMul<one.thresholdMul&&
         two.coneFrontDot>one.coneFrontDot&&
@@ -33206,7 +33188,7 @@ function balanceTests(){
     const biteF=recoveryWindow("block",{pumpFake:true,hands:1});
     checks.push({name:"1.2.3 block forgiveness symmetric, cap/reads kept",
       prob:cqF.cleanProb,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&fUser.threshold===1.10&&
+      ok:GAME_VERSION==="1.2.16"&&fUser.threshold===1.10&&
         fCpu.threshold===fUser.threshold&&fUser.touched&&
         fCpu.touched&&!fFar.touched&&
         fCpu.gradeReach===1.70&&fCpu.deflectReach===1.50&&
@@ -33238,7 +33220,7 @@ function balanceTests(){
       inputX:0,inputZ:-1,dt:.25,used:0,budget:1.6,faceX:0,faceZ:1});
     checks.push({name:"1.2.4 gather react window + midair backward block",
       prob:creatorPull.gather,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&GATHER_SPEED===.82&&
+      ok:GAME_VERSION==="1.2.16"&&GATHER_SPEED===.82&&
         eliteCatch.gather>=.28&&eliteCatch.gather<=.30&&
         elitePull.gather>=.44&&elitePull.gather<=.46&&
         creatorPull.gather>=.51&&creatorPull.gather<=.54&&
@@ -33258,7 +33240,7 @@ function balanceTests(){
     const ground=reboundPoseModel({y:0,vy:0,rebGrab:.5});
     checks.push({name:"1.2.5 rebound straight legs both arms overhead no tuck",
       prob:1-apex.maxKnee,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&
+      ok:GAME_VERSION==="1.2.16"&&
         rise.phase==="rise"&&apex.phase==="apex"&&
         fall.phase==="fall"&&ground.phase==="grounded"&&
         rise.bothArmsOverhead&&apex.armPitch<=-3.0&&
@@ -33279,7 +33261,7 @@ function balanceTests(){
     const vuBox=$("ls-updates");
     checks.push({name:"1.2.6 cover updates summary two-step input",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&vu.hasCurrent&&
+      ok:GAME_VERSION==="1.2.16"&&vu.hasCurrent&&
         vu.lines.length>=2&&vu.lines.length<=5&&
         vu.lines[vu.lines.length-1].version==="1.2.10"&&
         vu.lines.every(u=>u.text.length<=64)&&
@@ -33305,7 +33287,7 @@ function balanceTests(){
       jumpShotPoseModel({stage:"charge",u}));
     checks.push({name:"1.2.8 jump shot anatomy guide-side 90deg follow-land",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&
+      ok:GAME_VERSION==="1.2.16"&&
         g.phase==="gather"&&dip.phase==="dip"&&
         set.phase==="set"&&rise.phase==="rise"&&
         g.ballPocket&&g.twoHandsGather&&dip.twoHandsGather&&
@@ -33329,11 +33311,11 @@ function balanceTests(){
         " rel "+rel.shoot.x+"/"+rel.wristShoot+
         " fol "+fol.shoot.x+" landKnee "+land.kneeL+
         " mask "+MO_MASKS.jumpShot.join("/")});}
-  { /* ver 1.2.15 Kevin dip wrist cocked + elbow ~90. */
+  { /* ver 1.2.16 only-v2 + Kevin dip wrist cocked/elbow ~90. */
     const jc=jumpShotClipModel(),jv=shotVariantModel("jump_shot_v2");
-    checks.push({name:"1.2.15 jump_shot_v2 dip wrist elbow90 square base",
+    checks.push({name:"1.2.16 only jump_shot_v2 dip wrist elbow90 square base",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&jc.clip==="jump_shot_v2"&&
+      ok:GAME_VERSION==="1.2.16"&&jc.clip==="jump_shot_v2"&&
         jc.mocapIK&&!jc.authored&&jc.frames===49&&
         jc.release>.58&&jc.release<.65&&jc.land===.878&&
         jc.gatherElbowDeg>=85&&jc.gatherElbowDeg<=97&&
@@ -33353,10 +33335,8 @@ function balanceTests(){
         jc.followElbowDeg>=160&&jc.followElbowDeg<=170&&
         jc.landElbowDeg>=160&&jc.landElbowDeg<=170&&
         jc.handAngularMeanDeg<10&&jv.pass&&jv.startPhase===0&&
-        jc.pools.three[0]==="jump_shot_v2"&&
-        jc.pools.pullup[0]==="jump_shot_v2"&&
-        jc.pools.set[0]==="jump_shot_v2"&&
-        !Object.values(jc.pools).flat().includes("jump_shot")&&
+        jc.onlyV2&&Object.values(jc.pools).every(pool=>
+          pool.length===1&&pool[0]==="jump_shot_v2")&&
         MO_MASKS.jumpShotClip[3]===1&&MO_MASKS.jumpShotClip[4]===1&&
         MO_MASKS.jumpShotClip[5]===.88&&MO_MASKS.jumpShot[3]===0,
       detail:"clip "+jc.clip+" "+jc.frames+"f rel "+jc.release+
@@ -33397,7 +33377,7 @@ function balanceTests(){
       quality:1,frontDot:1,recent:true});
     checks.push({name:"1.2.9 block knockback power/size ratio capped",
       prob:shaqVj.downProb,color:"green",
-      ok:GAME_VERSION==="1.2.15"&&shaqVj.level>=1&&shaqVj.push>3&&
+      ok:GAME_VERSION==="1.2.16"&&shaqVj.level>=1&&shaqVj.push>3&&
         shaqVj.downProb>0&&shaqVj.downProb<=.26&&
         even.level===0&&even.push===0&&even.downProb===0&&
         huge.level===3&&huge.push<=5.1&&huge.downProb<=.26&&
