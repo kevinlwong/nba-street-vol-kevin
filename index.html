@@ -10202,10 +10202,318 @@ function vertOf(p){
    fade leg-kick / lunge reach / side stagger without the split.
    Ball stays in the pocket: hands close (small |z|) gather->set
    so both-palm sync parks it in front of chest/forehead. */
+
+/* ================================================================
+   FADEAWAY VARIANTS (ver 1.2.20, Kevin mechanics corrections).
+   Three DIFFERENT shots on the approved jump_shot_v2 base — the
+   v2 gather/dip/set is preserved, variants diverge at lift-off
+   (left fade catch 1-2 step and back-fade pivot footwork are the
+   named entry exceptions). Anti-mirror: left/right differ in load
+   leg, torso twist vs lean-back, kick-out vs counterbalance-lean,
+   guide timing; shooting hand never changes. Landing rule
+   (Kevin correction): BOTH side fades land on the GUIDE-side leg
+   first — right-handed fade right AND fade left land LEFT first,
+   then the right leg recovers second; left-handed mirror lands
+   RIGHT first, then left recovers.
+   Right-handed base truth (mirror for left-handed):
+   - FADE RIGHT: body facing right of rim, load RIGHT leg under
+     body, torso twists (shoulders rotate right, then twist back
+     square to rim), RIGHT leg swings/kicks out to a FRONT
+     DANGLING counterbalance that helps the twist (not a straight
+     kick), left leg trails under/behind in the air, then LEFT leg
+     lands/absorbs first and right leg recovers second.
+     Catch-shoot: feet set.
+   - FADE LEFT: catch 1-2 step (RIGHT foot then LEFT foot), dip,
+     rise leaning back/left, already square to rim, load LEFT/
+     back leg, RIGHT leg counterbalance leaning there, NO kick
+     out. LEFT leg also lands/absorbs first, right recovers second.
+     Gather slightly longer (1-2 step).
+   - FADE BACK PIVOT: left shoulder closest to rim (side-on /
+     back partially to rim, pivot position), RIGHT-LEFT-RIGHT
+     footwork, dip, jump up first, hips travel back, torso
+     upright (no waist bend). Legs are NEVER both up/forward
+     (injury shape): LEFT leg stays down/back landing-ready and
+     lands first, RIGHT leg alone counterbalances forward with a
+     bent knee. Highest release / most arc, guide stays longest.
+     No ground space creation — fade happens in the air.
+   - STEPBACK is a different move (dribble): right foot plant,
+     jump/step back, land LEFT-RIGHT (1-2), square gather, set
+     shot. Space is created on the ground before the shot.
+   Signature models (style layer, penalty spine unchanged):
+   Kobe = post back + right/baseline twist, front counterbalance
+   leg, high release. Carmelo = jab-step/post square lean, strong
+   base, shoulder fake entry. Dirk = one-legged back fade, takeoff
+   leg plant, opposite knee high toward defender as counterweight/
+   barrier, chest back knee forward, land takeoff leg first.
+   LeBron = power/left-side lean fade, load back leg, strength
+   through contact, less kick more body lean. */
+function fadeKindModel(variant,shootHand){
+  const side=variant==="right"?1:variant==="left"?-1:0;
+  const shootSide=shootHand==="L"?-1:1;
+  const kind=variant==="back"?"back":
+    side===shootSide?"shooting-side":"guide-side";
+  return {variant,side,shootSide,kind};}
+function fadeStyleModel(o){
+  o=o||{};const arch=o.archId||"creator",h=o.h==null?1.95:o.h;
+  const power=o.power==null?75:o.power,variant=o.variant||"back";
+  const nick=String(o.nick||"").toUpperCase();
+  let style="base";
+  if(variant==="back"&&(arch==="stretch"||h>=2.05||nick==="FADE"))
+    style="dirk"; /* one-legged back fade sub-variant */
+  else if((arch==="slasher"||arch==="poster")&&power>=82)
+    style="lebron"; /* power lean fade */
+  else if((arch==="twoway"||arch==="general")&&h>=1.93&&power>=76)
+    style="melo"; /* jab/post square lean */
+  else if(arch==="creator"||arch==="general"||arch==="lockdown")
+    style="kobe"; /* twist + front counterbalance */
+  else if(power>=88)style="lebron";
+  const P={base:{twistMul:1,leanAdd:0,kickMul:1,releaseAdd:0,entry:"set"},
+    kobe:{twistMul:1.3,leanAdd:-.01,kickMul:1.15,releaseAdd:.06,entry:"pivot-twist"},
+    melo:{twistMul:.45,leanAdd:-.02,kickMul:.7,releaseAdd:.02,entry:"jab-shoulder-fake"},
+    dirk:{twistMul:.6,leanAdd:-.07,kickMul:1,releaseAdd:.12,entry:"one-leg-plant"},
+    lebron:{twistMul:.7,leanAdd:-.08,kickMul:.5,releaseAdd:.03,entry:"power-lean"}}[style];
+  return Object.assign({style,oneLeg:style==="dirk"&&variant==="back",
+    modelName:{base:"base",kobe:"Kobe Bryant",melo:"Carmelo Anthony",
+      dirk:"Dirk Nowitzki",lebron:"LeBron James"}[style]},P);}
+function fadeVariantModel(o){
+  o=o||{};const variant=o.variant||"back";
+  const shootHand=o.shootHand||"R";
+  const k=fadeKindModel(variant,shootHand);
+  const style=o.style?fadeStyleModel(Object.assign({},o,{variant})):
+    fadeStyleModel(Object.assign({},o,{variant}));
+  const base={back:{driftSpeed:2.15,vy:4.05,arcAdd:.16,relAdd:.09,
+      landDur:.40,recovery:.40,guideUntil:1.0,
+      landingFoot:shootHand==="L"?"right-first":"left-first",
+      recoveryFoot:shootHand==="L"?"left-second":"right-second",
+      landingReadyLeg:shootHand==="L"?"right":"left",
+      loadLeg:shootHand==="L"?"left-right-left":"right-left-right",
+      gatherMul:.96},
+    "shooting-side":{driftSpeed:2.75,vy:3.95,arcAdd:.14,relAdd:.05,
+      landDur:.46,recovery:.46,guideUntil:.82,
+      landingFoot:shootHand==="L"?"right-first":"left-first",
+      recoveryFoot:shootHand==="L"?"left-second":"right-second",
+      loadLeg:shootHand==="L"?"left":"right",gatherMul:1},
+    "guide-side":{driftSpeed:2.65,vy:3.85,arcAdd:.16,relAdd:.03,
+      landDur:.56,recovery:.56,guideUntil:.92,
+      landingFoot:shootHand==="L"?"right-first":"left-first",
+      recoveryFoot:shootHand==="L"?"left-second":"right-second",
+      loadLeg:shootHand==="L"?"right":"left",gatherMul:.92}}[k.kind];
+  return Object.assign({},k,base,{style:style.style,
+    oneLeg:style.oneLeg,styleModel:style,
+    relAdd:base.relAdd+style.releaseAdd,
+    kickLeg:k.kind==="back"?(shootHand==="L"?"left":"right"):
+      k.kind==="shooting-side"?(shootHand==="L"?"left":"right"):"none",
+    counterbalanceLeg:k.kind==="back"?
+      (style.oneLeg?(shootHand==="L"?"left-knee-high":"right-knee-high"):
+        (shootHand==="L"?"left":"right")):
+      k.kind==="shooting-side"?(shootHand==="L"?"left-front-dangling":"right-front-dangling"):
+      (shootHand==="L"?"left-lean":"right-lean")});}
+/* Pure pose overlay on the v2 base. Canonical right-handed space;
+   left-handed mirrors legs/twist (shooting arm stays shooting arm
+   via the existing arm mirror swap in animatePlayer). u = charge
+   progress, stage charge/release/follow/land. */
+function fadePoseOverlay(o){
+  o=o||{};const variant=o.variant||"back",shootHand=o.shootHand||"R";
+  const u=clamp(o.u==null?1:o.u,0,1),stage=o.stage||"charge";
+  const canon=shootHand==="L"?(variant==="right"?"left":
+    variant==="left"?"right":"back"):variant;
+  const meta=fadeVariantModel({variant,shootHand,archId:o.archId,
+    h:o.h,power:o.power,nick:o.nick,style:o.style});
+  const st=meta.styleModel;
+  const air=stage!=="charge"||u>.68;
+  const ramp=stage==="charge"?clamp((u-.5)/.25,0,1):1;
+  const e=ramp*ramp*(3-2*ramp);
+  let hipL,hipR,kneeL,kneeR,hipZL=.14,hipZR=-.14,hipsX=0,hipsZ=0,twist=0;
+  let guideDX=0,guideDZ=0,footwork="set",loadLeg=meta.loadLeg;
+  if(canon==="back"&&meta.oneLeg){
+    /* Dirk one-leg: plant LEFT takeoff leg (righty), RIGHT knee
+       lifts high toward defender, chest back, land left first */
+    footwork="one-leg-plant";
+    if(stage==="land"){hipL=.08;kneeL=.62;hipR=.42;kneeR=.88;
+      hipsX=.02;twist=-.06;}
+    else if(air){hipL=.14;kneeL=.38;hipR=-1.08;kneeR=1.38;
+      hipsX=-.16+st.leanAdd;twist=-.14;hipZR=-.30;}
+    else{hipL=.52;kneeL=.88;hipR=.10;kneeR=.55;hipsX=-.10;twist=-.22*e;}
+    guideDX=.04;}
+  else if(canon==="back"){
+    /* pivot entry RIGHT-LEFT-RIGHT, side-on left shoulder to rim,
+       then hips back, upright torso; LEFT landing-ready, RIGHT bent-knee counterbalance */
+    footwork="right-left-right";
+    if(stage==="charge"&&u<.5){
+      const step=u<.18?0:u<.36?1:2;
+      twist=-.32*(1-u*1.2); /* left shoulder closest to rim */
+      if(step===0){hipR=-.38;kneeR=.45;hipL=.32;kneeL=.72;}
+      else if(step===1){hipL=-.38;kneeL=.50;hipR=.34;kneeR=.75;}
+      else{hipR=-.22;kneeR=.62;hipL=.34;kneeL=.85;}
+      hipsX=.10;hipZL=.24;hipZR=-.24;}
+    else if(stage==="land"){hipL=.08;kneeL=.62;hipR=.42;kneeR=.88;
+      hipsX=.02;twist=0;hipZL=.30;hipZR=-.18;}
+    else if(air){hipL=.18;kneeL=.42;hipR=-.58*st.kickMul;kneeR=.58;
+      hipsX=-.08+st.leanAdd;twist=-.08*(1-e);hipZL=.16;hipZR=-.16;}
+    else{hipL=.40;kneeL=.85;hipR=.36;kneeR=.80;hipsX=.02;twist=-.30;}
+    guideDX=.06; /* guide stays longest */}
+  else if(canon==="right"){
+    /* load RIGHT under body, twist right then square, RIGHT leg
+       front-dangling counterbalance, left trails under/behind */
+    footwork=st.entry==="jab-shoulder-fake"?"jab-then-set":"set-feet";
+    if(stage==="land"){ /* LEFT absorbs first, RIGHT recovers second */
+      hipL=.08;kneeL=.62;hipR=.42;kneeR=.88;
+      hipsX=.02;twist=.02;hipZL=.30;hipZR=-.18;}
+    else if(air){hipR=-.88*st.kickMul;kneeR=.68; /* dangling, bent */
+      hipL=.38;kneeL=.55;hipsX=-.30+st.leanAdd;
+      twist=.42*st.twistMul*(stage==="charge"?e:Math.max(0,1-(u-.68)*2.2));
+      if(stage!=="charge")twist=.10*st.twistMul;
+      hipZR=-.34;hipZL=.12;}
+    else{hipR=.16;kneeR=.78;hipL=-.04;kneeL=.48;
+      hipsX=-.06;twist=.48*st.twistMul*e;hipZR=-.20;}
+    if(stage==="follow"||stage==="land"){guideDX=.34;guideDZ=.16;}
+    else if(stage==="release"){guideDX=.18;guideDZ=.08;}}
+  else{ /* canon left: 1-2 step RIGHT then LEFT, square lean */
+    footwork=st.entry==="jab-shoulder-fake"?"jab-1-2":"right-left-1-2";
+    if(stage==="charge"&&u<.5){
+      const step=u<.24?0:1;
+      twist=.06; /* already square, no big twist */
+      if(step===0){hipR=-.58;kneeR=.48;hipL=.40;kneeL=.70;}
+      else{hipL=-.42;kneeL=.66;hipR=.34;kneeR=.72;}
+      hipsX=.12;hipZL=.26;hipZR=-.26;}
+    else if(stage==="land"){hipL=.08;kneeL=.62;hipR=.42;kneeR=.88;
+      hipsX=.02;twist=0;hipZL=.30;hipZR=-.18;}
+    else if(air){hipL=.58;kneeL=.72; /* load/back leg */
+      hipR=-.46*st.kickMul-.08;kneeR=.44; /* counterbalance lean, no kick */
+      hipsX=-.48+st.leanAdd;twist=.05;hipZL=.28;hipZR=-.30;}
+    else{hipL=.55;kneeL=.92;hipR=.20;kneeR=.68;hipsX=-.14;twist=.04;}
+    if(stage==="follow"||stage==="land"){guideDX=.16;guideDZ=.08;}}
+  /* Anatomical knee cap: fade knees keep soft flexion at all
+     times (floor 0.22 rad, about 13 degrees). Extension past
+     straight / hyperextension is impossible in this model;
+     the shin can never bend forward past the thigh line. */
+  kneeL=clamp(kneeL,.22,1.45);kneeR=clamp(kneeR,.22,1.45);
+  if(shootHand==="L"){ /* mirror legs/twist/hipsZ */
+    const tH=hipL,tK=kneeL,tZ=hipZL;
+    hipL=hipR;hipR=tH;kneeL=kneeR;kneeR=tK;
+    hipZL=-hipZR;hipZR=-tZ;twist=-twist;hipsZ=-hipsZ;}
+  return {variant,canon,meta,style:meta.style,oneLeg:meta.oneLeg,
+    hipL,hipR,kneeL,kneeR,hipZL,hipZR,hipsX,hipsZ,twist,
+    guideDX,guideDZ,footwork,loadLeg,
+    guideUntil:meta.guideUntil,landingFoot:meta.landingFoot,
+    recoveryFoot:meta.recoveryFoot||null,
+    landingReadyLeg:meta.landingReadyLeg||
+      (meta.landingFoot==="left-first"?"left":"right"),
+    counterbalanceLeg:meta.counterbalanceLeg,
+    landingSequence:meta.landingFoot+" then "+meta.recoveryFoot,
+    ramp:e};}
+/* Stepback footwork (distinct from every fade): right foot plant,
+   backward hop, land LEFT-RIGHT 1-2, square gather. t 0..1. */
+function stepbackPoseModel(o){
+  o=o||{};const t=clamp(o.t==null?0:o.t,0,1);
+  const shootHand=o.shootHand||"R";
+  let phase,hipL,hipR,kneeL,kneeR,hipsX,twist=0,plantFoot,landFoot=null;
+  if(t<.30){phase="right-plant";plantFoot="right";
+    hipR=.55;kneeR=.95;hipL=-.35;kneeL=.55;hipsX=.28;}
+  else if(t<.62){phase="hop-back";plantFoot="right";
+    hipL=-.70;kneeL=.42;hipR=.45;kneeR=.70;hipsX=-.22;}
+  else if(t<.82){phase="land-left";plantFoot="left";landFoot="left";
+    hipL=.58;kneeL=.92;hipR=-.25;kneeR=.50;hipsX=.12;}
+  else{phase="land-right-square";plantFoot="right";landFoot="right";
+    hipL=.40;kneeL=.78;hipR=.38;kneeR=.74;hipsX=.16;}
+  if(shootHand==="L"){const a=hipL,b=kneeL;hipL=hipR;hipR=a;
+    kneeL=kneeR;kneeR=b;
+    plantFoot=plantFoot==="right"?"left":"right";
+    landFoot=landFoot?(landFoot==="right"?"left":"right"):null;
+    phase=phase.replace("right","TMP").replace("left","right")
+      .replace("TMP","left");}
+  return {phase,hipL,hipR,kneeL,kneeR,hipsX,twist,plantFoot,landFoot,
+    sequence:shootHand==="L"?"left-plant hop land right-left":
+      "right-plant hop land left-right",groundSpace:true};}
+/* Input sectors relative to the rim. fwd = toward rim, lat =
+   toward shooter's right, both unit-ish. Back = pull away within
+   ~45deg of directly away; side = hard lateral + slight away;
+   diagonals pick nearest variant. Deadzone keeps normal pull-ups
+   from accidentally fading. No contest gate for side fades. */
+function fadeInputModel(o){
+  o=o||{};const fwd=o.fwd||0,lat=o.lat||0;
+  const mag=o.mag==null?Math.hypot(fwd,lat):o.mag;
+  const away=-fwd,alat=Math.abs(lat);
+  const dead=o.during?.42:.38;
+  if(mag<dead)return {variant:null,reason:"deadzone",away,lat};
+  const ang=Math.atan2(alat,away); /* 0 = directly away */
+  let variant=null;
+  if(away>.42&&ang<=Math.PI/4)variant="back";
+  else if(alat>.62&&away>-.18)variant=lat>0?"right":"left";
+  else if(away>.55&&alat>.35)variant=ang<=Math.PI/4?"back":
+    (lat>0?"right":"left");
+  if(!variant)return {variant:null,reason:"no-sector",away,lat};
+  /* canonical drift: back pure away; side diagonal side+slight back,
+     blended with the actual stick so diagonals drift diagonally */
+  const canon=variant==="back"?{away:1,lat:0}:
+    {away:.51,lat:(variant==="right"?1:-1)*.86};
+  const bl={away:canon.away*.65+away*.35,lat:canon.lat*.65+lat*.35};
+  const L=Math.hypot(bl.away,bl.lat)||1;
+  return {variant,away:+(bl.away/L).toFixed(3),
+    lat:+(bl.lat/L).toFixed(3),angleDeg:Math.round(ang*57.2958),
+    reason:"sector"};}
+/* Balance spine: contest multiplier away .42 / side .72 / into
+   1.00 and Creator bonus are unchanged (shotLikelihood). Penalty
+   splits by variant: shooting-side smallest, back depth-scaled,
+   guide-side largest. Release compensation offsets a slice,
+   opposite the drift. Style (Kobe/Melo/Dirk/LeBron) never changes
+   the penalty — Dirk one-leg pays the back-fade penalty. */
+function fadePenaltyModel(o){
+  o=o||{};const pf=o.powerFactor==null?1:o.powerFactor;
+  const d=o.d==null?4.5:o.d;
+  const k=fadeKindModel(o.variant||"back",o.shootHand||"R");
+  const gross=k.kind==="shooting-side"?.04:
+    k.kind==="guide-side"?.08:
+    .05+.02*clamp((d-3.5)/5,0,1);
+  const comp=k.kind==="shooting-side"?.008:
+    k.kind==="guide-side"?.014:.012;
+  return {kind:k.kind,gross:+gross.toFixed(4),comp,
+    penalty:+(gross*pf-comp).toFixed(4)};}
+/* Block windows shrink by fade direction: back most vs a front
+   defender, guide-side fade most vs shooting-hand-side defender,
+   shooting-side fade most vs guide-side closeout. */
+function fadeBlockModel(o){
+  o=o||{};const k=fadeKindModel(o.variant||"back",o.shootHand||"R");
+  const def=o.defSide||"front"; /* front|shooting|guide */
+  let mul=.96;
+  if(k.kind==="back")mul=def==="front"?.80:.90;
+  else if(k.kind==="guide-side")mul=def==="shooting"?.82:
+    def==="front"?.90:.95;
+  else mul=def==="guide"?.82:def==="front"?.90:.95;
+  return {kind:k.kind,defSide:def,thresholdMul:mul};}
+/* AI situational variant choice. Pure: caller supplies reads. */
+function fadeAiModel(o){
+  o=o||{};const shootHand=o.shootHand||"R";
+  const shootSide=shootHand==="L"?-1:1;
+  const d=o.distRim==null?5:o.distRim;
+  const style=fadeStyleModel(o).style;
+  let variant=null,reason="none";
+  if(o.post||style==="dirk"){variant="back";reason=o.post?"post":"dirk-one-leg";}
+  else if(o.defOnShootHip){variant=shootSide>0?"left":"right";
+    reason="defender-on-shooting-hip";}
+  else if(o.tallFront){variant="back";reason="tall-front-contest";}
+  else if(o.guideOverplayed||o.baselineOpen){
+    variant=shootSide>0?"right":"left";reason="guide-overplayed-baseline";}
+  else if(style==="lebron"){variant=shootSide>0?"left":"right";
+    reason="lebron-power-lean";}
+  else if(style==="kobe"){variant=shootSide>0?"right":"back";
+    reason="kobe-twist";}
+  else if(style==="melo"){variant=o.defLat>0?"left":"right";
+    reason="melo-square-lean";}
+  else{variant=o.defLat>0?"left":"right";reason="away-from-defender";}
+  const band=variant==="back"?(d>=3&&d<=8):(d>=3.5&&d<=9);
+  const landOk=o.landingOk!==false;
+  if(!band)return {variant:null,reason:"distance-band",style};
+  if(!landOk){
+    if(variant!=="back"&&o.backLandingOk!==false&&d>=3&&d<=8)
+      return {variant:"back",reason:"side-landing-oob-back",style};
+    return {variant:null,reason:"landing-oob",style};}
+  return {variant,reason,style};}
 function jumpShotPoseModel(o){
   o=o||{};const u=clamp(o.u==null?0:o.u,0,1);
   const stage=o.stage||"charge";
   const drift=o.drift||null;
+  const fadeVariant=o.fadeVariant||null;
   /* keyframes: [u, shoot{x,z,e}, guide{x,z,e}, hipL,hipR,
      kneeL,kneeR, hipZ, hipsX, wristShoot] */
   /* anatomy keyframes (1.2.8): gather/dip both hands close on
@@ -10280,8 +10588,23 @@ function jumpShotPoseModel(o){
   /* drift legs: fade kicks the shooting-side leg forward,
      lunge reaches front leg / drags trail, side drift keeps a
      soft stagger — never the wide split of the old clip */
-  if(drift==="fade"&&(stage!=="charge"||u>.68)){
-    hipR=-.72;kneeR=.30;hipL=.38;kneeL=.55;hipZ=.12;}
+  let fadePose=null,hipZL=hipZ,hipZR=-hipZ,twist=0,hipsZ=0;
+  if(fadeVariant){
+    fadePose=fadePoseOverlay({variant:fadeVariant,
+      shootHand:o.shootHand||"R",u,stage,archId:o.archId,h:o.h,
+      power:o.power,nick:o.nick,style:o.style});
+    const entry=fadeVariant==="left"||fadeVariant==="back";
+    if(stage!=="charge"||u>.5||entry){
+      const w=stage==="charge"&&u<=.5?.85:1;
+      hipL=lerp(hipL,fadePose.hipL,w);hipR=lerp(hipR,fadePose.hipR,w);
+      kneeL=lerp(kneeL,fadePose.kneeL,w);kneeR=lerp(kneeR,fadePose.kneeR,w);
+      hipZL=fadePose.hipZL;hipZR=fadePose.hipZR;hipZ=Math.abs(hipZL);
+      hipsX=lerp(hipsX,fadePose.hipsX,stage==="charge"&&u<=.5?.5:1);
+      hipsZ=fadePose.hipsZ;twist=fadePose.twist;
+      guide={x:guide.x+fadePose.guideDX,z:guide.z+fadePose.guideDZ,
+        e:guide.e};}}
+  else if(drift==="fade"&&(stage!=="charge"||u>.68)){
+    hipR=-.72;kneeR=.30;hipL=.38;kneeL=.55;hipZ=.12;hipZL=.12;hipZR=-.12;}
   else if(drift==="lunge"&&(stage!=="charge"||u>.68)){
     hipL=-.58;kneeL=.52;hipR=.52;kneeR=.40;hipZ=.12;}
   else if(drift==="side"&&(stage!=="charge"||u>.68)){
@@ -10290,7 +10613,8 @@ function jumpShotPoseModel(o){
     mocapArmWeight:0,mocapLegWeight:0,
     shoot,guide,wristShoot:wrist,
     wristGuide:phase==="gather"||phase==="dip"||phase==="set"?.30:.10,
-    hipL,hipR,kneeL,kneeR,hipZ,hipsX,hipsZ:0,twist:0,
+    hipL,hipR,kneeL,kneeR,hipZ,hipZL,hipZR,hipsX,hipsZ,twist,
+    fadeVariant,fadePose,
     /* pocket/set: both hands close on the ball in front */
     ballPocket:stage==="charge"&&u<.76,
     guideOnBall:stage==="charge"&&u<.76,
@@ -12988,7 +13312,7 @@ const me=()=>players[G.controlled];
    (dummy for AWAY, mates for HOME) or it is the controlled man.
    Free practice defaults dummy/mates off = only the user exists
    in simulation; scenario bots are always visible when active. */
-const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false,switchT:0};
+const PR={dummy:"off",mates:"off",slow:1,inf:false,nosteal:false,rings:false,switchT:0,fade:"off"};
 function practiceBotModel(o){o=o||{};
   const active=o.mode!=="practice"||o.idx===o.controlled||
     (o.team===1&&o.dummy!=="off")||(o.team===0&&o.mates!=="off");
@@ -15044,7 +15368,7 @@ function renderFrontStage(dt){
    Semantic bumps after that: patch for fixes, minor for a feature
    milestone (1.1.0), major for big changes (2.0.0) — e.g. a later
    build reads ver 1.5.1. */
-const GAME_VERSION="1.2.16";
+const GAME_VERSION="1.2.20";
 /* VERSION_UPDATES: small cover-page summary, one concise line per
    version, oldest first, stack-list style (Kevin 2027-01-01).
    FUTURE PUSH RULE: every version bump/push MUST add or update its
@@ -15052,11 +15376,11 @@ const GAME_VERSION="1.2.16";
    drop older lines as new ones land. First any-input on the cover
    closes only this card; a second input goes past the cover. */
 const VERSION_UPDATES=[
- {version:"1.2.12",text:"jump shot hands hold ball + palm down"},
- {version:"1.2.13",text:"jump shot palm on top, set palm parallel arm"},
- {version:"1.2.14",text:"jump shot square base, ball straight up"},
- {version:"1.2.15",text:"jump shot dip wrist cocked, elbow 90"},
- {version:"1.2.16",text:"only jump shot v2 on every jumper"}];
+ {version:"1.2.16",text:"only jump shot v2 on every jumper"},
+ {version:"1.2.17",text:"fade back/left/right are different shots"},
+ {version:"1.2.18",text:"side fades land guide leg first"},
+ {version:"1.2.19",text:"back fade landing leg stays ready"},
+ {version:"1.2.20",text:"back fade upright, hips travel back"}];
 /* Pure model (balanceTests): which lines the cover shows and what
    an input does at each cover step. */
 function versionUpdatesModel(o){
@@ -18059,7 +18383,9 @@ function shotProbModel(o){
   const contactPenalty=(o.contact||0)*.10*pf;   /* body on him at the gather */
   prob-=contestPenalty+contactPenalty;
   let fadePenalty=0,movePenalty=0;
-  if(o.fade){fadePenalty=.06*pf;prob-=fadePenalty;}
+  if(o.fade){const fp=fadePenaltyModel({variant:o.fadeVariant||"back",
+      shootHand:o.shootHand||"R",d:o.d,powerFactor:pf});
+    fadePenalty=fp.penalty;prob-=fadePenalty;}
   else if(o.speed>1.2){movePenalty=Math.min(.15,.02+(o.speed-1.2)*.03);
     prob-=movePenalty;}
   if(o.fakeReward>0)prob+=.055*clamp((o.rawContest||0)/.22,0,1); /* he bit: reward scales with remaining contest, never beats wide open */
@@ -18107,6 +18433,8 @@ function shotLikelihood(p,opts){
   const rainHeave=arch.id==="creator"&&range.deep>=92&&
     rawContest<.15&&(p.openTimer>0||speed<1.5);
   const model=shotProbModel({d,two,shots:p.def.r.shots,range,
+    fadeVariant:p.fadeDir?p.fadeDir.variant:null,
+    shootHand:p.shootHand||"R",
     power:p.def.r.power,contest,rawContest,fade,speed,setFeet,wideOpen,
     contact,fakeReward:p.fakeReward||0,openTimer:p.openTimer||0,
     archId:arch.id,rainHeave,devShot:DEV.shot});
@@ -18146,7 +18474,10 @@ function shotLikelihood(p,opts){
     if(sp>closeoutSpeed){closeoutSpeed=sp;closeoutDef=q;
       closeoutDist=qd;}});
   const closeout=closeoutSpeed>=1.8;
-  return {prob,color,d,two,fade,contest:rawContest,contestEff:contest,
+  return {prob,color,d,two,fade,
+    fadeVariant:p.fadeDir?p.fadeDir.variant:null,
+    fadeStyle:p.fadeDir?p.fadeDir.style:null,
+    contest:rawContest,contestEff:contest,
     contact,superOpen,nearestDef:ndC.d,powerFactor:model.powerFactor,
     contestPenalty:model.contestPenalty,contactPenalty:model.contactPenalty,
     gbLevel,speed,setFeet,wideOpen,ceiling,range,zone:model.zone,
@@ -18252,17 +18583,26 @@ function releaseShot(p,quality,earlyLate){
   const drift=p.shotDrift||captureShotDrift(p);
   p.anim.shoot=.95/releaseSpeed(p);
   p.shotFaceHold=Math.max(p.shotFaceHold||0,1.15);
-  p.vy=(fade?3.9:drift&&drift.kind==="lunge"?3.35:3.55)*
+  const fadeMeta=fade?fadeVariantModel({variant:p.fadeDir.variant,
+    shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+    power:p.def.r.power,nick:p.def.nick}):null;
+  p.vy=(fade?fadeMeta.vy:drift&&drift.kind==="lunge"?3.35:3.55)*
     archOf(p).jump*vertOf(p).jumpMul*RISE_SPEED;
   p.riseWarp="jumper";
-  p.y=Math.max(p.y,.01);p.landDur=fade?.48:drift?.44:.38;
+  p.y=Math.max(p.y,.01);
+  p.landDur=fade?fadeMeta.landDur+(fadeMeta.kind==="shooting-side"&&d>6.5?.08:0):
+    drift?.44:.38; /* deep shooting-side fade: guide-leg absorb,
+       shooting leg recovery step second (mirror for lefties) */
   if(drift){ /* jump AND travel: fade drifts back/side, a forward
        stop-and-shoot lunges toward the rim, sideways momentum
        carries sideways — all through the air to the landing */
     p.vel.x=drift.x*drift.speed;p.vel.z=drift.z*drift.speed;
     p.land=.42;p.fadeHold=.85; /* facing stays on the rim */}
   AudioSys.release&&AudioSys.release();launchShot(p,make,two,label,quality);
-  if(ball.shot){ball.shot.fade=fade;ball.shot.contest=rawContest;
+  if(ball.shot){ball.shot.fade=fade;
+    ball.shot.fadeVariant=fade?p.fadeDir.variant:null;
+    ball.shot.fadeStyle=fade?p.fadeDir.style:null;
+    ball.shot.contest=rawContest;
     ball.shot.look=look.color;ball.shot.prob=prob;
     ball.shot.initDist=init.dist;ball.shot.twoLocked=true;}
   showShotProb(ball.shot?ball.shot.prob:prob,label);
@@ -18280,7 +18620,10 @@ function launchShot(p,make,two,label,quality){
   ball.mode="shot";ball.owner=null;ball.gbShot=false;
   players.forEach(q=>q.hasBall=false);
   const prof=shotProfile(p);
-  ball.pos.set(p.pos.x,prof.relH+p.y*.85,p.pos.z);
+  const fadeRel=p.fadeDir?fadeVariantModel({variant:p.fadeDir.variant,
+    shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+    power:p.def.r.power,nick:p.def.nick}).relAdd:0;
+  ball.pos.set(p.pos.x,prof.relH+fadeRel+p.y*.85,p.pos.z);
   {const fl=playerPalm(p,"l"),fr=playerPalm(p,"r");
    const frames=[fl,fr].filter(Boolean);
    if(frames.length){
@@ -18289,7 +18632,9 @@ function launchShot(p,make,two,label,quality){
         the shooting hand actually is at release */
      ball.pos.copy(gripCenter(frames[0]));}}
   const d=dist2d(p.pos,rim),dir=attackDir(p.team);
-  let T=clamp((.62+d*.09+(p.fadeDir?.14:0))*prof.apex,.58,1.9);
+  const fadeArc=p.fadeDir?fadeVariantModel({variant:p.fadeDir.variant,
+    shootHand:p.shootHand||"R"}).arcAdd:0;
+  let T=clamp((.62+d*.09+fadeArc)*prof.apex,.58,1.9); /* back fade most arc */
   const isGB=/GAMEBREAKER/.test(label||"");
   /* BANK LOOK: wing/baseline angle, midrange — arc aims at the
      glass above the rim, boardCollide reflects it, then it drops
@@ -18894,7 +19239,7 @@ function blockContactModel(o){
   /* two-hand: slightly narrower per-palm threshold (.93x) and
      shorter reach, paid for by BOTH palms covering the area */
   const thr=((o.kind==="dunk"?.91:o.kind==="gather"?.81:.86)+
-    BLOCK_FORGIVE.areaBonus)*hm.thresholdMul;
+    BLOCK_FORGIVE.areaBonus)*hm.thresholdMul*(o.fadeMul||1);
   const sideOk=o.sideMatch!==false||!!o.turbo||hm.hands===2;
   const inWindow=!!o.chopping||!!o.earlyFollow||!!o.lateLoad;
   return {threshold:+thr.toFixed(3),sideOk,inWindow,hands:hm.hands,
@@ -19207,28 +19552,50 @@ function alterDunkToLayup(p){
   showPrompt("Altered to a layup!",1.3);feed("ALTERED TO LAYUP",p.def.name);
   return true;
 }
-function fadeFromDir(p,dx,dz){
+function makeFadeDir(p,variant,away,lat,opts){
+  opts=opts||{};
   const rim=rimPos(p.team),d=dist2d(p.pos,rim)||1;
   const toRim={x:(rim.x-p.pos.x)/d,z:(rim.z-p.pos.z)/d};
-  const fwd=dx*toRim.x+dz*toRim.z;
-  const lat=Math.abs(dx*(-toRim.z)+dz*toRim.x);
-  /* pull away from basket, or hard sideways with a defender on you */
-  if(fwd<-.22||(lat>.78&&contestAt(p)>.3)){
-    const L=Math.hypot(dx,dz)||1;
-    return {x:dx/L,z:dz/L};}
-  return null;
-}
+  const right={x:-toRim.z,z:toRim.x};
+  const x=-toRim.x*away+right.x*lat;
+  const z=-toRim.z*away+right.z*lat;
+  const L=Math.hypot(x,z)||1;
+  const style=fadeStyleModel({variant,archId:archOf(p).id,h:p.def.h,
+    power:p.def.r.power,nick:p.def.nick});
+  return {x:x/L,z:z/L,variant,away,lat,style:style.style,
+    oneLeg:style.oneLeg,locked:!!opts.locked,
+    from:opts.from||"input"};}
+function fadeFromDir(p,dx,dz,opts){
+  opts=opts||{};
+  const rim=rimPos(p.team),d=dist2d(p.pos,rim)||1;
+  const toRim={x:(rim.x-p.pos.x)/d,z:(rim.z-p.pos.z)/d};
+  const mag=Math.hypot(dx,dz);
+  if(!mag)return null;
+  const fwd=(dx*toRim.x+dz*toRim.z)/mag;
+  const lat=(dx*(-toRim.z)+dz*toRim.x)/mag;
+  const m=fadeInputModel({fwd,lat,mag,during:opts.during});
+  if(!m.variant)return null;
+  return makeFadeDir(p,m.variant,m.away,m.lat,opts);}
+function forcedFadeDir(p,variant){
+  const canon=variant==="back"?{away:1,lat:0}:
+    {away:.51,lat:(variant==="right"?1:-1)*.86};
+  return makeFadeDir(p,variant,canon.away,canon.lat,{from:"practice"});}
 /* Shot drift: a jumper keeps the body's travel direction through
-   the air instead of stopping dead at the gather. Pulling away or
-   hard sideways is a fade — he jumps and drifts back/sideways in
-   that direction. Running forward into the shot is NOT a fade:
-   like Curry stopping on a dime at speed, the body lunges forward
-   toward the rim as he rises. Sideways momentum drifts sideways. */
+   the air instead of stopping dead at the gather. Fade drift is
+   variant-specific (back pure away moderate, side diagonal);
+   forward stop-and-shoot lunges, sideways momentum carries. */
 function captureShotDrift(p){
   const rim=rimPos(p.team),d=dist2d(p.pos,rim)||1;
   const toRim={x:(rim.x-p.pos.x)/d,z:(rim.z-p.pos.z)/d};
-  if(p.fadeDir){p.shotDrift={kind:"fade",x:p.fadeDir.x,z:p.fadeDir.z,
-    speed:2.9};return p.shotDrift;}
+  if(p.fadeDir){
+    const meta=fadeVariantModel({variant:p.fadeDir.variant||"back",
+      shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+      power:p.def.r.power,nick:p.def.nick});
+    p.shotDrift={kind:"fade",variant:p.fadeDir.variant||"back",
+      style:p.fadeDir.style,x:p.fadeDir.x,z:p.fadeDir.z,
+      speed:meta.driftSpeed,recovery:meta.recovery,
+      landingFoot:meta.landingFoot};
+    return p.shotDrift;}
   const vx=p.vel.x,vz=p.vel.z,speed=Math.hypot(vx,vz);
   const toward=vx*toRim.x+vz*toRim.z;
   const lat=vx*(-toRim.z)+vz*toRim.x;
@@ -19241,8 +19608,7 @@ function captureShotDrift(p){
     p.shotDrift={kind:"side",x:vx/speed,z:vz/speed,
       speed:clamp(Math.abs(lat)*.58,1.5,2.5)};
   }else p.shotDrift=null;
-  return p.shotDrift;
-}
+  return p.shotDrift;}
 /* Shot-fake pass (ver 1.0.32): explicit cancel out of a live
    gather while the ball is still in his hands — jumper charge,
    finish-range tap/hold read, or a CPU gather. This replaces the
@@ -19384,6 +19750,8 @@ function tryShotFakePass(p,dirX,dirZ,opts){
    otherwise he takes the shot he started. */
 function beginCpuShot(p,dur){
   dur=dur/GATHER_SPEED; /* CPU gather slowed with user gather */
+  if(p.fadeDir)dur/=fadeVariantModel({variant:p.fadeDir.variant,
+    shootHand:p.shootHand||"R"}).gatherMul;
   p.cpuShootIn=dur;p.cpuShootTotal=dur;p.anim.charge=true;
   stampGatherStimulus(p,"cpu-gather");
   p.cpuShotFakePlan=null;
@@ -19411,7 +19779,9 @@ function tryShootPress(p,dirX,dirZ){
       if(Math.random()<.75)setTimeout(()=>{if(G.state==="play"&&ball.owner&&ball.owner.team===p.team&&ball.owner!==p)startPass(ball.owner,0,0,false);},260);}
     return;}
   const rim=rimPos(p.team),d=dist2d(p.pos,rim);
-  const fade=(dirX||dirZ)?fadeFromDir(p,dirX,dirZ):null;
+  let fade=(dirX||dirZ)?fadeFromDir(p,dirX,dirZ):null;
+  if(G.mode==="practice"&&PR.fade&&PR.fade!=="off"&&d>3.4)
+    fade=forcedFadeDir(p,PR.fade); /* trainer force back/left/right */
   /* Gather squares the chest to the hoop immediately. Stick/drift
      direction still chooses fade/lunge travel below; it no longer
      chooses where the shooter faces while the ball is in his hands. */
@@ -19423,11 +19793,20 @@ function tryShootPress(p,dirX,dirZ){
      fake, hold = jumper. Speed no longer flips a short shot
      between layup and jumper at the same spot. The gather
      keeps his momentum while the press is read. */
-  if(d>3.5&&fade&&(dirX||dirZ)){
+  if(d>3.5&&fade&&(dirX||dirZ)&&fade.from!=="practice"){
     const rim2=rimPos(p.team),dd=dist2d(p.pos,rim2)||1;
     const fwd=((dirX||0)*(rim2.x-p.pos.x)+(dirZ||0)*(rim2.z-p.pos.z))/
       (dd*Math.hypot(dirX||0,dirZ||0)||1);
-    if(fwd<-.55&&startStepback(p,dirX,dirZ,{shoot:true}))return;}
+    /* STEPBACK vs BACK FADE PIVOT: hard pull-away before/at press
+       while dribbling with momentum (or turbo+pull) = stepback —
+       ground space, land left-right, square gather. Stationary /
+       post / pivot / picked-up, or pull during the shot motion =
+       back fade pivot — air fade, right-left-right entry. */
+    const momentum=Math.hypot(p.vel.x,p.vel.z);
+    const dribblingLive=!p.pickedUp&&p.dribbleState!=="dead";
+    const turboPull=p===me()&&(input.turbo||input.sprintTurbo);
+    if(fwd<-.55&&dribblingLive&&(momentum>1.2||turboPull)&&
+       startStepback(p,dirX,dirZ,{shoot:true}))return;}
   if(shootPressKind(d,fade)==="finish"){
     G.finishPress={p,at:G.time,dir:{x:dirX||attackDir(p.team),z:dirZ||0}};stampGatherStimulus(p,"finish");
     p.plant=Math.max(p.plant,.12);
@@ -19436,7 +19815,7 @@ function tryShootPress(p,dirX,dirZ){
   lockShotInitiation(p); /* points decided here, not at release */
   p.anim.charge=true;p.fadeDir=fade;p.plant=.2;
   captureShotDrift(p);
-  if(fade)showPrompt("FADEAWAY…",1);
+  if(fade)showPrompt("FADE "+fade.variant.toUpperCase()+"…",1);
 }
 /* Perfect-release window is TIME-based: 120-150ms total (by Shot
    Feel Assist) no matter how fast the player's release animation
@@ -19601,7 +19980,9 @@ function updateSpaceMove(p,dt){
     if(done.kind==="stepback"&&done.fake){
       TELEMETRY.space.stepFake++;startPumpFake(p);}
     else if(done.kind==="stepback"&&done.shoot){
-      p.fadeDir={x:done.dirX,z:done.dirZ};
+      p.fadeDir=makeFadeDir(p,"back",1,0,{from:"stepback"});
+      p.fadeDir.x=done.dirX;p.fadeDir.z=done.dirZ;
+      p.fadeDir.stepback=true; /* ground space already created */
       lockShotInitiation(p);
       if(done.ai){beginCpuShot(p,cpuGatherDur(p,"stepback"));
         captureShotDrift(p);}
@@ -21155,7 +21536,20 @@ function resolveBlockContacts(){
       areaDist=Math.min(areaDist,Math.hypot(palm.palm.x-rim.x,
         palm.palm.y-(rim.y+.18),palm.palm.z-rim.z));}
     const armSide=palm.arm?palm.arm.side:palm.side;
+    const fadeBlk=shooter&&shooter.fadeDir?fadeBlockModel({
+        variant:shooter.fadeDir.variant,
+        shootHand:shooter.shootHand||"R",
+        defSide:(()=>{const rim2=rimPos(shooter.team);
+          const dd=dist2d(shooter.pos,rim2)||1;
+          const tr={x:(rim2.x-shooter.pos.x)/dd,z:(rim2.z-shooter.pos.z)/dd};
+          const rt={x:-tr.z,z:tr.x};
+          const dl=(p.pos.x-shooter.pos.x)*rt.x+(p.pos.z-shooter.pos.z)*rt.z;
+          const df=(p.pos.x-shooter.pos.x)*tr.x+(p.pos.z-shooter.pos.z)*tr.z;
+          if(df>.55&&Math.abs(dl)<.55)return "front";
+          const ss=(shooter.shootHand||"R")==="L"?-1:1;
+          return dl*ss>0?"shooting":"guide";})()}):null;
     const cm=blockContactModel({kind:bc.kind,areaDist,chopping,earlyFollow,lateLoad,user:p===me(),
+      fadeMul:fadeBlk?fadeBlk.thresholdMul:1,
       turbo:bc.turbo,hands,sideMatch:!bc.side||!armSide||
         armSide===bc.side});
     const incomingSpeed=(live||ball.mode==="shot"||ball.mode==="dunk")?
@@ -23579,9 +23973,14 @@ function aiThink(p,dt){
           startPass(p,mate.m.pos.x-p.pos.x,
             mate.m.pos.z-p.pos.z,false);return;}
         if(Math.random()<aiVarietyModel({tier}).fadeProb+.12)
-          {const fs=Math.random()<.5?1:-1;
-           p.fadeDir={x:Math.sin(pivAng+Math.PI/2)*fs,
-             z:Math.cos(pivAng+Math.PI/2)*fs};}
+          {const pv=fadeAiModel({shootHand:p.shootHand||"R",
+             archId:archOf(p).id,h:p.def.h,power:p.def.r.power,
+             nick:p.def.nick,distRim,post:true});
+           const variant=pv.variant||"back";
+           const canon=variant==="back"?{away:1,lat:0}:
+             {away:.51,lat:(variant==="right"?1:-1)*.86};
+           p.fadeDir=makeFadeDir(p,variant,canon.away,canon.lat,
+             {from:"ai-pivot"});}
         lockShotInitiation(p);
         beginCpuShot(p,cpuGatherDur(p,"pivot"));
         captureShotDrift(p);return;}
@@ -23842,15 +24241,47 @@ function aiThink(p,dt){
           x:clamp(rim.x+Math.sin(rimAng+rot)*nd,-12.6,12.6),
           z:clamp(rim.z+Math.cos(rimAng+rot)*nd,-6.7,6.7)};
         p.aiAngleCd=rand(8,14);return;}}
-    if(tier>=1&&contest>.5&&distRim>3.4&&distRim<8&&rangeOf(p).mid>74&&
+    if(tier>=1&&contest>.5&&distRim>=3&&distRim<=9&&rangeOf(p).mid>74&&
        Math.random()<clamp(d.shotIQ*(.5+shotProfile(p).fadeBias*.45+
        shotProfile(p).stepbackBias*.4)*archOf(p).tend.shoot*
-       bias.fade,0,.95)){ /* CPU fade/stepback */
-      const away=p.pos.clone().sub(nearestOpp(p).who.pos);away.y=0;away.normalize();
-      {const rot=rand(-.65,.65),ca=Math.cos(rot),sa=Math.sin(rot);
-       const ax=away.x*ca-away.z*sa;away.z=away.x*sa+away.z*ca;
-       away.x=ax;} /* fade off at a different angle each time */
-      p.fadeDir={x:away.x,z:away.z};lockShotInitiation(p);beginCpuShot(p,cpuGatherDur(p,"fade"));captureShotDrift(p);return;}
+       bias.fade,0,.95)){ /* CPU fade: situational variant */
+      const nd=nearestOpp(p),def=nd.who;
+      const toRim={x:(rim.x-p.pos.x)/(distRim||1),
+        z:(rim.z-p.pos.z)/(distRim||1)};
+      const right={x:-toRim.z,z:toRim.x};
+      const defLat=def?((def.pos.x-p.pos.x)*right.x+
+        (def.pos.z-p.pos.z)*right.z):0;
+      const defFwd=def?((def.pos.x-p.pos.x)*toRim.x+
+        (def.pos.z-p.pos.z)*toRim.z):0;
+      const shootSide=(p.shootHand||"R")==="L"?-1:1;
+      const landOkFor=v=>{
+        const c=v==="back"?{away:1,lat:0}:
+          {away:.51,lat:(v==="right"?1:-1)*.86};
+        const lx=p.pos.x+(-toRim.x*c.away+right.x*c.lat)*1.55;
+        const lz=p.pos.z+(-toRim.z*c.away+right.z*c.lat)*1.55;
+        return Math.abs(lx)<COURT.L-.3&&Math.abs(lz)<COURT.W-.3;};
+      const aiFade=fadeAiModel({shootHand:p.shootHand||"R",
+        archId:archOf(p).id,h:p.def.h,power:p.def.r.power,
+        nick:p.def.nick,distRim,defLat,
+        post:distRim<4.4&&Math.abs(p.pos.z)>1.2,
+        defOnShootHip:def&&defLat*shootSide>.45&&Math.abs(defFwd)<.8,
+        tallFront:def&&def.def.h>p.def.h+.07&&defFwd>.5,
+        guideOverplayed:def&&defLat*shootSide<-.45,
+        baselineOpen:Math.abs(p.pos.z)>4.6&&
+          Math.sign(p.pos.z)===shootSide,
+        landingOk:true,backLandingOk:landOkFor("back")});
+      /* boundary check per chosen variant */
+      let variant=aiFade.variant;
+      if(variant&&!landOkFor(variant))
+        variant=landOkFor("back")&&distRim<=8?"back":null;
+      if(variant){
+        const canon=variant==="back"?{away:1,lat:rand(-.18,.18)}:
+          {away:.51,lat:(variant==="right"?1:-1)*.86};
+        p.fadeDir=makeFadeDir(p,variant,canon.away,canon.lat,
+          {from:"ai:"+aiFade.reason});
+        lockShotInitiation(p);
+        beginCpuShot(p,cpuGatherDur(p,"fade"));
+        captureShotDrift(p);return;}}
     /* shot selection: Rookie chucks contested/deep, Legend only
        takes the clean one or moves it on. Lane commit suppresses
        the pull-up outright; inside finish range there is no
@@ -24639,8 +25070,9 @@ function updatePlayer(p,dt){
     const leanK=1-Math.exp(-10*dt);
     p.leanX=lerp(p.leanX||0,clamp((p.vel.x-pvx)/Math.max(dt,.001)*.012,-.4,.4),leanK);
     p.leanZ=lerp(p.leanZ||0,clamp((p.vel.z-pvz)/Math.max(dt,.001)*.012,-.4,.4),leanK);
-    const boundX=(p.inboundHold||p.inboundStepIn>0)?COURT.L+.75:12.9;
-    const boundZ=(p.inboundHold||p.inboundStepIn>0)?COURT.W+.75:6.9;
+    const fadeAir=p.fadeDir&&p.y>.05&&p.fadeHold>0;
+    const boundX=(p.inboundHold||p.inboundStepIn>0||fadeAir)?COURT.L+.75:12.9;
+    const boundZ=(p.inboundHold||p.inboundStepIn>0||fadeAir)?COURT.W+.75:6.9;
     p.pos.x=clamp(p.pos.x+p.vel.x*dt,-boundX,boundX);
     p.pos.z=clamp(p.pos.z+p.vel.z*dt,-boundZ,boundZ);
     /* planted-foot anchor is applied after facing below */
@@ -24768,6 +25200,12 @@ function updatePlayer(p,dt){
       p.vy-=grav*dt;
       if(p.y<=0){p.y=0;p.vy=0;
         if(p.wasAir){p.land=Math.max(p.land,p.landDur||.34);p.landDur=0;p.blockAir=false;
+          if(p.fadeDir&&!p.fadeDir.stepback&&G.state==="play"&&
+             (Math.abs(p.pos.x)>COURT.L||Math.abs(p.pos.z)>COURT.W)){
+            /* deep side/back fade landed out of bounds: turnover */
+            ball.lastTouch=p.team;
+            feed("FADE LANDS OUT","OUT OF BOUNDS — TURNOVER");
+            p.fadeDir=null;p.shotDrift=null;outOfBounds();}
           /* follow-through faces the rim through landing recovery,
              then frees him to rebound/defend — no stuck facing */
           if(p.shotFaceHold>0)p.shotFaceHold=Math.min(p.shotFaceHold,.42);
@@ -24900,7 +25338,11 @@ function animatePlayer(p,dt){
     /* body angle follows the travel: fade leans back away from the
        rim, a forward lunge leans into the shot, sideways drift
        tilts into the drift — eased by the hips damp below */
-    if(p.shotDrift.kind==="fade")hipsX=-.42;
+    if(p.shotDrift.kind==="fade")hipsX=p.fadeDir&&
+      p.fadeDir.variant==="back"&&!p.fadeDir.oneLeg?-.18:
+      p.fadeDir&&p.fadeDir.variant==="left"&&
+      (p.shootHand||"R")==="R"||p.fadeDir&&
+      p.fadeDir.variant==="right"&&(p.shootHand||"R")==="L"?-.48:-.34;
     else if(p.shotDrift.kind==="lunge")hipsX=.3;
     else{hipsX=-.12;
       hipsZ+=(p.shotDrift.x*fz-p.shotDrift.z*fx)*.3;}}
@@ -25021,7 +25463,13 @@ function animatePlayer(p,dt){
     if(p.vy>0){lHip=-.8;lKnee=1.05;rHip=.55;rKnee=.6;}
     else{lHip=-.25;lKnee=.45;rHip=.3;rKnee=.5;}}
   if(p.shotDrift&&(p.anim.shoot>0||p.fadeHold>0)){
-    if(p.shotDrift.kind==="fade"){rHip=-.95;rKnee=.25;lHip=.55;lKnee=.7;} /* leg kick */
+    if(p.shotDrift.kind==="fade"&&p.fadeDir){const fp=fadePoseOverlay({
+        variant:p.fadeDir.variant||"back",shootHand:p.shootHand||"R",
+        u:1,stage:(p.y<=.03&&p.vy<=0)?"land":"follow",
+        archId:archOf(p).id,h:p.def.h,
+        power:p.def.r.power,nick:p.def.nick});
+      lHip=fp.hipL;rHip=fp.hipR;lKnee=fp.kneeL;rKnee=fp.kneeR;
+      lHipZ=fp.hipZL;rHipZ=fp.hipZR;}
     else if(p.shotDrift.kind==="lunge"){ /* front leg reaches, trail leg drags */
       lHip=-.72;lKnee=.62;rHip=.68;rKnee=.42;lHipZ=.1;rHipZ=-.1;}
     else{lHip=-.42;lKnee=.55;rHip=.4;rKnee=.6;}}
@@ -25127,17 +25575,27 @@ function animatePlayer(p,dt){
       const falling=p.y>.02&&p.vy<-.4,landed=p.y<=.02;
       jm=jumpShotPoseModel(landed||falling?
         {stage:"land",drift:driftKind,
+         fadeVariant:p.fadeDir?p.fadeDir.variant:null,
+         shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+         power:p.def.r.power,nick:p.def.nick,
          k:landed?1:clamp(1-p.y/.45,.25,1)}:
-        {stage:p.vy>.4?"release":"follow",drift:driftKind});
+        {stage:p.vy>.4?"release":"follow",drift:driftKind,
+         fadeVariant:p.fadeDir?p.fadeDir.variant:null,
+         shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+         power:p.def.r.power,nick:p.def.nick});
     }else{
       const u=G.chargeBy===p?clamp(G.shotCharge/.79,0,1):
         p.cpuShootIn>0?clamp(1-p.cpuShootIn/
           Math.max(.01,p.cpuShootTotal||.35),0,1):.55;
-      jm=jumpShotPoseModel({stage:"charge",u,drift:driftKind});
+      jm=jumpShotPoseModel({stage:"charge",u,drift:driftKind,
+        fadeVariant:p.fadeDir?p.fadeDir.variant:null,
+        shootHand:p.shootHand||"R",archId:archOf(p).id,h:p.def.h,
+        power:p.def.r.power,nick:p.def.nick});
     }
     aR=jm.shoot;aL=jm.guide;
     lHip=jm.hipL;rHip=jm.hipR;lKnee=jm.kneeL;rKnee=jm.kneeR;
-    lHipZ=jm.hipZ;rHipZ=-jm.hipZ;
+    lHipZ=jm.hipZL==null?jm.hipZ:jm.hipZL;
+    rHipZ=jm.hipZR==null?-jm.hipZ:jm.hipZR;
     hipsX=jm.hipsX;hipsZ=jm.hipsZ;twist=jm.twist;
     p._jumpShotPhase=jm.phase;
   }else if(p.anim.fake>0){const fm=pumpFakeModel(1-p.anim.fake/.5);
@@ -25319,12 +25777,16 @@ function animatePlayer(p,dt){
           lHip=-.88*swing;lKnee=.98;lHipZ=.58*swing+.13;spinPivotAnkle=1;}
         hipsX+=.26*tuck;twist+=(p.spinSign||1)*.55*tuck;
         m.root.scale.y*=1-.06*tuck;}
-      else if(k==="stepback"){ /* plant, step back, gather to the
-           pocket in front of the chest — forearms forward, ball
-           protected, never hands beside the head */
+      else if(k==="stepback"){ /* STEPBACK footwork (not a fade):
+           right foot plant, hop back, land LEFT-RIGHT 1-2, square
+           gather to the pocket — ground space before the shot */
+        const sb=stepbackPoseModel({t,shootHand:p.shootHand||"R"});
         aR={x:-.92,z:-.34,e:-.82};aL={x:-.86,z:.34,e:-.86};
-        hipsX-=.34*arc;lHip=-.85;rHip=.5;lKnee=.34;rKnee=.88;
-        lHipZ=.24;rHipZ=-.24;m.root.scale.y*=1+.04*arc;}
+        hipsX+=sb.hipsX;lHip=sb.hipL;rHip=sb.hipR;
+        lKnee=sb.kneeL;rKnee=sb.kneeR;
+        lHipZ=.24;rHipZ=-.24;twist+=sb.twist;
+        p._stepbackPhase=sb.phase;
+        m.root.scale.y*=1+.04*arc;}
       else if(k==="retreat"){ /* low protected backpedal: ball far
            side low, guard arm out toward pressure, wide base */
         const g=bs>0?aL:aR,dribble=bs>0?aR:aL;
@@ -27406,7 +27868,7 @@ const MOVES=[
  ["Stepback jumper / fake","Pull stick away from basket + hold Shoot (tap = stepback fake) · back + Trick = stepback move","Plant, step back at an angle, gather to the pocket and shoot over the space you made — points lock at the gather, so stepping behind the arc still counts inside. Tap Shoot during the step = stepback fake into pivot/pass/shoot. Balanced cooldown, defender recovery window is real but not free","LIVE"],
  ["Retreat dribble reset","Pull stick away + Trick while trapped / help closes","Low protected dribble away from the pressure at an angle, ball on the far side, guard arm out. Beats the trap, resets the possession for a new angle, pass cancels it. AI retreats vs trap/help too, then re-reads with a fresh plan","LIVE"],
  ["Passing-lane defense / closeouts","Automatic — CPU + teammate defenders","Off-ball defenders deny, top-lock, front or blend into the passing lane by tier and shooter quality — elite shooters get denied, non-shooters get sagged off, post men get fronted, weak side helps. Stunt at the drive and recover. Closeouts sprint, chop under control, hand up in the shot line; low tiers fly by on fakes, high tiers stay down","LIVE"],
- ["Fadeaway","K then pull stick away or hard sideways","Harder shot, but you drift back/sideways out of the defender\u2019s hand line \u2014 his contest drops hard. A hand up between ball and hoop still contests a little. Power shoots through the fade/contest penalty: strong players keep more percentage fading over a hand. Open elite fade can still be green (90%+); contested fade lives in yellow. +style over contest","LIVE"],
+ ["Fadeaway back / left / right","Hold Shoot, pull stick/WASD away = BACK, hard left/right = side fade (set at press or during gather, locks at lift-off)","Three different shots on the v2 jumper. BACK pivot: left shoulder to rim, right-left-right steps, hips back, left leg landing-ready lands first, right leg bent-knee counterbalance, highest release. RIGHT fade: load right leg, torso twists square, right leg front-dangling counterbalance, land LEFT leg first then right recovers. LEFT fade: right-left 1-2 step, square lean back on left leg, right counterbalance, no kick, also land LEFT first then right recovers (left-handed mirror lands right first both ways). Contest drops hardest fading away; side penalty right smallest, back middle, left largest (mirror for lefties). Deep fade can land out of bounds = turnover. Hard pull-away while dribbling with momentum is a STEPBACK instead (right plant, hop back, land left-right, square shot). Practice TRAINING forces each fade + stepback","LIVE"],
  ["Forward lunge shot","Shoot while running toward the basket","Not a fade: like Curry stopping at speed, your body lunges forward toward the rim as you rise and lands travelling forward","LIVE"],
  ["Floater / Runner","Tap Shoot at 2.15-3.4m contested (small guards)","Over bigs","LIVE"],
  ["Euro / Reverse / Scoop / Finger roll / Bank / Up-and-under","Tap Shoot inside 3.4m (finger roll inside 2.0m; angle finishes by direction)","Finish range is by distance at the press, never speed: inside 3.4m tap = layup/finger roll, hold = dunk; outside 3.4m is jumper range (tap = pump fake, hold = jumper). Euro/reverse/up-and-under/bank by angle/contest/size. Same super-open green rule: no defender within 2.6m, no contact, green look = layup is 100%","LIVE"],
@@ -27603,7 +28065,7 @@ function practiceSetup(kind){
   giveBall(P[0]);G.controlled=0;updateControlledLabel();
   const prompts={
    catch:"Catch & Shoot: J pass out, get it back, shoot when the disk under you is green.",
-   fade:"Fadeaway: hold K, then pull stick/WASD away from basket (right).",
+   fade:"Fade back/left/right are different shots: hold Shoot, pull stick/WASD away = back pivot, hard left/right = side fade. TRAINING FADE FORCE locks one; STEPBACK button forces the dribble stepback.",
    pass:"Directional Pass: hold toward a teammate + J. Stick picks the receiver — no arrow.",
    cross:"Crossover: hold up/down (W/S) + L to cross that way. Turbo for fancy.",
    finish:"Finish inside 3.4m: TAP Shoot = layup (finger roll inside 2.0m), HOLD Shoot = dunk. Outside 3.4m = jumper. Shift (turbo) = fancier dunk. K again mid-dunk = layup. Poster only dunking over a defender.",
@@ -27702,7 +28164,9 @@ function performMove(slow){
   else if(name.includes("Stepback"))tryTrick(p,1,0,1);
   else if(name.includes("Hesitation"))tryTrick(p,0,0,0);
   else if(name.includes("combo tricks"))tryTrick(p,.4,-.9,3);
-  else if(name.includes("Fadeaway")){p.fadeDir={x:1,z:0};releaseShot(p,.95,0);}
+  else if(name.includes("Fadeaway")){
+    p.fadeDir=forcedFadeDir(p,PR.fade&&PR.fade!=="off"?PR.fade:"back");
+    captureShotDrift(p);releaseShot(p,.95,0);}
   else if(name.includes("Jumper"))releaseShot(p,.95,0);
   else if(name.includes("Pump")){p.anim.fake=.5;showPrompt("PUMP FAKE",1.4);}
   else if(name.includes("pass")||name.includes("Give"))startPass(p,-1,-1,true,1,name.includes("Give"));
@@ -27747,6 +28211,16 @@ function buildPractice(){
   $("p-mates").onclick=e=>{const order=["live","spotup","off"];
     PR.mates=order[(order.indexOf(PR.mates)+1)%3];
     e.target.textContent="MATES: "+PR.mates.toUpperCase();practiceSetup("free");};
+  $("p-fade").onclick=e=>{const order=["off","back","left","right"];
+    PR.fade=order[(order.indexOf(PR.fade)+1)%4];
+    e.target.textContent="FADE FORCE: "+PR.fade.toUpperCase();
+    showPrompt(PR.fade==="off"?"Fade force off — stick chooses":
+      "Next jumper forced FADE "+PR.fade.toUpperCase()+
+      " (hold Shoot outside 3.4m)",2.2);};
+  $("p-stepback").onclick=()=>{practiceSetup("free");
+    const p=players[0];p.pos.set(-6.4,0,0);
+    startStepback(p,1,0,{shoot:true,force:true});
+    showPrompt("STEPBACK — right plant, hop back, land left-right, square shot",2.4);};
   $("p-slow").onclick=e=>{PR.slow=PR.slow===1?.5:PR.slow===.5?.25:1;
     e.target.textContent="SPEED: "+PR.slow+"x";};
   $("p-inf").onclick=e=>{PR.inf=!PR.inf;e.target.classList.toggle("on",PR.inf);
@@ -31006,11 +31480,23 @@ function step(dt){
       guardPossessionChange();
       if($("movelist").hidden)handleUserActions();
       if(G.shotCharge>=0&&G.chargeBy){
-        /* Vol.2 fadeaway: pull stick away from basket DURING the shot */
-        if(G.chargeBy===me()&&!G.chargeBy.fadeDir&&Math.hypot(input.rawX,input.rawZ)>.4){
-          const f=fadeFromDir(me(),input.rawX,input.rawZ);
-          if(f){me().fadeDir=f;captureShotDrift(me());showPrompt("FADEAWAY…",1);}}
-        G.shotCharge+=dt/.72*releaseSpeed(G.chargeBy)*GATHER_SPEED; /* Shots package: quick vs slow release */
+        /* Vol.2 fadeaway: direction settable at press OR during
+           gather/charge until the lift-off check tick (charge
+           .72), then locks — no mid-air steering. Works stick /
+           WASD / mobile joystick via input.rawX/rawZ. */
+        if(G.chargeBy===me()&&G.shotCharge<.72&&
+           Math.hypot(input.rawX,input.rawZ)>.42){
+          const f=fadeFromDir(me(),input.rawX,input.rawZ,{during:true});
+          if(f&&(!me().fadeDir||me().fadeDir.variant!==f.variant)){
+            me().fadeDir=f;captureShotDrift(me());
+            showPrompt("FADE "+f.variant.toUpperCase()+"…",1);}}
+        if(G.chargeBy&&G.chargeBy.fadeDir&&G.shotCharge>=.72)
+          G.chargeBy.fadeDir.locked=true;
+        const gatherMul=G.chargeBy&&G.chargeBy.fadeDir?
+          fadeVariantModel({variant:G.chargeBy.fadeDir.variant,
+            shootHand:G.chargeBy.shootHand||"R"}).gatherMul:1;
+        G.shotCharge+=dt/.72*releaseSpeed(G.chargeBy)*GATHER_SPEED*
+          gatherMul; /* left fade 1-2 step: slightly longer gather */
         if(G.shotCharge>=1.12)tryShootRelease(G.chargeBy); /* held too long = late */
       }
       /* Hold Shoot in finish range = dunk at 240ms. This MUST
@@ -31557,7 +32043,7 @@ function balanceTests(){
     const awayOvr=teamPicks.slice(3).reduce((t,p)=>t+pickInfo(p).ovr,0);
     checks.push({name:"default teams Curry/LeBron/KD vs Luka/Giannis/Wemby, all visible",
       prob:homeOvr/(homeOvr+awayOvr),color:"green",
-      ok:GAME_VERSION==="1.2.16"&&
+      ok:GAME_VERSION==="1.2.20"&&
         pickNicks.join("/")===defNicks.join("/")&&
         ROSTER.map(d=>d.fullName).join("/")===
           "Stephen Curry/LeBron James/Kevin Durant/"+
@@ -31753,7 +32239,7 @@ function balanceTests(){
    checks.push({name:"sketch lanes feed/callout+%/score top, combo bottom, no black box",
      prob:1,color:"green",
      ok:disjoint&&singleCallout&&bannerBelow&&gbBelow&&comboBottom&&
-       varFeedH===expectFeedH&&GAME_VERSION==="1.2.16",
+       varFeedH===expectFeedH&&GAME_VERSION==="1.2.20",
      detail:"desktop720 feedBottom "+models[0].feedBottom+
        " calloutTop "+models[0].calloutTop+
        " bannerTop "+models[0].bannerTop+
@@ -31931,7 +32417,7 @@ function balanceTests(){
    const dd=pumpFakeDribbleModel({state:"dead",fakeCount:1});
    checks.push({name:"catch fake dribble live; dribble fake pivot only; bite decays",
      prob:un.biteMul,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&
+     ok:GAME_VERSION==="1.2.20"&&
        !un.pickedUp&&!un.pivot&&un.canDrive&&un.canTrick&&
        un.canPass&&un.canShoot&&un.stateAfter==="unused"&&
        lv.pickedUp&&lv.pivot&&!lv.canDrive&&!lv.canTrick&&
@@ -31947,7 +32433,7 @@ function balanceTests(){
      "bounce_shoot","shot_game","jump_shot"];
    checks.push({name:"only jump_shot_v2 on every jumper, variants pruned",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&v2.pass&&v2.startPhase===0&&
+     ok:GAME_VERSION==="1.2.20"&&v2.pass&&v2.startPhase===0&&
        jc.onlyV2&&jc.gamebreaker==="jump_shot_v2"&&
        jc.fadeBase==="jump_shot_v2"&&jc.intro==="jump_shot_v2"&&
        Object.values(jc.pools).every(pool=>pool.length===1&&
@@ -32158,7 +32644,7 @@ function balanceTests(){
      {tier:3,clock:1.6,laneRisk:.7,openSep:1.1}));
    checks.push({name:"shot-fake pass early/sweet/late + bite + CPU read",
      prob:cpuLegend.cpuProb,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&
+     ok:GAME_VERSION==="1.2.20"&&
        early.phase==="early"&&early.style===0&&early.biteProb===0&&
        early.riskMul>1&&
        sweetAir.phase==="sweet"&&sweetAir.style===500&&
@@ -32260,7 +32746,7 @@ function balanceTests(){
    const winRealMs=rw?(rw.hi-rw.lo)/rw.rate*1000:0;
    checks.push({name:"catapult block set/rise/load/chop/follow + heels-glutes legs",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&set.phase==="set"&&rise.phase==="rise"&&
+     ok:GAME_VERSION==="1.2.20"&&set.phase==="set"&&rise.phase==="rise"&&
        rise.angleDeg===90&&load.phase==="load"&&load.angleDeg<70&&
        chop.phase==="chop"&&chop.contactWindow&&!load.contactWindow&&
        !follow.contactWindow&&!rise.contactWindow&&!set.contactWindow&&
@@ -32317,7 +32803,7 @@ function balanceTests(){
    const pumpRec=recoveryWindow("block",{pumpFake:true});
    checks.push({name:"1.0.50 steal/block feel modest symmetric, tier challenge kept",
      prob:bcUser.threshold,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&STEAL_CONTACT_END===.62&&
+     ok:GAME_VERSION==="1.2.20"&&STEAL_CONTACT_END===.62&&
        bcUser.touched&&bcCpu.touched&&bcUser.threshold===1.10&&bcCpu.threshold===1.10&&
        bcEarlyFollow.touched&&!bcLateFollow.touched&&
        goodRec.open===1.15&&pumpRec.open===2.0&&
@@ -32333,7 +32819,7 @@ function balanceTests(){
      return true;})();
    checks.push({name:"1.0.51 trick pool no retreat, turbo toggle mobile only",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&trickPoolOk,
+     ok:GAME_VERSION==="1.2.20"&&trickPoolOk,
      detail:"pool400 no retreat; hold-toggle removed, latch touch-gated"});
    /* ver 1.0.52 receiver catch in stride: forward pass = go.
       Team 0 attacks -x (rim -11.2). Sprinting receiver leads
@@ -32349,7 +32835,7 @@ function balanceTests(){
      pos:{x:-1,z:2},vel:{x:1.5,z:0},passer:{x:-6,z:0},T:.5});
    checks.push({name:"1.0.52 receiver runs through forward pass, no backtrack",
      prob:1,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&rrFast.mode==="runThrough"&&
+     ok:GAME_VERSION==="1.2.20"&&rrFast.mode==="runThrough"&&
        rrFast.catchX<-5&&rrFast.throughX<rrFast.catchX&&
        rrInb.mode==="advance"&&rrInb.catchX<-7.6&&
        rrInb.throughX<rrInb.catchX&&
@@ -32376,7 +32862,7 @@ function balanceTests(){
    const ordMid=ord(false),ordArc=ord(true);
    checks.push({name:"1.0.53 contest order wide>bit>hand>chest>smother",
      prob:+ordMid.b.toFixed(3),color:"yellow",
-     ok:GAME_VERSION==="1.2.16"&&ordMid.ok&&ordArc.ok&&
+     ok:GAME_VERSION==="1.2.20"&&ordMid.ok&&ordArc.ok&&
        contestBlendModel(.4,.24)>.4&&contestBlendModel(.4,.24)<.64&&
        contestBlendModel(0,.16)===.16,
      detail:"mid "+[ordMid.w,ordMid.b,ordMid.h,ordMid.ch,ordMid.sm]
@@ -32399,7 +32885,7 @@ function balanceTests(){
          ["current","rookies","legends","street"].includes(p.tab));}
    checks.push({name:"1.0.54 random all six distinct no Mine",
      prob:captainsSeen.size,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&randOk&&captainsSeen.size>10,
+     ok:GAME_VERSION==="1.2.20"&&randOk&&captainsSeen.size>10,
      detail:"pool "+randPool.length+" captainsSeen "+
        captainsSeen.size+"/300 draws"});
    /* ver 1.0.56 pause ALL MOVES layer (Kevin screenshot):
@@ -32408,7 +32894,7 @@ function balanceTests(){
    const pauseZ=parseInt(getComputedStyle($("pause")).zIndex,10);
    checks.push({name:"1.0.56 pause ALL MOVES foreground layer",
      prob:moveZ,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&moveZ>pauseZ&&!!$("pausemoves"),
+     ok:GAME_VERSION==="1.2.20"&&moveZ>pauseZ&&!!$("pausemoves"),
      detail:"movelist z"+moveZ+" > pause z"+pauseZ});
    const ttJab=tripleThreatModel({state:"unused",dirX:-1,dirZ:0,
      lat:-1,fwd:.2,handles:88,tier:2,defDist:1.4,stayDown:.45,
@@ -32425,7 +32911,7 @@ function balanceTests(){
      dir:1,courtL:COURT.L,courtW:COURT.W,z:.95});
    checks.push({name:"1.0.56 triple-threat jab/sweep/bite + inbound grounded",
      prob:ttJab.shiftProb,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&ttJab.kind==="jab"&&
+     ok:GAME_VERSION==="1.2.20"&&ttJab.kind==="jab"&&
        ttJab.side===-1&&ttJab.driveSide===1&&ttJab.legal&&
        ttJab.pivotFootFixed&&ttJab.plantedFootLift===0&&
        ttJab.dribbleAfter==="unused"&&ttJab.freeBlowBy&&
@@ -32468,7 +32954,7 @@ function balanceTests(){
     receiver:helpOpen.safety,side:1,tier:3});
   checks.push({name:"1.0.57 inbound continuity jog + safety/screen/deny",
     prob:helpOpen.safetyDist/10,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&assign.max<1&&
+    ok:GAME_VERSION==="1.2.20"&&assign.max<1&&
       jogFar.gait==="sprint"&&jogFar.turboCost===0&&
       jogFar.grounded&&jogFar.dur>jogNear.dur&&
       jogScorer.delay>jogNear.delay&&
@@ -32503,7 +32989,7 @@ function balanceTests(){
       Math.hypot(a.x-b.x,a.z-b.z));}));
   checks.push({name:"1.0.61 inbound spread lanes goal-side defense",
     prob:Math.min(1,spreadMin/3),color:"green",
-    ok:GAME_VERSION==="1.2.16"&&spreadHelp.lanesSpread&&
+    ok:GAME_VERSION==="1.2.20"&&spreadHelp.lanesSpread&&
       spreadHelp.mateSep>=5&&spreadHelp.safetyInHelp&&
       spreadHelp.workerInHelp&&spreadMin>=1.45&&
       spreadDenyS.goalSide&&spreadDenyW.goalSide&&
@@ -32525,7 +33011,7 @@ function balanceTests(){
      receiverSpeed:3,defendersBack:2,nearestDef:2,handles:80});
    checks.push({name:"1.0.57 transition defense rim-first + chuck balance",
      prob:pfChuck.load,color:"green",
-     ok:GAME_VERSION==="1.2.16"&&td.active&&!tdSet.active&&
+     ok:GAME_VERSION==="1.2.20"&&td.active&&!tdSet.active&&
        td.priority==="rim-scorer-over-matchup"&&
        Math.hypot(td.jobs.rim.x+11.35,td.jobs.rim.z)<2.2&&
        td.jobs.stopBall.x<2&&td.sprint&&
@@ -32544,7 +33030,7 @@ function balanceTests(){
     "seventeen eighteen nineteen twenty twentyone");
   checks.push({name:"1.0.60 speech bubble reading time by words",
     prob:sp10.secs/7,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&sp5.secs>=2.4&&
+    ok:GAME_VERSION==="1.2.20"&&sp5.secs>=2.4&&
       sp10.secs>sp5.secs&&sp10.secs>=4&&
       spLong.secs===7&&sp10.wpm===175,
     detail:"5w "+sp5.secs+"s 10w "+sp10.secs+
@@ -32572,7 +33058,7 @@ function balanceTests(){
     ratingDiff:5,protection:.2,chain:0});
   checks.push({name:"1.0.60 contact-quality graded steals/blocks",
     prob:cqElite.quality,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&
+    ok:GAME_VERSION==="1.2.20"&&
       cqElite.grade==="excellent"&&cqElite.cleanProb<=.45&&
       cqElite.goodProb>0&&cqGood.cleanProb<=.88&&cqGood.goodProb>0&&
       cqMarg.grade==="marginal"&&cqMarg.marginalProb>0&&
@@ -32612,7 +33098,7 @@ function balanceTests(){
   const abCatChop=blockCatapultModel(.46,false,1);
   checks.push({name:"1.2.0 arm-contact block physics tiers",
     prob:abSpike.score,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&abSpike.tier==="palm-spike"&&
+    ok:GAME_VERSION==="1.2.20"&&abSpike.tier==="palm-spike"&&
       abPalm.tier==="palm-block"&&abFore.tier==="wrist-forearm"&&
       abElbow.tier==="elbow-graze"&&abWhiff.tier==="whiff"&&
       abSpike.force>abPalm.force&&abPalm.force>abFore.force&&
@@ -32644,7 +33130,7 @@ function balanceTests(){
     kind:"dunk",d:2.4,z:.5,alley:true});
   checks.push({name:"1.0.60 dunk label/animation/spatial hands match",
     prob:dhTwo.hands/2,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
+    ok:GAME_VERSION==="1.2.20"&&dhTwo.hands===2&&dhTwo.arm==="twohand"&&
       dhTwo.ballSync==="both"&&dhTwo.ok&&
       dhOne.hands===1&&dhOne.arm==="tomahawk"&&
       dhOne.ballSync==="finish"&&dhOne.ok&&
@@ -32758,7 +33244,7 @@ function balanceTests(){
     prev=cur;}
   checks.push({name:"1.1.0 range stats close/mid/three/deep + practice top-key",
     prob:dreamArc,color:"yellow",
-    ok:GAME_VERSION==="1.2.16"&&
+    ok:GAME_VERSION==="1.2.20"&&
       rgDream.close>=90&&rgDream.mid>=78&&rgDream.three<=40&&
       rgRain.three>=95&&rgRain.deep>=88&&
       rgDiesel.close>=90&&rgDiesel.three<=25&&
@@ -32803,7 +33289,7 @@ function balanceTests(){
   ball.owner=savedOwner;ball.mode=savedMode;
   checks.push({name:"1.1.3 cmu_pivot plays pump/catch grounded anchored",
     prob:pcFake.phase,color:"green",
-    ok:GAME_VERSION==="1.2.16"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
+    ok:GAME_VERSION==="1.2.20"&&pvFake.fire&&pvCatch.fire&&!pvFast.fire&&
       pvFake.rootY===0&&pvFake.plantedFootLift===0&&
       pvFake.mocapWeight===.96&&pvFake.clip==="pivot"&&
       pvFake.sourceId==="cmu_pivot"&&
@@ -32839,7 +33325,7 @@ function balanceTests(){
     const street=visiblePresetPicks("street").map(pick=>pickInfo(pick));
     checks.push({name:"1.1.2 real names UI/plates/choose/commentary, nick internal only",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&nameStyle==="real"&&realOk&&
+      ok:GAME_VERSION==="1.2.20"&&nameStyle==="real"&&realOk&&
         infos.length>=38&&
         ROSTER.map(d=>d.name).join("/")===
           "CURRY/JAMES/DURANT/DONCIC/ANTETOKOUNMPO/WEMBANYAMA"&&
@@ -32862,7 +33348,7 @@ function balanceTests(){
     const sky=every.find(info=>info.nick==="SKYHOOK");
     checks.push({name:"1.1.7 real names all pools + practice switch full/surname",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&everyReal.length>=80&&
+      ok:GAME_VERSION==="1.2.20"&&everyReal.length>=80&&
         everyReal.every(info=>{const real=realNameForNick(info.nick);
           return info.label===real&&info.display===surnameOf(real)&&
             info.def.name===info.display&&info.def.fullName===real&&
@@ -32883,7 +33369,7 @@ function balanceTests(){
     const statsBody=$("p-stats-body"),statsToggle=$("p-stats-toggle");
     checks.push({name:"1.1.4 practice stats tab real name range+core collapsible",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&
+      ok:GAME_VERSION==="1.2.20"&&
         curryStats.name==="Stephen Curry"&&
         curryStats.range.close===94&&curryStats.range.mid===97&&
         curryStats.range.three===98&&curryStats.range.deep===92&&
@@ -32915,7 +33401,7 @@ function balanceTests(){
       controlled:0,dummy:"off",mates:"off"});
     checks.push({name:"1.1.5 practice solo user-only, no invisible bots",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&
+      ok:GAME_VERSION==="1.2.20"&&
         solo.filter(m=>m.active).length===1&&solo[0].active&&
         solo.slice(1).every(m=>!m.active&&!m.visible&&m.parked&&
           Math.abs(m.parkX)>20&&Math.abs(m.parkZ)>20)&&
@@ -32935,7 +33421,7 @@ function balanceTests(){
       streetFit(d).topColor===d.jersey);
     checks.push({name:"1.1.6 own team jersey home/away, no captain kit",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&homeLight&&awayDark&&numbered&&
+      ok:GAME_VERSION==="1.2.20"&&homeLight&&awayDark&&numbered&&
         curry.wordmark==="GSW"&&lebron.wordmark==="LAL"&&
         luka.wordmark==="DAL"&&curry.trim!==lebron.trim&&
         lum(gswAway.jersey)<.44&&
@@ -32986,7 +33472,7 @@ function balanceTests(){
     ball.owner=savedOwner2;ball.mode=savedMode2;
     checks.push({name:"1.1.9 protected stance raw f175 segment hold loop",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&psDead.active&&psUnused.active&&
+      ok:GAME_VERSION==="1.2.20"&&psDead.active&&psUnused.active&&
         psLive.active&&psSettle.settling&&psSettle.hold&&
         !psDrive.active&&!psDrive.hold&&
         psDead.clip==="protected_stance"&&
@@ -33039,7 +33525,7 @@ function balanceTests(){
       protectWindow:true,down:true});
     checks.push({name:"1.2.1 keyboard G shove + protected stance shove resistance",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&kbShove==="special"&&kbGb==="gb"&&
+      ok:GAME_VERSION==="1.2.20"&&kbShove==="special"&&kbGb==="gb"&&
         shOpen.strength===.55&&shProt.strength===.37&&
         shSettle.strength===.46&&shTurboProt.strength===.67&&
         shProt.downProb<shOpen.downProb&&
@@ -33114,7 +33600,7 @@ function balanceTests(){
       palmDist:.4,passAge:.3,passT:.7,chain:0});
     checks.push({name:"1.2.2 two-hand block tap/hold + inbound courtesy",
       prob:cpuSquare.twoProb,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&tap.hands===1&&hold.hands===2&&
+      ok:GAME_VERSION==="1.2.20"&&tap.hands===1&&hold.hands===2&&
         turboHold.label==="TWO-HAND STUFF"&&tap.immediate&&
         two.reachMul<one.reachMul&&two.thresholdMul<one.thresholdMul&&
         two.coneFrontDot>one.coneFrontDot&&
@@ -33188,7 +33674,7 @@ function balanceTests(){
     const biteF=recoveryWindow("block",{pumpFake:true,hands:1});
     checks.push({name:"1.2.3 block forgiveness symmetric, cap/reads kept",
       prob:cqF.cleanProb,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&fUser.threshold===1.10&&
+      ok:GAME_VERSION==="1.2.20"&&fUser.threshold===1.10&&
         fCpu.threshold===fUser.threshold&&fUser.touched&&
         fCpu.touched&&!fFar.touched&&
         fCpu.gradeReach===1.70&&fCpu.deflectReach===1.50&&
@@ -33220,7 +33706,7 @@ function balanceTests(){
       inputX:0,inputZ:-1,dt:.25,used:0,budget:1.6,faceX:0,faceZ:1});
     checks.push({name:"1.2.4 gather react window + midair backward block",
       prob:creatorPull.gather,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&GATHER_SPEED===.82&&
+      ok:GAME_VERSION==="1.2.20"&&GATHER_SPEED===.82&&
         eliteCatch.gather>=.28&&eliteCatch.gather<=.30&&
         elitePull.gather>=.44&&elitePull.gather<=.46&&
         creatorPull.gather>=.51&&creatorPull.gather<=.54&&
@@ -33240,7 +33726,7 @@ function balanceTests(){
     const ground=reboundPoseModel({y:0,vy:0,rebGrab:.5});
     checks.push({name:"1.2.5 rebound straight legs both arms overhead no tuck",
       prob:1-apex.maxKnee,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&
+      ok:GAME_VERSION==="1.2.20"&&
         rise.phase==="rise"&&apex.phase==="apex"&&
         fall.phase==="fall"&&ground.phase==="grounded"&&
         rise.bothArmsOverhead&&apex.armPitch<=-3.0&&
@@ -33261,7 +33747,7 @@ function balanceTests(){
     const vuBox=$("ls-updates");
     checks.push({name:"1.2.6 cover updates summary two-step input",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&vu.hasCurrent&&
+      ok:GAME_VERSION==="1.2.20"&&vu.hasCurrent&&
         vu.lines.length>=2&&vu.lines.length<=5&&
         vu.lines[vu.lines.length-1].version==="1.2.10"&&
         vu.lines.every(u=>u.text.length<=64)&&
@@ -33287,7 +33773,7 @@ function balanceTests(){
       jumpShotPoseModel({stage:"charge",u}));
     checks.push({name:"1.2.8 jump shot anatomy guide-side 90deg follow-land",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&
+      ok:GAME_VERSION==="1.2.20"&&
         g.phase==="gather"&&dip.phase==="dip"&&
         set.phase==="set"&&rise.phase==="rise"&&
         g.ballPocket&&g.twoHandsGather&&dip.twoHandsGather&&
@@ -33315,7 +33801,7 @@ function balanceTests(){
     const jc=jumpShotClipModel(),jv=shotVariantModel("jump_shot_v2");
     checks.push({name:"1.2.16 only jump_shot_v2 dip wrist elbow90 square base",
       prob:1,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&jc.clip==="jump_shot_v2"&&
+      ok:GAME_VERSION==="1.2.20"&&jc.clip==="jump_shot_v2"&&
         jc.mocapIK&&!jc.authored&&jc.frames===49&&
         jc.release>.58&&jc.release<.65&&jc.land===.878&&
         jc.gatherElbowDeg>=85&&jc.gatherElbowDeg<=97&&
@@ -33377,7 +33863,7 @@ function balanceTests(){
       quality:1,frontDot:1,recent:true});
     checks.push({name:"1.2.9 block knockback power/size ratio capped",
       prob:shaqVj.downProb,color:"green",
-      ok:GAME_VERSION==="1.2.16"&&shaqVj.level>=1&&shaqVj.push>3&&
+      ok:GAME_VERSION==="1.2.20"&&shaqVj.level>=1&&shaqVj.push>3&&
         shaqVj.downProb>0&&shaqVj.downProb<=.26&&
         even.level===0&&even.push===0&&even.downProb===0&&
         huge.level===3&&huge.push<=5.1&&huge.downProb<=.26&&
@@ -33388,6 +33874,77 @@ function balanceTests(){
         " down "+shaqVj.downProb+" even L"+even.level+
         " huge L"+huge.level+"/"+huge.push+"/"+huge.downProb+
         " recoil "+recoil.recoilPush});}
+  { /* ver 1.2.20 back fade upright efficient, guide leg landing-ready, never both forward */
+    const fb=fadePoseOverlay({variant:"back",u:1,stage:"follow"});
+    const fr=fadePoseOverlay({variant:"right",u:.68,stage:"charge"});
+    const frAir=fadePoseOverlay({variant:"right",u:1,stage:"follow"});
+    const fl=fadePoseOverlay({variant:"left",u:.1,stage:"charge"});
+    const flAir=fadePoseOverlay({variant:"left",u:1,stage:"follow"});
+    const dirk=fadePoseOverlay({variant:"back",u:1,stage:"follow",
+      archId:"stretch",h:2.13});
+    const frLand=fadePoseOverlay({variant:"right",u:1,stage:"land"});
+    const flLand=fadePoseOverlay({variant:"left",u:1,stage:"land"});
+    const fbLand=fadePoseOverlay({variant:"back",u:1,stage:"land"});
+    const fbL=fadePoseOverlay({variant:"back",u:1,stage:"follow",shootHand:"L"});
+    const dirkL=fadePoseOverlay({variant:"back",u:1,stage:"follow",archId:"stretch",h:2.13,shootHand:"L"});
+    const frLandL=fadePoseOverlay({variant:"right",u:1,stage:"land",
+      shootHand:"L"});
+    const flLandL=fadePoseOverlay({variant:"left",u:1,stage:"land",
+      shootHand:"L"});
+    const sb1=stepbackPoseModel({t:.1}),sb2=stepbackPoseModel({t:.7}),
+      sb3=stepbackPoseModel({t:.9});
+    const pen=v=>fadePenaltyModel({variant:v,d:4.5,powerFactor:1}).penalty;
+    const inp=(fwd,lat)=>fadeInputModel({fwd,lat,mag:1}).variant;
+    const aiHip=fadeAiModel({distRim:5,defOnShootHip:true});
+    const aiTall=fadeAiModel({distRim:5,tallFront:true});
+    const aiDirk=fadeAiModel({distRim:5,archId:"stretch",h:2.13});
+    checks.push({name:"1.2.20 fade distinct, back upright landing leg ready",
+      prob:1,color:"green",
+      ok:GAME_VERSION==="1.2.20"&&
+        fb.footwork==="right-left-right"&&fb.hipL>.05&&fb.hipR<-.5&&fb.hipsX>-.14&&fb.meta.driftSpeed<2.3&&
+        fb.kneeR>=.5&&fb.landingReadyLeg==="left"&&
+        fb.landingFoot==="left-first"&&fb.recoveryFoot==="right-second"&&
+        fbLand.hipL<.2&&fbLand.kneeL>=.55&&fbLand.hipR>.3&&
+        fbL.hipR>.05&&fbL.hipL<-.6&&fbL.kneeL>=.5&&
+        fbL.landingReadyLeg==="right"&&fbL.landingFoot==="right-first"&&
+        fb.guideUntil===1&&fr.twist>.3&&frAir.hipR<-.7&&
+        frAir.kneeR>=.5&&frAir.hipL>.2&&
+        fl.footwork==="right-left-1-2"&&Math.abs(fl.twist)<.15&&
+        flAir.hipL>.4&&flAir.hipR>-.65&&flAir.hipsX<-.4&&
+        frLand.landingFoot==="left-first"&&
+        frLand.recoveryFoot==="right-second"&&
+        flLand.landingFoot==="left-first"&&
+        flLand.recoveryFoot==="right-second"&&
+        fb.kneeL>=.22&&fb.kneeR>=.22&&frAir.kneeR>=.22&&
+        flAir.kneeR>=.22&&dirk.kneeL>=.22&&dirk.kneeR>=.22&&
+        frLand.hipL<.2&&frLand.kneeL>=.55&&frLand.hipR>.3&&
+        flLand.hipL<.2&&flLand.kneeL>=.55&&
+        frLandL.landingFoot==="right-first"&&
+        flLandL.landingFoot==="right-first"&&
+        frLandL.recoveryFoot==="left-second"&&
+        flLandL.recoveryFoot==="left-second"&&
+        dirk.oneLeg&&dirk.hipL>.05&&dirk.hipR<-1&&dirk.kneeR>1.2&&dirk.hipsX>-.28&&
+        dirk.landingReadyLeg==="left"&&dirk.landingFoot==="left-first"&&
+        dirkL.hipR>.05&&dirkL.hipL<-1&&dirkL.kneeL>1.2&&
+        dirkL.landingReadyLeg==="right"&&dirkL.landingFoot==="right-first"&&
+        sb1.phase==="right-plant"&&sb2.phase==="land-left"&&
+        sb3.phase==="land-right-square"&&
+        pen("right")<pen("back")&&pen("back")<pen("left")&&
+        inp(-1,0)==="back"&&inp(-.2,.95)==="right"&&
+        inp(-.2,-.95)==="left"&&inp(.8,.1)===null&&
+        fadeInputModel({fwd:-.1,lat:.2,mag:.25}).variant===null&&
+        aiHip.variant==="left"&&aiTall.variant==="back"&&
+        aiDirk.variant==="back"&&aiDirk.style==="dirk"&&
+        fadeBlockModel({variant:"back",defSide:"front"}).thresholdMul<.85&&
+        fadeBlockModel({variant:"left",defSide:"shooting"}).thresholdMul<.85&&
+        fadeBlockModel({variant:"right",defSide:"guide"}).thresholdMul<.85,
+      detail:"pen R/B/L "+pen("right")+"/"+pen("back")+"/"+pen("left")+
+        " backHip "+fb.hipL.toFixed(2)+"/"+fb.hipR.toFixed(2)+
+        " rightTwist "+fr.twist.toFixed(2)+
+        " leftLean "+flAir.hipsX.toFixed(2)+
+        " landR/L "+frLand.landingFoot+"/"+flLand.landingFoot+
+        " lefty "+frLandL.landingFoot+"/"+flLandL.landingFoot+
+        " dirkKnee "+dirk.kneeR.toFixed(2)});}
   return {pass:checks.every(c=>c.ok),checks,
     telemetry:telemetrySummary()};
 }
@@ -33457,6 +34014,9 @@ window.__streetball={G,ball,startMatch,AudioSys,SET,input,choosePassTarget,tryTr
   startTripleDrive,isInboundHold,
   possessionPlanModel,planBiasModel,AI_PLANS,handlerSpaceModel,handlerPressure,laneDefenseModel,startStepback,startRetreat,groundedHoldModel,markDribbleLive,isTripleThreat,diveRecoveryModel,diveForBall,updateDive,moSelect,
   shotVariantModel,SHOT_VARIANTS,SHOT_PRUNED,jumpShotClipModel,
+  fadeVariantModel,fadePoseOverlay,fadeInputModel,fadePenaltyModel,
+  fadeBlockModel,fadeAiModel,fadeStyleModel,stepbackPoseModel,
+  makeFadeDir,forcedFadeDir,
   get lane(){return LANE;},get gameVersion(){return GAME_VERSION;},
   finishZone,shootPressKind,FINISH_RANGE,FINGER_ROLL_RANGE,DUNK_HOLD,
   POSTER_RIM_RANGE,shotLabelModel,GREEN_LINES,YELLOW_LINES,shotProbText,showShotProb,
